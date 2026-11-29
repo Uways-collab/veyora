@@ -17,7 +17,9 @@ const SPECIALIST_NAV: Record<string, { modules: ModuleId[]; dashboardLabel: stri
   restaurant: { modules:['dashboard','restaurant_pos','restaurant_operations','expenses','finance','reports','ai_assistant','billing','settings'], dashboardLabel:'Restaurant Dashboard', operationsLabel:'Restaurant' },
   hotel: { modules:['dashboard','hotel_reservations','hotel_rooms','hotel_housekeeping','hotel_reports','expenses','finance','ai_assistant','billing','settings'], dashboardLabel:'Hotel Dashboard', operationsLabel:'Hotel Operations' },
   real_estate: { modules:['dashboard','real_estate_leases','real_estate_reports','expenses','finance','ai_assistant','billing','settings'], dashboardLabel:'Real Estate Dashboard', operationsLabel:'Property Management' },
-  logistics: { modules:['dashboard','logistics_dispatch','logistics_tracking','logistics_reports','expenses','finance','ai_assistant','billing','settings'], dashboardLabel:'Logistics Dashboard', operationsLabel:'Logistics Operations' },
+  // Logistics & Distribution combines consignment/delivery workflows with the
+  // inventory, procurement and supplier tools needed to run a distribution business.
+  logistics: { modules:['dashboard','inventory','purchases','suppliers','customers','sales','logistics_dispatch','logistics_tracking','logistics_reports','reports','expenses','finance','ai_assistant','billing','settings'], dashboardLabel:'Logistics & Distribution Dashboard', operationsLabel:'Logistics & Distribution' },
   manufacturing: { modules:['dashboard','manufacturing_orders','manufacturing_quality','manufacturing_reports','inventory','purchases','suppliers','expenses','finance','ai_assistant','billing','settings'], dashboardLabel:'Manufacturing Dashboard', operationsLabel:'Production' },
 };
 
