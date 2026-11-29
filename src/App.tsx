@@ -209,6 +209,35 @@ function ProtectedWorkspaceRouter() {
     return () => window.removeEventListener('hashchange', onHashChange);
   }, []);
 
+  // A module selected in one workspace must never remain open after switching
+  // to a different industry workspace.
+  useEffect(() => {
+    if (!activeOrganisation) return;
+    const workspaceFamily: Record<string, string> = {
+      car_dealership: 'dealer',
+      hotel: 'hotel',
+      restaurant: 'restaurant',
+      real_estate: 'real_estate',
+      logistics: 'logistics',
+      manufacturing: 'manufacturing',
+    };
+    const moduleFamily = (moduleId: string) => {
+      if (moduleId.startsWith('dealer_')) return 'dealer';
+      if (moduleId.startsWith('hotel_')) return 'hotel';
+      if (moduleId.startsWith('restaurant_')) return 'restaurant';
+      if (moduleId.startsWith('real_estate_')) return 'real_estate';
+      if (moduleId.startsWith('logistics_')) return 'logistics';
+      if (moduleId.startsWith('manufacturing_')) return 'manufacturing';
+      return null;
+    };
+    const selectedFamily = moduleFamily(activeModule);
+    const currentFamily = workspaceFamily[activeOrganisation.business_type] ?? null;
+    if (selectedFamily && selectedFamily !== currentFamily) {
+      setActiveModule('dashboard');
+      window.location.hash = '';
+    }
+  }, [activeOrganisation?.id, activeOrganisation?.business_type, activeModule]);
+
   const handleSelectModule = (moduleId: ModuleId, settingsTab?: SettingsTab) => {
     if (!subscriptionAccess.allowed && moduleId !== 'dashboard' && !(moduleId === 'billing' && activeRole === 'owner')) {
       if (activeRole === 'owner') {
