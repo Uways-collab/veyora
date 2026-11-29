@@ -378,7 +378,7 @@ export function TopBar({
                   role="menuitem"
                   onClick={() => {
                     setProfileOpen(false);
-                    onSelectModule('settings', 'schema_rls');
+                    onSelectModule('settings', 'auth_orgs');
                   }}
                   className="w-full px-4 py-2 text-left text-xs text-slate-700 hover:bg-slate-50 hover:text-slate-900 flex items-center gap-2.5"
                 >

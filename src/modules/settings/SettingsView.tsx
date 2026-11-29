@@ -26,10 +26,7 @@ import { ReceiptSettingsPanel } from './ReceiptSettingsPanel';
 export type SettingsTab =
   | 'auth_orgs'
   | 'receipt_settings'
-  | 'members_roles'
-  | 'schema_rls'
-  | 'environment'
-  | 'security_storage';
+  | 'members_roles';
 
 
 interface SettingsViewProps {
