@@ -156,7 +156,7 @@ export function AuthScreen({ initialMode }: { initialMode?: AuthViewMode }) {
       {/* Minimal Header */}
       <header className="sticky top-0 z-10 h-[76px] bg-white/85 backdrop-blur-xl border-b border-slate-200/70 px-5 sm:px-8 lg:px-12 flex items-center justify-between">
         <div className="flex items-center gap-2.5">
-          <img src="/velqora-logo.svg" alt="Velqora" className="h-9 w-auto max-w-[180px] object-contain" />
+          <img src="/veyora-logo.svg" alt="Velqora" className="h-9 w-auto max-w-[180px] object-contain" />
         </div>
         <div className="hidden sm:flex items-center gap-2 text-xs text-slate-500"><span className="h-2 w-2 rounded-full bg-emerald-500" />Built for ambitious businesses <span className="mx-2 text-slate-300">·</span><span>Secure workspace access</span></div>
       </header>
