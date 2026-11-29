@@ -67,14 +67,14 @@ const OVERVIEW_CARDS: OverviewCardSpec[] = [
     label: 'Total Sales',
     targetModule: 'sales',
     emptyHeadline: 'No sales recorded yet',
-    moduleContext: 'Sales module not yet configured',
+    moduleContext: 'Open sales and transaction history',
   },
   {
     id: 'orders',
     label: 'Orders',
     targetModule: 'sales',
     emptyHeadline: 'No orders placed yet',
-    moduleContext: 'Orders module not yet configured',
+    moduleContext: 'View recorded sales orders',
   },
   {
     id: 'inventory_items',
@@ -88,7 +88,7 @@ const OVERVIEW_CARDS: OverviewCardSpec[] = [
     label: 'Customers',
     targetModule: 'customers',
     emptyHeadline: 'No customers added yet',
-    moduleContext: 'Customers module not yet configured',
+    moduleContext: 'Manage customer records',
   },
 ];
 
@@ -519,7 +519,7 @@ export function DashboardView({ onSelectModule, subscriptionLocked = false }: Da
                 No sales recorded yet
               </p>
               <p className="text-xs text-slate-500 leading-relaxed">
-                Sales performance charts for {CHART_WINDOW_LABELS[chartWindow].toLowerCase()} will populate automatically once the Sales module and invoice tables are implemented.
+                Sales trend visualisation is not available on this overview yet. Open Reports → Sales Reports for live transaction totals and date filters.
               </p>
             </div>
           </div>
