@@ -34,8 +34,8 @@ export function Sidebar({ activeModule, onSelectModule, mobileOpen, onCloseMobil
     <div className="flex h-full flex-col border-r border-slate-200 bg-white">
       <div className="flex h-14 shrink-0 items-center justify-between border-b border-slate-200 px-5">
         <button type="button" onClick={() => handleSelect('dashboard')} className="flex items-center gap-2.5 rounded-md text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600">
-          <img src="https://res.cloudinary.com/mmhrp33c/image/upload/v1795765615/2a0b9d10-ea30-11f1-9c24-171f5719750a.png" alt="Veyora logo" className="h-8 w-8 shrink-0 rounded-md object-contain" />
-          <span className="whitespace-nowrap font-display text-sm font-semibold tracking-tight text-slate-900">Veyora Business</span>
+          <img src="https://res.cloudinary.com/mmhrp33c/image/upload/v1795765615/2a0b9d10-ea30-11f1-9c24-171f5719750a.png" alt="Velqora logo" className="h-8 w-8 shrink-0 rounded-md object-contain" />
+          <span className="whitespace-nowrap font-display text-sm font-semibold tracking-tight text-slate-900">Velqora Business</span>
         </button>
         <button type="button" onClick={onCloseMobile} aria-label="Close navigation menu" className="rounded-md p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 lg:hidden"><X className="h-4 w-4" /></button>
       </div>
@@ -48,7 +48,7 @@ export function Sidebar({ activeModule, onSelectModule, mobileOpen, onCloseMobil
             <div className="px-2.5 pb-1.5 text-xs font-medium text-slate-400">{groupLabel}</div>
             <ul className="space-y-0.5">{items.map((module) => {
               const isActive = activeModule === module.id;
-              const label = module.id === 'dashboard' && specialist ? specialist.dashboardLabel : module.label;
+              const label = module.id === 'dashboard' && specialist ? specialist.dashboardLabel : module.id === 'reports' && activeOrganisation?.business_type === 'logistics' ? 'Business Reports' : module.label;
               return <li key={module.id}><button type="button" data-tour={`module-${module.id}`} onClick={() => handleSelect(module.id)} aria-current={isActive ? 'page' : undefined}
                 className={`flex w-full items-center justify-between gap-2 rounded-md px-2.5 py-2 text-sm transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${isActive ? 'bg-blue-50/80 font-medium text-blue-700' : 'font-normal text-slate-700 hover:bg-slate-100/80 hover:text-slate-900'}`}>
                 <span className="flex min-w-0 items-center gap-2.5"><ModuleIcon moduleId={module.id} className={`h-4 w-4 shrink-0 ${isActive ? 'text-blue-700' : 'text-slate-400'}`} /><span className="truncate whitespace-nowrap">{label}</span></span>

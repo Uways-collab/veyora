@@ -112,7 +112,7 @@ export function TopBar({
     const typedName = window.prompt(`This will remove access to “${activeOrganisation.name}”. Its records will be retained for audit/recovery. Type the exact workspace name to continue:`);
     if (typedName !== activeOrganisation.name) return;
     const db = getSupabaseClient() as any;
-    if (!db) { window.alert('Veyora could not connect to the workspace service. Please try again.'); return; }
+    if (!db) { window.alert('Velqora could not connect to the workspace service. Please try again.'); return; }
     setDeletingWorkspace(true);
     try {
       const { error } = await db.rpc('delete_business_workspace', { p_organization_id: activeOrganisation.id, p_confirmation_name: typedName });
@@ -130,7 +130,7 @@ export function TopBar({
 
   return (
     <header className="sticky top-0 z-30 flex h-14 w-full min-w-0 items-center justify-between gap-2 border-b border-slate-200 bg-white px-2 sm:gap-3 sm:px-6 lg:px-8">
-      {/* Zone 1: Mobile Menu + Veyora Business Branding + Active Page Breadcrumb */}
+      {/* Zone 1: Mobile Menu + Velqora Business Branding + Active Page Breadcrumb */}
       <div className="flex min-w-0 flex-1 items-center gap-1.5 sm:flex-initial sm:gap-3">
         <button
           type="button"
@@ -145,11 +145,11 @@ export function TopBar({
           <button
             type="button"
             onClick={() => onSelectModule('dashboard')}
-            aria-label="Veyora Business home"
+            aria-label="Velqora Business home"
             className="flex min-w-0 shrink items-center gap-2 rounded-md text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
           >
             <img src="https://res.cloudinary.com/mmhrp33c/image/upload/v1795765615/2a0b9d10-ea30-11f1-9c24-171f5719750a.png" alt="" className="h-7 w-7 shrink-0 object-contain" />
-            <span className="min-w-0 truncate whitespace-nowrap font-display text-sm font-semibold text-slate-900 transition-colors hover:text-blue-700 sm:text-base">Veyora Business</span>
+            <span className="min-w-0 truncate whitespace-nowrap font-display text-sm font-semibold text-slate-900 transition-colors hover:text-blue-700 sm:text-base">Velqora Business</span>
           </button>
           <ChevronRight className="hidden h-3.5 w-3.5 shrink-0 text-slate-400 sm:block" aria-hidden="true" />
           <span className="hidden max-w-32 truncate whitespace-nowrap font-medium text-slate-600 md:inline">
