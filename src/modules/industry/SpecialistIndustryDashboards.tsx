@@ -6,7 +6,7 @@ import { useAuth } from '../../core/auth/AuthContext';
 type RowRecord = Record<string, any>;
 type Field = { name: string; label: string; type?: string; required?: boolean; options?: (string | { value: string; label: string })[]; wide?: boolean; min?: string; step?: string };
 
-type BoardContext = { rows: RowRecord[]; loading: boolean; saving: boolean; error: string | null; notice: string | null; create: (e: FormEvent<HTMLFormElement>) => Promise<void>; changeStatus: (row: RowRecord, status: string) => Promise<void>; updateField: (row: RowRecord, field: string, value: unknown) => Promise<void>; refresh: () => Promise<void>; form: boolean; setForm: (v: boolean) => void; fields: Field[]; currency: string; canManage: boolean };
+type BoardContext = { rows: RowRecord[]; loading: boolean; saving: boolean; error: string | null; notice: string | null; create: (e: FormEvent<HTMLFormElement>) => Promise<void>; changeStatus: (row: RowRecord, status: string) => Promise<void>; updateField: (row: RowRecord, field: string, value: unknown) => Promise<void>; refresh: () => Promise<void>; form: boolean; setForm: (v: boolean) => void; fields: Field[]; currency: string; canManage: boolean; canCreate: boolean };
 const cls = 'w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-800 outline-none focus:border-blue-500';
 const label = 'block space-y-1 text-xs font-medium text-slate-700';
 const titleCase = (s: string) => s.replaceAll('_', ' ').replace(/\b\w/g, c => c.toUpperCase());
@@ -24,6 +24,7 @@ function useBoard(table: string, sort: string, fields: Field[], defaults: RowRec
   const [form, setForm] = useState(false);
   const currency = activeOrganisation?.base_currency ?? 'NGN';
   const canManage = ['owner','admin','manager'].includes(activeRole ?? '');
+  const canCreate = ['owner','admin','manager','staff'].includes(activeRole ?? '');
   const refresh = useCallback(async () => {
     if (!db || !activeOrganisation) { setRows([]); setLoading(false); return; }
     setLoading(true); setError(null);
@@ -35,7 +36,7 @@ function useBoard(table: string, sort: string, fields: Field[], defaults: RowRec
   useEffect(() => { void refresh(); }, [refresh]);
   const create = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault(); if (!db || !activeOrganisation) return;
-    if (!canManage) { setError('You do not have permission to create records in this workspace.'); return; }
+    if (!canCreate) { setError('You do not have permission to create records in this workspace.'); return; }
     setSaving(true); setError(null); setNotice(null);
     const fd = new FormData(e.currentTarget);
     const payload: RowRecord = { organization_id: activeOrganisation.id };
@@ -70,7 +71,7 @@ function useBoard(table: string, sort: string, fields: Field[], defaults: RowRec
     else { setNotice('Workflow status updated.'); await refresh(); }
     setSaving(false);
   };
-  return { rows, loading, saving, error, notice, create, changeStatus, updateField, refresh, form, setForm, fields, currency, canManage };
+  return { rows, loading, saving, error, notice, create, changeStatus, updateField, refresh, form, setForm, fields, currency, canManage, canCreate };
 }
 
 function RecordForm({ ctx, onClose, submitLabel, extraFields = [] }: { ctx: BoardContext; onClose: () => void; submitLabel: string; extraFields?: Field[] }) {
@@ -119,8 +120,8 @@ export function RealEstateWorkspaceView({ activeModule = 'dashboard' }: { active
  const leasePage=activeModule==='real_estate_leases';
  return <Shell eyebrow="Property operations" heading={leasePage?"Properties & leases":"Property portfolio reports"} description={leasePage?"Maintain tenant agreements, rental terms and lease status.":"Monitor active tenancies, contractual rent and upcoming renewals."} icon={<Home className="h-4 w-4"/>} ctx={ctx}>
   {leasePage ? <section className="overflow-hidden rounded-xl border border-slate-200 bg-white">
-   <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 p-4"><div><h2 className="font-semibold text-slate-900">Lease register</h2><p className="mt-1 text-xs text-slate-500">Tenant agreements, rental terms and expiry tracking.</p></div>{ctx.canManage&&<button onClick={()=>ctx.setForm(!ctx.form)} className="inline-flex items-center gap-2 rounded-lg bg-blue-700 px-3 py-2 text-xs font-semibold text-white"><Plus className="h-4 w-4"/> New lease</button>}</div>
-   {ctx.form&&ctx.canManage&&<RecordForm ctx={ctx} onClose={()=>ctx.setForm(false)} submitLabel="Save lease"/>}
+   <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 p-4"><div><h2 className="font-semibold text-slate-900">Lease register</h2><p className="mt-1 text-xs text-slate-500">Tenant agreements, rental terms and expiry tracking.</p></div>{ctx.canCreate&&<button onClick={()=>ctx.setForm(!ctx.form)} className="inline-flex items-center gap-2 rounded-lg bg-blue-700 px-3 py-2 text-xs font-semibold text-white"><Plus className="h-4 w-4"/> New lease</button>}</div>
+   {ctx.form&&ctx.canCreate&&<RecordForm ctx={ctx} onClose={()=>ctx.setForm(false)} submitLabel="Save lease"/>}
    {ctx.loading?<div className="p-12 text-center text-sm text-slate-500"><Loader2 className="mr-2 inline h-4 w-4 animate-spin"/>Loading property register…</div>:<div className="overflow-x-auto"><table className="min-w-full text-left text-xs"><thead className="bg-slate-50 text-slate-500"><tr>{['Property / unit','Tenant','Lease period','Monthly rent','Security deposit','Status'].map(x=><th key={x} className="whitespace-nowrap px-4 py-3">{x}</th>)}</tr></thead><tbody className="divide-y divide-slate-100">{ctx.rows.map(r=><tr key={r.id}><td className="px-4 py-3 font-semibold">{r.property_name}<div className="text-[10px] font-normal text-slate-500">{r.unit_reference}</div></td><td className="px-4 py-3">{r.tenant_name}<div className="text-[10px] text-slate-500">{r.tenant_phone||r.tenant_email||''}</div></td><td className="whitespace-nowrap px-4 py-3">{dateText(r.lease_start)} – {dateText(r.lease_end)}</td><td className="px-4 py-3">{money(r.monthly_rent,ctx.currency)}</td><td className="px-4 py-3">{money(r.security_deposit,ctx.currency)}</td><td className="px-4 py-3"><StatusSelect row={r} ctx={ctx} options={r.status==='draft'?['active','terminated']:r.status==='active'?['ended','terminated']:[]}/></td></tr>)}</tbody></table>{!ctx.rows.length&&<p className="p-10 text-center text-xs text-slate-500">No lease records yet. Add the first tenant agreement.</p>}</div>}
   </section> : <>
    <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4"><Metric label="Active leases" value={String(active.length)} hint="Current tenancies"/><Metric label="Scheduled monthly rent" value={money(rent,ctx.currency)} hint="Contracted rent, not cash received"/><Metric label="Renewals due soon" value={String(ending.length)} hint="Lease ends within 30 days"/><Metric label="Rent follow-up" value={String(followUp.length)} hint="Due day has passed; verify payment status"/></div>
