@@ -423,13 +423,13 @@ function ProtectedWorkspaceRouter() {
       case 'restaurant_operations': return <RestaurantWorkspaceView activeModule={activeModule} />;
       case 'restaurant_pos': return <RestaurantPOSView />;
       case 'real_estate_leases':
-      case 'real_estate_reports': return <RealEstateWorkspaceView />;
+      case 'real_estate_reports': return <RealEstateWorkspaceView activeModule={activeModule} />;
       case 'logistics_dispatch':
       case 'logistics_tracking':
-      case 'logistics_reports': return <LogisticsWorkspaceView />;
+      case 'logistics_reports': return <LogisticsWorkspaceView activeModule={activeModule} />;
       case 'manufacturing_orders':
       case 'manufacturing_quality':
-      case 'manufacturing_reports': return <ManufacturingWorkspaceView />;
+      case 'manufacturing_reports': return <ManufacturingWorkspaceView activeModule={activeModule} />;
       case 'inventory':
         return <InventoryView onSelectModule={handleSelectModule} />;
       case 'sales':
