@@ -11,13 +11,13 @@ DECLARE
   v_updated_orgs integer;
   v_updated_types integer;
 BEGIN
-  SELECT count(*)
-    INTO v_org_count
+  PERFORM 1
   FROM public.organizations
   WHERE id = v_org_id
     AND name = 'Uways log'
     AND business_type = 'distribution'
   FOR UPDATE;
+  GET DIAGNOSTICS v_org_count = ROW_COUNT;
 
   IF v_org_count <> 1 THEN
     RAISE EXCEPTION 'Expected exactly one Uways log Distribution workspace; found %', v_org_count;
