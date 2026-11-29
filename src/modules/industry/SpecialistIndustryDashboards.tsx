@@ -35,6 +35,7 @@ function useBoard(table: string, sort: string, fields: Field[], defaults: RowRec
   useEffect(() => { void refresh(); }, [refresh]);
   const create = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault(); if (!db || !activeOrganisation) return;
+    if (!canManage) { setError('You do not have permission to create records in this workspace.'); return; }
     setSaving(true); setError(null); setNotice(null);
     const fd = new FormData(e.currentTarget);
     const payload: RowRecord = { organization_id: activeOrganisation.id };
