@@ -5,7 +5,8 @@ import type { ModuleId } from '../../core/types/domain';
 import { getSupabaseClient } from '../../core/supabase/client';
 import { getModuleTitle, getWorkspaceTraining } from './trainingCatalog';
 
-const TRAINING_VERSION = 'velqora-workspace-training-v2';\n// Reserve a high range in current_step so the existing RLS-protected progress row\n// can distinguish this curriculum from the legacy skippable tour without a schema migration.\nconst TRAINING_STEP_OFFSET = 100000;
+const TRAINING_VERSION = 'velqora-workspace-training-v2';
+// Reserve a high range in current_step so the existing RLS-protected progress row\n// can distinguish this curriculum from the legacy skippable tour without a schema migration.\nconst TRAINING_STEP_OFFSET = 100000;
 type TourStatus = 'not_started' | 'in_progress' | 'completed';
 type SavedProgress = { status?: TourStatus; current_step?: number; completed_steps?: string[]; tour_version?: string };
 
