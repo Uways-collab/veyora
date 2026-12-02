@@ -28,7 +28,7 @@ export function GuidedTour({ onSelectModule }: { onSelectModule: (moduleId: Modu
     const db = getSupabaseClient() as any;
     if (db) {
       const { data, error } = await db.from('onboarding_tour_progress')
-        .select('status,current_step,completed_steps,tour_version')
+        .select('status,current_step')
         .eq('organization_id', activeOrganisation.id)
         .eq('user_id', user.id)
         .maybeSingle();
@@ -47,8 +47,6 @@ export function GuidedTour({ onSelectModule }: { onSelectModule: (moduleId: Modu
       user_id: user.id,
       status: nextStatus,
       current_step: nextStep,
-      completed_steps: nextCompleted,
-      tour_version: TRAINING_VERSION,
       completed_at: nextStatus === 'completed' ? new Date().toISOString() : null,
       updated_at: new Date().toISOString(),
     };
@@ -74,16 +72,26 @@ export function GuidedTour({ onSelectModule }: { onSelectModule: (moduleId: Modu
       if (!user || !activeOrganisation) return;
       const saved = await loadProgress();
       if (cancelled) return;
-      const isCurrentVersion = saved?.tour_version === TRAINING_VERSION;
-      const nextCompleted = isCurrentVersion && Array.isArray(saved?.completed_steps)
-        ? saved.completed_steps.filter((id) => lessons.some((item) => item.id === id))
-        : [];
-      const allDone = lessons.length > 0 && lessons.every((item) => nextCompleted.includes(item.id));
-      const nextStatus: TourStatus = allDone ? 'completed' : 'in_progress';
+      let local: SavedProgress | null = null;
+      try {
+        const raw = window.localStorage.getItem('velqora-training:' + user.id + ':' + activeOrganisation.id);
+        local = raw ? JSON.parse(raw) as SavedProgress : null;
+      } catch { local = null; }
+      const hasCurrentVersion = local?.tour_version === TRAINING_VERSION;
+      // The database row predates this full training centre. Its old "completed"
+      // status must never silently mark the new curriculum as complete.
+      const nextCompleted = hasCurrentVersion && Array.isArray(local?.completed_steps)
+        ? local.completed_steps.filter((id) => lessons.some((item) => item.id === id))
+        : saved?.status === 'in_progress'
+          ? lessons.slice(0, Math.min(Math.max(saved.current_step ?? 0, 0), lessons.length)).map((item) => item.id)
+          : [];
+      const allDone = hasCurrentVersion && lessons.length > 0 && lessons.every((item) => nextCompleted.includes(item.id));
+      const resumeIndex = hasCurrentVersion
+        ? Math.min(Math.max(local?.current_step ?? saved?.current_step ?? 0, 0), Math.max(lessons.length - 1, 0))
+        : Math.min(nextCompleted.length, Math.max(lessons.length - 1, 0));
       setCompleted(nextCompleted);
-      setStatus(allDone ? 'completed' : nextCompleted.length > 0 ? nextStatus : 'not_started');
-      setStep(Math.min(Math.max(isCurrentVersion ? saved?.current_step ?? 0 : 0, 0), Math.max(lessons.length - 1, 0)));
-      // A new training version is mandatory even for users who completed the older short tour.
+      setStatus(allDone ? 'completed' : nextCompleted.length > 0 ? 'in_progress' : 'not_started');
+      setStep(resumeIndex);
       setOpen(!allDone);
       setReady(true);
     }
@@ -125,7 +133,7 @@ export function GuidedTour({ onSelectModule }: { onSelectModule: (moduleId: Modu
     const allDone = lessons.every((item) => nextCompleted.includes(item.id));
     const nextStatus: TourStatus = allDone ? 'completed' : 'in_progress';
     setStatus(nextStatus);
-    void persist(nextStatus, step, nextCompleted);
+    void persist(nextStatus, allDone ? lessons.length - 1 : step + 1, nextCompleted);
   };
 
   const start = (restart = false) => {
