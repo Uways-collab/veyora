@@ -42,11 +42,12 @@ export function GuidedTour({ onSelectModule }: { onSelectModule: (moduleId: Modu
 
   const persist = useCallback(async (nextStatus: TourStatus, nextStep: number, nextCompleted: string[]) => {
     if (!user || !activeOrganisation) return;
+    const durableStep = Math.max(nextStep, nextCompleted.length);
     const payload = {
       organization_id: activeOrganisation.id,
       user_id: user.id,
       status: nextStatus,
-      current_step: nextStep,
+      current_step: durableStep,
       completed_at: nextStatus === 'completed' ? new Date().toISOString() : null,
       updated_at: new Date().toISOString(),
     };
@@ -248,7 +249,7 @@ export function GuidedTour({ onSelectModule }: { onSelectModule: (moduleId: Modu
     try {
       const db = getSupabaseClient() as any;
       if (db) {
-        await db.from('onboarding_tour_progress').upsert({ ...payload, current_step: TRAINING_STEP_OFFSET + nextStep }, { onConflict: 'organization_id,user_id' });
+        await db.from('onboarding_tour_progress').upsert({ ...payload, current_step: TRAINING_STEP_OFFSET + durableStep }, { onConflict: 'organization_id,user_id' });
       }
     } catch { /* local progress remains available if the network is unavailable */ }
   }, [user?.id, activeOrganisation?.id]);
