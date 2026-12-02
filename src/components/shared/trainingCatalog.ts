@@ -179,8 +179,25 @@ export function getWorkspaceTraining(businessType: BusinessType, role: string | 
         ], 'Find one relevant record or report using the available search and filters.'),
       );
     }
+    if (!['dashboard', 'reports', 'ai_assistant', 'billing', 'settings'].includes(module)) {
+      entries.push(lesson(
+        'Complete action checklist',
+        'Learn every available action in ' + getModuleTitle(module),
+        'This lesson teaches the complete record lifecycle and the tools available on this page. The exact actions depend on the module and your role.',
+        [
+          'Inspect the page for Add or Create, then create a genuine record only if the workflow is available and appropriate.',
+          'Open a record and review its details. Use Edit or Update on a safe field only when the page supports it.',
+          'Practise Search, Filter and Sort using the controls that are actually present.',
+          'Inspect Export, Download and Print controls. Use them only when available and permitted.',
+          'Inspect Archive, Remove or Delete and read the confirmation carefully. Use a disposable practice record only.',
+          'If a Restore or Recover option exists, locate it and practise restoring the disposable record. If no restore option exists, record that it is not supported on this page.',
+        ],
+        'Identify which of Add, View, Edit, Search, Filter, Sort, Export, Download, Print, Remove/Delete and Restore are supported here, then practise the safe supported actions.',
+        'Never delete live financial, stock, customer, supplier, reservation, delivery or production records for training. Never try to bypass role permissions or invent a feature that is not present.'
+      ));
+    }
     for (const [index, entry] of entries.entries()) {
-      if (module === 'billing' && role !== 'owner' && role !== 'admin') continue;
+      if (module === 'billing' && role !== 'owner') continue;
       if (module === 'settings' && role !== 'owner' && role !== 'admin') {
         if (entry.section === 'Team access') continue;
       }
