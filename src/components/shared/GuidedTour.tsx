@@ -52,18 +52,21 @@ export function GuidedTour({ onSelectModule }: { onSelectModule: (moduleId: Modu
       updated_at: new Date().toISOString(),
     };
     try {
-      const db = getSupabaseClient() as any;
-      if (db) {
-        const { error } = await db.from('onboarding_tour_progress').upsert(payload, { onConflict: 'organization_id,user_id' });
-        if (!error) return;
-      }
-    } catch { /* local progress remains available if the network is unavailable */ }
-    try {
       window.localStorage.setItem('velqora-training:' + user.id + ':' + activeOrganisation.id, JSON.stringify({
         ...payload,
         completed_steps: nextCompleted,
+        tour_version: TRAINING_VERSION,
       }));
     } catch { /* storage is optional */ }
+    try {
+      const db = getSupabaseClient() as any;
+      if (db) {
+        await db.from('onboarding_tour_progress').upsert({
+          ...payload,
+          current_step: TRAINING_STEP_OFFSET + durableStep,
+        }, { onConflict: 'organization_id,user_id' });
+      }
+    } catch { /* local progress remains available if the network is unavailable */ }
   }, [user?.id, activeOrganisation?.id]);
 
   useEffect(() => {
