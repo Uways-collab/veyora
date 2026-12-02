@@ -147,7 +147,8 @@ export function GuidedTour({ onSelectModule }: { onSelectModule: (moduleId: Modu
   };
 
   const start = (restart = false) => {
-    const nextStep = restart ? 0 : step;
+    const currentAlreadyDone = Boolean(lessons[step] && completed.includes(lessons[step].id));
+    const nextStep = restart ? 0 : currentAlreadyDone ? Math.min(completed.length, lessons.length - 1) : step;
     if (restart) {
       setCompleted([]);
       setStatus('not_started');
