@@ -139,7 +139,7 @@ const WORKSPACE_MODULES: Record<string, ModuleId[]> = {
   retail: ['dashboard','inventory','sales','customers','purchases','suppliers','expenses','finance','reports','ai_assistant','billing','settings'],
   wholesale: ['dashboard','inventory','sales','customers','purchases','suppliers','expenses','finance','reports','ai_assistant','billing','settings'],
   distribution: ['dashboard','inventory','sales','customers','purchases','suppliers','expenses','finance','reports','ai_assistant','billing','settings'],
-  services: ['dashboard','sales','customers','purchases','suppliers','expenses','finance','reports','ai_assistant','billing','settings'],
+  services: ['dashboard','inventory','sales','customers','purchases','suppliers','expenses','finance','reports','ai_assistant','billing','settings'],
   hybrid: ['dashboard','inventory','sales','customers','purchases','suppliers','expenses','finance','reports','ai_assistant','billing','settings'],
   restaurant: ['dashboard','restaurant_pos','restaurant_operations','expenses','finance','reports','ai_assistant','billing','settings'],
   hotel: ['dashboard','hotel_reservations','hotel_rooms','hotel_housekeeping','hotel_reports','expenses','finance','ai_assistant','billing','settings'],
