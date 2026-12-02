@@ -159,15 +159,18 @@ export function GuidedTour({ onSelectModule }: { onSelectModule: (moduleId: Modu
     setShowContents(false);
     const module = lessons[nextStep]?.module;
     if (module) onSelectModule(module);
-    setStatus('in_progress');
-    void persist('in_progress', nextStep, restart ? [] : completed);
+    const nextCompleted = restart ? [] : completed;
+    const nextStatus: TourStatus = nextCompleted.length === lessons.length ? 'completed' : 'in_progress';
+    setStatus(nextStatus);
+    void persist(nextStatus, nextStep, nextCompleted);
   };
 
   const pause = () => {
     setOpen(false);
     setShowContents(false);
-    setStatus(completed.length ? 'in_progress' : 'not_started');
-    void persist(completed.length ? 'in_progress' : 'not_started', step, completed);
+    const nextStatus: TourStatus = completed.length === lessons.length ? 'completed' : completed.length ? 'in_progress' : 'not_started';
+    setStatus(nextStatus);
+    void persist(nextStatus, step, completed);
   };
 
   if (!ready || !user || !activeOrganisation || lessons.length === 0) return null;
