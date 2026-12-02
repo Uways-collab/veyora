@@ -3,9 +3,9 @@ import { ArrowLeft, ArrowRight, BookOpen, CheckCircle2, Circle, HelpCircle, Paus
 import { useAuth } from '../../core/auth/AuthContext';
 import type { ModuleId } from '../../core/types/domain';
 import { getSupabaseClient } from '../../core/supabase/client';
-import { getModuleTitle, getWorkspaceTraining, type TrainingLesson } from './trainingCatalog';
+import { getModuleTitle, getWorkspaceTraining } from './trainingCatalog';
 
-const TRAINING_VERSION = 'velqora-workspace-training-v2';
+const TRAINING_VERSION = 'velqora-workspace-training-v2';\n// Reserve a high range in current_step so the existing RLS-protected progress row\n// can distinguish this curriculum from the legacy skippable tour without a schema migration.\nconst TRAINING_STEP_OFFSET = 100000;
 type TourStatus = 'not_started' | 'in_progress' | 'completed';
 type SavedProgress = { status?: TourStatus; current_step?: number; completed_steps?: string[]; tour_version?: string };
 
@@ -78,17 +78,22 @@ export function GuidedTour({ onSelectModule }: { onSelectModule: (moduleId: Modu
         local = raw ? JSON.parse(raw) as SavedProgress : null;
       } catch { local = null; }
       const hasCurrentVersion = local?.tour_version === TRAINING_VERSION;
-      // The database row predates this full training centre. Its old "completed"
-      // status must never silently mark the new curriculum as complete.
+      const dbHasCurrentVersion = (saved?.current_step ?? 0) >= TRAINING_STEP_OFFSET;
+      const dbCompletedCount = dbHasCurrentVersion
+        ? Math.min(Math.max((saved?.current_step ?? TRAINING_STEP_OFFSET) - TRAINING_STEP_OFFSET, 0), lessons.length)
+        : 0;
+      // Legacy rows use small step numbers. They are deliberately ignored so an old
+      // "completed" tour cannot bypass the new full workspace curriculum.
       const nextCompleted = hasCurrentVersion && Array.isArray(local?.completed_steps)
         ? local.completed_steps.filter((id) => lessons.some((item) => item.id === id))
-        : saved?.status === 'in_progress'
-          ? lessons.slice(0, Math.min(Math.max(saved.current_step ?? 0, 0), lessons.length)).map((item) => item.id)
+        : dbHasCurrentVersion
+          ? lessons.slice(0, dbCompletedCount).map((item) => item.id)
           : [];
-      const allDone = hasCurrentVersion && lessons.length > 0 && lessons.every((item) => nextCompleted.includes(item.id));
+      const allDone = lessons.length > 0 && nextCompleted.length === lessons.length &&
+        (hasCurrentVersion || (dbHasCurrentVersion && saved?.status === 'completed'));
       const resumeIndex = hasCurrentVersion
-        ? Math.min(Math.max(local?.current_step ?? saved?.current_step ?? 0, 0), Math.max(lessons.length - 1, 0))
-        : Math.min(nextCompleted.length, Math.max(lessons.length - 1, 0));
+        ? Math.min(Math.max(local?.current_step ?? dbCompletedCount, 0), Math.max(lessons.length - 1, 0))
+        : Math.min(dbCompletedCount, Math.max(lessons.length - 1, 0));
       setCompleted(nextCompleted);
       setStatus(allDone ? 'completed' : nextCompleted.length > 0 ? 'in_progress' : 'not_started');
       setStep(resumeIndex);
@@ -243,7 +248,7 @@ export function GuidedTour({ onSelectModule }: { onSelectModule: (moduleId: Modu
     try {
       const db = getSupabaseClient() as any;
       if (db) {
-        await db.from('onboarding_tour_progress').upsert(payload, { onConflict: 'organization_id,user_id' });
+        await db.from('onboarding_tour_progress').upsert({ ...payload, current_step: TRAINING_STEP_OFFSET + nextStep }, { onConflict: 'organization_id,user_id' });
       }
     } catch { /* local progress remains available if the network is unavailable */ }
   }, [user?.id, activeOrganisation?.id]);
