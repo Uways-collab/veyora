@@ -1,4 +1,4 @@
-# Veyora Business — Supabase & Architecture Setup Guide
+# Veltro — Supabase & Architecture Setup Guide
 
 This document describes the Stage 1 foundation setup, required credentials, database migrations, multi-tenant Row Level Security (RLS) model, and the planned module roadmap.
 
@@ -6,7 +6,7 @@ This document describes the Stage 1 foundation setup, required credentials, data
 
 ## 1. Credentials & Environment Variables Still Needed
 
-Veyora Business is pre-wired for Supabase Auth, PostgreSQL, and Storage, but **no live backend credentials are embedded in this repository**.
+Veltro is pre-wired for Supabase Auth, PostgreSQL, and Storage, but **no live backend credentials are embedded in this repository**.
 
 To connect your live Supabase project, create a `.env.local` file in the project root (based on `.env.example`) and supply:
 
