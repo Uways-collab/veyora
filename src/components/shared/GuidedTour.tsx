@@ -5,10 +5,10 @@ import type { ModuleId } from '../../core/types/domain';
 import { getSupabaseClient } from '../../core/supabase/client';
 import { getModuleTitle, getWorkspaceTraining } from './trainingCatalog';
 
-const TRAINING_VERSION = 'velqora-workspace-training-v2';
+const TRAINING_VERSION = 'veltro-workspace-training-v3';
 // Reserve a high range in current_step so the existing RLS-protected progress row
 // can distinguish this curriculum from the legacy skippable tour without a schema migration.
-const TRAINING_STEP_OFFSET = 100000;
+const TRAINING_STEP_OFFSET = 200000;
 type TourStatus = 'not_started' | 'in_progress' | 'completed';
 type SavedProgress = { status?: TourStatus; current_step?: number; completed_steps?: string[]; tour_version?: string };
 
@@ -38,7 +38,7 @@ export function GuidedTour({ onSelectModule }: { onSelectModule: (moduleId: Modu
       if (!error && data) return data as SavedProgress;
     }
     try {
-      const raw = window.localStorage.getItem('velqora-training:' + user.id + ':' + activeOrganisation.id);
+      const raw = window.localStorage.getItem('veltro-training:' + user.id + ':' + activeOrganisation.id);
       return raw ? JSON.parse(raw) as SavedProgress : null;
     } catch { return null; }
   }, [user?.id, activeOrganisation?.id]);
@@ -55,7 +55,7 @@ export function GuidedTour({ onSelectModule }: { onSelectModule: (moduleId: Modu
       updated_at: new Date().toISOString(),
     };
     try {
-      window.localStorage.setItem('velqora-training:' + user.id + ':' + activeOrganisation.id, JSON.stringify({
+      window.localStorage.setItem('veltro-training:' + user.id + ':' + activeOrganisation.id, JSON.stringify({
         ...payload,
         completed_steps: nextCompleted,
         tour_version: TRAINING_VERSION,
@@ -81,7 +81,7 @@ export function GuidedTour({ onSelectModule }: { onSelectModule: (moduleId: Modu
       if (cancelled) return;
       let local: SavedProgress | null = null;
       try {
-        const raw = window.localStorage.getItem('velqora-training:' + user.id + ':' + activeOrganisation.id);
+        const raw = window.localStorage.getItem('veltro-training:' + user.id + ':' + activeOrganisation.id);
         local = raw ? JSON.parse(raw) as SavedProgress : null;
       } catch { local = null; }
       const hasCurrentVersion = local?.tour_version === TRAINING_VERSION;
@@ -89,8 +89,8 @@ export function GuidedTour({ onSelectModule }: { onSelectModule: (moduleId: Modu
       const dbCompletedCount = dbHasCurrentVersion
         ? Math.min(Math.max((saved?.current_step ?? TRAINING_STEP_OFFSET) - TRAINING_STEP_OFFSET, 0), lessons.length)
         : 0;
-      // Legacy rows use small step numbers. They are deliberately ignored so an old
-      // "completed" tour cannot bypass the new full workspace curriculum.
+      // Progress from earlier tour versions is deliberately ignored so an old
+      // completed tour cannot bypass the new setup-first workspace curriculum.
       const nextCompleted = hasCurrentVersion && Array.isArray(local?.completed_steps)
         ? local.completed_steps.filter((id) => lessons.some((item) => item.id === id))
         : dbHasCurrentVersion
