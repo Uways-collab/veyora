@@ -1,4 +1,4 @@
-# Veyora AI and industry modules
+# Veltro AI and industry modules
 
 ## AI assistant — first release
 
@@ -24,13 +24,13 @@ The function may send product/variant names and SKUs for low-stock recommendatio
 ### Required server configuration
 - `GEMINI_API_KEY` as a Supabase Edge Function secret.
 - A Supabase server-side secret key available to the Edge Function for usage metering.
-- The Veyora commercial foundation migration applied so `ai_usage_records` exists.
+- The Veltro commercial foundation migration applied so `ai_usage_records` exists.
 
 Do not put provider or Supabase secret keys in Vite environment variables, browser code, GitHub source, or chat messages.
 
 ## Industry workflows
 
-Veyora supports multiple business categories within one organisation. The first onboarding catalogue covers:
+Veltro supports multiple business categories within one organisation. The first onboarding catalogue covers:
 
 | Category | Specialist workflows |
 |---|---|
