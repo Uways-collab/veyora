@@ -1,6 +1,6 @@
 # Specialist industry workspaces — initial release
 
-Veyora's shared Inventory, Sales, Purchases, Customers and Finance modules remain the common foundation. The Industry Workspaces area adds a first operational register for each specialist category selected by an organisation.
+Veltro's shared Inventory, Sales, Purchases, Customers and Finance modules remain the common foundation. The Industry Workspaces area adds a first operational register for each specialist category selected by an organisation.
 
 ## Initial workflows
 
