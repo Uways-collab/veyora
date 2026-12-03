@@ -69,7 +69,7 @@ const COMMON: Partial<Record<ModuleId, ModuleLesson[]>> = {
   reports: [
     lesson('Explore','Choose the correct report','Understand the difference between inventory, sales, purchase and finance reports.',['Open Reports.','Review the available report categories and their descriptions.','Select a report that answers a real business question.'],'Open one report and identify its source period and metrics.'),
     lesson('Analyse','Filter and compare report results','Use dates and supported filters to produce meaningful results.',['Set a date range.','Apply available location, category or status filters.','Compare the result with the underlying operational records.'],'Change the date range and apply one available filter.'),
-    lesson('Export','Export or print a report','Take a report outside Velqora when your role and plan allow it.',['Open a report with the required filters.','Use the available export or print control.','Check the exported file before sharing it.'],'Export or print a report if the feature is enabled.'),
+    lesson('Export','Export or print a report','Take a report outside Veltro when your role and plan allow it.',['Open a report with the required filters.','Use the available export or print control.','Check the exported file before sharing it.'],'Export or print a report if the feature is enabled.'),
   ],
   ai_assistant: [
     lesson('Ask','Ask the AI Assistant a business question','Use the assistant for supported read-only summaries and guidance.',['Open AI Assistant.','Ask a question about your workspace operations.','Review the sources, scope and date range of the response.'],'Ask a real operational question and review the answer.'),
@@ -210,7 +210,7 @@ export function getWorkspaceTraining(businessType: BusinessType, role: string | 
   }
   return lessons.map((item) => ({
     ...item,
-    title: item.title.replaceAll('Velqora', 'Velqora'),
+    title: item.title.replaceAll('Veyora', 'Veltro').replaceAll('Velqora', 'Veltro'),
   }));
 }
 
