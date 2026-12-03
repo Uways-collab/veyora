@@ -66,7 +66,7 @@ export function PlatformAdminView({ onOpenBusiness }: { onOpenBusiness: () => vo
   const load = useCallback(async () => {
     const db = getSupabaseClient() as any;
     if (!db) {
-      setError('Veyora could not connect to Supabase.');
+      setError('Veltro could not connect to Supabase.');
       setLoading(false);
       return;
     }
@@ -93,7 +93,7 @@ export function PlatformAdminView({ onOpenBusiness }: { onOpenBusiness: () => vo
               <ShieldCheck className="h-5 w-5" aria-hidden="true" />
             </span>
             <div>
-              <p className="text-sm font-semibold">Veyora Platform Admin</p>
+              <p className="text-sm font-semibold">Veltro Platform Admin</p>
               <p className="text-xs text-slate-500">Global platform overview · {user?.email}</p>
             </div>
           </div>
@@ -115,8 +115,8 @@ export function PlatformAdminView({ onOpenBusiness }: { onOpenBusiness: () => vo
         <section className="flex flex-wrap items-end justify-between gap-3">
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.16em] text-blue-700">Platform control centre</p>
-            <h1 className="mt-1 text-2xl font-semibold tracking-tight sm:text-3xl">Veyora overview</h1>
-            <p className="mt-1 text-sm text-slate-500">Monitor registered users, business workspaces, subscriptions and verified payments across Veyora.</p>
+            <h1 className="mt-1 text-2xl font-semibold tracking-tight sm:text-3xl">Veltro overview</h1>
+            <p className="mt-1 text-sm text-slate-500">Monitor registered users, business workspaces, subscriptions and verified payments across Veltro.</p>
           </div>
           {overview?.generated_at && <p className="text-xs text-slate-400">Updated {dateFormat(overview.generated_at)}</p>}
         </section>
@@ -139,7 +139,7 @@ export function PlatformAdminView({ onOpenBusiness }: { onOpenBusiness: () => vo
 
           <section className="grid gap-4 lg:grid-cols-2">
             <article className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
-              <div className="border-b border-slate-100 px-5 py-4"><h2 className="text-sm font-semibold">Latest registered users</h2><p className="mt-1 text-xs text-slate-500">Most recent Veyora accounts</p></div>
+              <div className="border-b border-slate-100 px-5 py-4"><h2 className="text-sm font-semibold">Latest registered users</h2><p className="mt-1 text-xs text-slate-500">Most recent Veltro accounts</p></div>
               <div className="divide-y divide-slate-100">
                 {overview.recent_users.map((item) => <div key={item.id} className="flex items-center justify-between gap-3 px-5 py-3">
                   <div className="min-w-0"><p className="truncate text-xs font-semibold text-slate-800">{item.email || 'Email unavailable'}</p><p className="mt-1 text-[11px] text-slate-500">Joined {dateFormat(item.created_at)} · Last login {dateFormat(item.last_sign_in_at)}</p></div>
@@ -187,7 +187,7 @@ export function PlatformAdminView({ onOpenBusiness }: { onOpenBusiness: () => vo
           </section>
         </>}
         <footer className="flex items-center gap-2 border-t border-slate-200 pt-4 text-[11px] text-slate-400">
-          <ShieldCheck className="h-3.5 w-3.5" /> Platform-wide metrics are available only to authorised Veyora Platform Admin accounts.
+          <ShieldCheck className="h-3.5 w-3.5" /> Platform-wide metrics are available only to authorised Veltro Platform Admin accounts.
           <span className="ml-auto inline-flex items-center gap-1"><ArrowUpRight className="h-3 w-3" /> Secure overview</span>
         </footer>
       </main>
