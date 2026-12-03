@@ -279,7 +279,7 @@ function ProtectedWorkspaceRouter() {
       <div className="min-h-screen bg-slate-50 flex items-center justify-center px-4">
         <div className="bg-white border border-slate-200 rounded-lg px-6 py-5 text-center space-y-2 max-w-sm w-full">
           <div className="text-sm font-semibold text-slate-900 font-display">
-            Veyora Business
+            Veltro Business
           </div>
           <p className="text-xs text-slate-500">
             Verifying authenticated session and organisation memberships...
@@ -290,7 +290,7 @@ function ProtectedWorkspaceRouter() {
   }
 
   if (status === 'authenticated' && hasLoadedOrgs && platformAdminAccess === 'checking') {
-    return <div className="min-h-screen bg-slate-50 flex items-center justify-center px-4"><div className="rounded-xl border border-slate-200 bg-white p-6 text-center"><p className="text-sm font-semibold text-slate-900">Verifying Platform Admin access…</p><p className="mt-1 text-xs text-slate-500">Checking the authorised Veyora platform-owner account.</p></div></div>;
+    return <div className="min-h-screen bg-slate-50 flex items-center justify-center px-4"><div className="rounded-xl border border-slate-200 bg-white p-6 text-center"><p className="text-sm font-semibold text-slate-900">Verifying Platform Admin access…</p><p className="mt-1 text-xs text-slate-500">Checking the authorised Veltro platform-owner account.</p></div></div>;
   }
 
   if (status === 'authenticated' && platformAdminAccess === 'granted' && platformAdminMode) {
