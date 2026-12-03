@@ -69,7 +69,7 @@ const COMMON: Partial<Record<ModuleId, ModuleLesson[]>> = {
   reports: [
     lesson('Explore','Choose the correct report','Understand the difference between inventory, sales, purchase and finance reports.',['Open Reports.','Review the available report categories and their descriptions.','Select a report that answers a real business question.'],'Open one report and identify its source period and metrics.'),
     lesson('Analyse','Filter and compare report results','Use dates and supported filters to produce meaningful results.',['Set a date range.','Apply available location, category or status filters.','Compare the result with the underlying operational records.'],'Change the date range and apply one available filter.'),
-    lesson('Export','Export or print a report','Take a report outside Velqora when your role and plan allow it.',['Open a report with the required filters.','Use the available export or print control.','Check the exported file before sharing it.'],'Export or print a report if the feature is enabled.'),
+    lesson('Export','Export or print a report','Take a report outside Veltro when your role and plan allow it.',['Open a report with the required filters.','Use the available export or print control.','Check the exported file before sharing it.'],'Export or print a report if the feature is enabled.'),
   ],
   ai_assistant: [
     lesson('Ask','Ask the AI Assistant a business question','Use the assistant for supported read-only summaries and guidance.',['Open AI Assistant.','Ask a question about your workspace operations.','Review the sources, scope and date range of the response.'],'Ask a real operational question and review the answer.'),
@@ -136,17 +136,17 @@ const SPECIALIST: Partial<Record<BusinessType, Partial<Record<ModuleId, ModuleLe
 };
 
 const WORKSPACE_MODULES: Record<string, ModuleId[]> = {
-  retail: ['dashboard','inventory','sales','customers','purchases','suppliers','expenses','finance','reports','ai_assistant','billing','settings'],
-  wholesale: ['dashboard','inventory','sales','customers','purchases','suppliers','expenses','finance','reports','ai_assistant','billing','settings'],
-  distribution: ['dashboard','inventory','sales','customers','purchases','suppliers','expenses','finance','reports','ai_assistant','billing','settings'],
-  services: ['dashboard','inventory','sales','customers','purchases','suppliers','expenses','finance','reports','ai_assistant','billing','settings'],
-  hybrid: ['dashboard','inventory','sales','customers','purchases','suppliers','expenses','finance','reports','ai_assistant','billing','settings'],
-  restaurant: ['dashboard','restaurant_pos','restaurant_operations','expenses','finance','reports','ai_assistant','billing','settings'],
-  hotel: ['dashboard','hotel_reservations','hotel_rooms','hotel_housekeeping','hotel_reports','expenses','finance','ai_assistant','billing','settings'],
-  car_dealership: ['dashboard','dealer_stock','dealer_leads','dealer_test_drives','dealer_deals','dealer_workshop','dealer_reports','expenses','finance','ai_assistant','billing','settings'],
-  real_estate: ['dashboard','real_estate_leases','real_estate_reports','expenses','finance','ai_assistant','billing','settings'],
-  logistics: ['dashboard','inventory','purchases','suppliers','customers','sales','logistics_dispatch','logistics_tracking','logistics_reports','expenses','finance','reports','ai_assistant','billing','settings'],
-  manufacturing: ['dashboard','manufacturing_orders','manufacturing_quality','manufacturing_reports','inventory','purchases','suppliers','expenses','finance','ai_assistant','billing','settings'],
+  retail: ['settings','suppliers','inventory','purchases','customers','finance','dashboard','sales','expenses','reports','ai_assistant','billing'],
+  wholesale: ['settings','suppliers','inventory','purchases','customers','finance','dashboard','sales','expenses','reports','ai_assistant','billing'],
+  distribution: ['settings','suppliers','inventory','purchases','customers','finance','dashboard','sales','expenses','reports','ai_assistant','billing'],
+  services: ['settings','customers','inventory','suppliers','finance','dashboard','sales','purchases','expenses','reports','ai_assistant','billing'],
+  hybrid: ['settings','suppliers','inventory','purchases','customers','finance','dashboard','sales','expenses','reports','ai_assistant','billing'],
+  restaurant: ['settings','restaurant_operations','finance','dashboard','restaurant_pos','expenses','reports','ai_assistant','billing'],
+  hotel: ['settings','hotel_rooms','hotel_housekeeping','finance','dashboard','hotel_reservations','hotel_reports','expenses','ai_assistant','billing'],
+  car_dealership: ['settings','dealer_stock','dealer_leads','finance','dashboard','dealer_test_drives','dealer_deals','dealer_workshop','dealer_reports','expenses','ai_assistant','billing'],
+  real_estate: ['settings','real_estate_leases','finance','dashboard','real_estate_reports','expenses','ai_assistant','billing'],
+  logistics: ['settings','suppliers','inventory','purchases','customers','finance','dashboard','sales','logistics_dispatch','logistics_tracking','logistics_reports','expenses','reports','ai_assistant','billing'],
+  manufacturing: ['settings','suppliers','inventory','purchases','finance','dashboard','manufacturing_orders','manufacturing_quality','manufacturing_reports','expenses','ai_assistant','billing'],
 };
 
 const MODULE_TITLES: Partial<Record<ModuleId, string>> = {
@@ -210,7 +210,7 @@ export function getWorkspaceTraining(businessType: BusinessType, role: string | 
   }
   return lessons.map((item) => ({
     ...item,
-    title: item.title.replaceAll('Velqora', 'Velqora'),
+    title: item.title.replaceAll('Veyora', 'Veltro').replaceAll('Velqora', 'Veltro'),
   }));
 }
 

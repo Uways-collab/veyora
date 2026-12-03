@@ -1,5 +1,5 @@
-const CACHE_NAME = 'veyora-shell-v1';
-const APP_SHELL = ['/', '/index.html', '/veyora-logo.svg', '/veyora-app-icon.svg'];
+const CACHE_NAME = 'veltro-shell-v3';
+const APP_SHELL = ['/', '/index.html'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(

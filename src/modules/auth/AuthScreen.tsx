@@ -156,7 +156,7 @@ export function AuthScreen({ initialMode }: { initialMode?: AuthViewMode }) {
       {/* Minimal Header */}
       <header className="sticky top-0 z-10 h-[76px] bg-white/85 backdrop-blur-xl border-b border-slate-200/70 px-5 sm:px-8 lg:px-12 flex items-center justify-between">
         <div className="flex items-center gap-2.5">
-          <img src="/veyora-logo.svg" alt="Velqora" className="h-9 w-auto max-w-[180px] object-contain" />
+          <img src="https://res.cloudinary.com/mmhrp33c/image/upload/v1795765615/2a0b9d10-ea30-11f1-9c24-171f5719750a.png" alt="Veltro logo" className="h-10 w-10 shrink-0 object-contain" />
         </div>
         <div className="hidden sm:flex items-center gap-2 text-xs text-slate-500"><span className="h-2 w-2 rounded-full bg-emerald-500" />Built for ambitious businesses <span className="mx-2 text-slate-300">·</span><span>Secure workspace access</span></div>
       </header>
@@ -202,7 +202,7 @@ export function AuthScreen({ initialMode }: { initialMode?: AuthViewMode }) {
                   Set a new password
                 </h1>
                 <p className="text-xs text-slate-600">
-                  {status === 'invitation_setup' ? 'Your email has been confirmed. Set a password to finish activating your Velqora account and open the invited organisation.' : 'Enter a new password for your Velqora Business account.'}
+                  {status === 'invitation_setup' ? 'Your email has been confirmed. Set a password to finish activating your Veltro account and open the invited organisation.' : 'Enter a new password for your Veltro account.'}
                 </p>
               </div>
 
@@ -250,8 +250,8 @@ export function AuthScreen({ initialMode }: { initialMode?: AuthViewMode }) {
                   <div className="space-y-1">
                     <h1 className="font-display text-xl font-semibold text-slate-900">
                       {mode === 'signin'
-                        ? 'Sign in to Velqora Business'
-                        : 'Create your Velqora Business account'}
+                        ? 'Sign in to Veltro'
+                        : 'Create your Veltro account'}
                     </h1>
                     <p className="text-xs text-slate-600">
                       {mode === 'signin'

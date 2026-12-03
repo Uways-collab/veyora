@@ -287,7 +287,7 @@ export function DashboardView({ onSelectModule, subscriptionLocked = false }: Da
           <div className="border-b border-slate-200 bg-slate-50 px-5 py-5 sm:px-7">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-500">Velqora workspace preview</p>
+                <p className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-500">Veltro workspace preview</p>
                 <h1 className="mt-2 font-display text-2xl font-semibold tracking-tight text-slate-950">{activeOrganisation?.name ?? 'Your business'}</h1>
                 <p className="mt-1 text-sm text-slate-600">{industryLabel[businessType] ?? 'Business'} dashboard</p>
               </div>
@@ -311,7 +311,7 @@ export function DashboardView({ onSelectModule, subscriptionLocked = false }: Da
             </div>
             <aside className="rounded-xl border border-blue-100 bg-blue-50/60 p-5">
               <h3 className="text-sm font-semibold text-slate-900">Activate your subscription</h3>
-              <p className="mt-2 text-xs leading-5 text-slate-600">Choose a Velqora plan, complete payment, or verify a card to activate the 14-day trial. A failed or incomplete payment never unlocks business actions.</p>
+              <p className="mt-2 text-xs leading-5 text-slate-600">Choose a Veltro plan, complete payment, or verify a card to activate the 14-day trial. A failed or incomplete payment never unlocks business actions.</p>
               {ownerCanPay ? (
                 <button type="button" onClick={() => onSelectModule('billing')} className="mt-5 w-full rounded-lg bg-blue-700 px-4 py-3 text-sm font-semibold text-white hover:bg-blue-800">View plans & payment</button>
               ) : (

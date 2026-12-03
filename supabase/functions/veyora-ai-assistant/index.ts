@@ -56,7 +56,7 @@ Deno.serve(async (req: Request) => {
 
   const authorization = req.headers.get('Authorization') ?? '';
   const token = authorization.startsWith('Bearer ') ? authorization.slice(7) : '';
-  if (!token) return json({ error: 'Sign in before using the Veyora AI assistant.' }, 401);
+  if (!token) return json({ error: 'Sign in before using the Veltro AI assistant.' }, 401);
 
   const supabaseUrl = Deno.env.get('SUPABASE_URL');
   const anonKey = getAnonKey();
@@ -65,7 +65,7 @@ Deno.serve(async (req: Request) => {
   if (!supabaseUrl || !anonKey || !serviceKey) {
     return json({ error: 'The AI assistant server configuration is incomplete.' }, 503);
   }
-  if (!geminiKey) return json({ error: 'Veyora AI is not configured yet. Add GEMINI_API_KEY to the Edge Function secrets.' }, 503);
+  if (!geminiKey) return json({ error: 'Veltro AI is not configured yet. Add GEMINI_API_KEY to the Edge Function secrets.' }, 503);
 
   let body: { organization_id?: unknown; message?: unknown; history?: unknown };
   try {
@@ -114,7 +114,7 @@ Deno.serve(async (req: Request) => {
       .from('organization_subscriptions')
       .select('status,trial_ends_at,current_period_ends_at,card_verified_at,cancel_at_period_end,plan_id')
       .eq('organization_id', organizationId).maybeSingle();
-    if (subscriptionError || !subscription?.plan_id) return json({ error: 'This business needs an active Veyora subscription before AI can be used.' }, 402);
+    if (subscriptionError || !subscription?.plan_id) return json({ error: 'This business needs an active Veltro subscription before AI can be used.' }, 402);
     const { data: plan, error: planError } = await userClient
       .from('subscription_plans').select('features,ai_assistant_requests')
       .eq('id', subscription.plan_id).maybeSingle();
@@ -337,9 +337,9 @@ Deno.serve(async (req: Request) => {
   };
 
   const systemPrompt = [
-    'You are Veyora AI, a careful business operations assistant.',
+    'You are Veltro AI, a careful business operations assistant.',
     'Use only the workspace summary and conversation supplied below. Never invent figures or claim to have changed records.',
-    'If the summary does not contain enough information, say what is missing and suggest where the user can find it in Veyora.',
+    'If the summary does not contain enough information, say what is missing and suggest where the user can find it in Veltro.',
     'Clearly label estimates and recommendations. Do not present advice as accounting, legal or tax certification.',
     'When recommending replenishment, use only the supplied low-stock item names, quantities and reorder levels. Do not invent lead times, supplier quantities or purchase costs. Do not create purchase orders.',
     'For industry advice, use only the aggregate metrics supplied for the selected categories. Do not infer guest, tenant, recipient or customer identities. Do not claim that reservations, leases, deliveries or production orders were changed.',
@@ -408,8 +408,8 @@ Deno.serve(async (req: Request) => {
     const temporarilyUnavailable = transientStatuses.includes(providerStatus);
     return json({
       error: temporarilyUnavailable
-        ? 'Veyora AI is temporarily unavailable from both Google models. Please try again shortly.'
-        : 'Veyora AI could not complete that request. Please check the AI provider configuration.',
+        ? 'Veltro AI is temporarily unavailable from both Google models. Please try again shortly.'
+        : 'Veltro AI could not complete that request. Please check the AI provider configuration.',
       providerStatus,
       model: activeModel,
     }, temporarilyUnavailable ? 503 : 502);
@@ -417,7 +417,7 @@ Deno.serve(async (req: Request) => {
 
   const aiPayload = await aiResponse.json();
   const answer = aiPayload?.candidates?.[0]?.content?.parts?.map((part: { text?: string }) => part.text ?? '').join('').trim();
-  if (typeof answer !== 'string' || !answer) return json({ error: 'Veyora AI returned an empty response. Please try again.' }, 502);
+  if (typeof answer !== 'string' || !answer) return json({ error: 'Veltro AI returned an empty response. Please try again.' }, 502);
 
   const usage = aiPayload?.usageMetadata ?? {};
   const { error: usageError } = await serviceClient.from('ai_usage_records').update({

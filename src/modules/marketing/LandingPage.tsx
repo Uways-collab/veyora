@@ -36,8 +36,8 @@ const formatNaira = (value: number) => '₦' + value.toLocaleString('en-NG');
 
 function Brand() {
   return (
-    <a href="/" className="inline-flex items-center" aria-label="Veyora home">
-      <img src="/veyora-logo.svg" alt="Veyora" className="h-10 w-auto max-w-[190px] object-contain" />
+    <a href="/" className="inline-flex items-center" aria-label="Veltro home">
+      <img src="https://res.cloudinary.com/mmhrp33c/image/upload/v1795765615/2a0b9d10-ea30-11f1-9c24-171f5719750a.png" alt="Veltro" className="h-10 w-auto max-w-[190px] object-contain" />
     </a>
   );
 }
@@ -191,7 +191,7 @@ export function LandingPage() {
       </main>
 
       <footer className="border-t border-slate-200 bg-white">
-        <div className="mx-auto flex max-w-7xl flex-col gap-4 px-5 py-7 text-xs text-slate-500 sm:px-8 md:flex-row md:items-center md:justify-between"><Brand/><span>© {new Date().getFullYear()} Veyora. Business operations, made clearer.</span><div className="flex gap-5"><a href="/login" className="hover:text-slate-900">Log in</a><a href="#pricing" className="hover:text-slate-900">Pricing</a></div></div>
+        <div className="mx-auto flex max-w-7xl flex-col gap-4 px-5 py-7 text-xs text-slate-500 sm:px-8 md:flex-row md:items-center md:justify-between"><Brand/><span>© {new Date().getFullYear()} Veltro. Business operations, made clearer.</span><div className="flex gap-5"><a href="/login" className="hover:text-slate-900">Log in</a><a href="#pricing" className="hover:text-slate-900">Pricing</a></div></div>
       </footer>
     </div>
   );

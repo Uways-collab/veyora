@@ -135,7 +135,7 @@ Deno.serve(async (req: Request) => {
               verified.currency !== transaction.currency ||
               String(metadata.organization_id ?? '') !== transaction.organization_id ||
               String(metadata.plan_id ?? '') !== transaction.plan_id) {
-            throw new Error('Verified Paystack transaction does not match the expected Veyora card-verification record.');
+            throw new Error('Verified Paystack transaction does not match the expected Veltro card-verification record.');
           }
 
           const authorizationCode = String(verified.authorization?.authorization_code ?? '');
@@ -146,8 +146,8 @@ Deno.serve(async (req: Request) => {
             const refund = await paystackRequest('/refund', secret, 'POST', {
               transaction: reference,
               amount: Number(transaction.amount_minor_units),
-              customer_note: 'Veyora trial card verification refund',
-              merchant_note: 'Card could not be saved for Veyora trial; refund verification charge',
+              customer_note: 'Veltro trial card verification refund',
+              merchant_note: 'Card could not be saved for Veltro trial; refund verification charge',
             });
             await serviceClient.from('billing_transactions').update({
               provider_refund_id: Number(refund.id),
@@ -165,8 +165,8 @@ Deno.serve(async (req: Request) => {
             await serviceClient.from('billing_transactions').update({ status: 'refund_pending' }).eq('id', transaction.id);
             const refund = await paystackRequest('/refund', secret, 'POST', {
               transaction: reference, amount: Number(transaction.amount_minor_units),
-              customer_note: 'Veyora trial card verification refund',
-              merchant_note: 'Veyora plan configuration issue; refund verification charge',
+              customer_note: 'Veltro trial card verification refund',
+              merchant_note: 'Veltro plan configuration issue; refund verification charge',
             });
             await serviceClient.from('billing_transactions').update({ provider_refund_id: Number(refund.id), refund_expected_at: refund.expected_at ?? null }).eq('id', transaction.id);
             await serviceClient.from('organization_subscriptions').update({ status: 'expired' }).eq('organization_id', transaction.organization_id);
@@ -194,8 +194,8 @@ Deno.serve(async (req: Request) => {
               await serviceClient.from('billing_transactions').update({ status: 'refund_pending' }).eq('id', transaction.id);
               const refund = await paystackRequest('/refund', secret, 'POST', {
                 transaction: reference, amount: Number(transaction.amount_minor_units),
-                customer_note: 'Veyora trial card verification refund',
-                merchant_note: 'Veyora could not create the recurring subscription; refund verification charge',
+                customer_note: 'Veltro trial card verification refund',
+                merchant_note: 'Veltro could not create the recurring subscription; refund verification charge',
               });
               await serviceClient.from('billing_transactions').update({ provider_refund_id: Number(refund.id), refund_expected_at: refund.expected_at ?? null }).eq('id', transaction.id);
               await serviceClient.from('organization_subscriptions').update({ status: 'expired' }).eq('organization_id', transaction.organization_id);
@@ -244,8 +244,8 @@ Deno.serve(async (req: Request) => {
             const refund = await paystackRequest('/refund', secret, 'POST', {
               transaction: reference,
               amount: Number(transaction.amount_minor_units),
-              customer_note: 'Veyora trial card verification refund',
-              merchant_note: 'Automatic refund of Veyora trial card verification charge',
+              customer_note: 'Veltro trial card verification refund',
+              merchant_note: 'Automatic refund of Veltro trial card verification charge',
             });
             await serviceClient.from('billing_transactions').update({
               provider_refund_id: Number(refund.id),
@@ -260,12 +260,12 @@ Deno.serve(async (req: Request) => {
               verified.currency !== transaction.currency ||
               String(metadata.organization_id ?? '') !== transaction.organization_id ||
               String(metadata.plan_id ?? '') !== transaction.plan_id) {
-            throw new Error('Verified Paystack payment does not match the expected Veyora subscription payment.');
+            throw new Error('Verified Paystack payment does not match the expected Veltro subscription payment.');
           }
 
           const { data: plan } = await serviceClient.from('subscription_plans')
             .select('billing_interval,provider_plan_code').eq('id', transaction.plan_id).maybeSingle();
-          if (!plan) throw new Error('The paid Veyora subscription plan could not be found.');
+          if (!plan) throw new Error('The paid Veltro subscription plan could not be found.');
 
           const periodStart = new Date();
           const periodEnd = new Date(periodStart);
@@ -308,7 +308,7 @@ Deno.serve(async (req: Request) => {
           const { data: accountBusinessRows, error: accountBusinessError } = await serviceClient
             .from('organization_memberships').select('organization_id')
             .eq('user_id', accountOwnerRows[0].user_id).eq('role', 'owner');
-          if (accountBusinessError) throw new Error('Could not load all businesses on the paying Veyora account.');
+          if (accountBusinessError) throw new Error('Could not load all businesses on the paying Veltro account.');
           const accountOrganizationIds = Array.from(new Set([
             transaction.organization_id,
             ...(accountBusinessRows ?? []).map((row: { organization_id: string }) => row.organization_id),

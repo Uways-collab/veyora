@@ -34,8 +34,8 @@ export function Sidebar({ activeModule, onSelectModule, mobileOpen, onCloseMobil
     <div className="flex h-full flex-col border-r border-slate-200 bg-white">
       <div className="flex h-14 shrink-0 items-center justify-between border-b border-slate-200 px-5">
         <button type="button" onClick={() => handleSelect('dashboard')} className="flex items-center gap-2.5 rounded-md text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600">
-          <img src="https://res.cloudinary.com/mmhrp33c/image/upload/v1795765615/2a0b9d10-ea30-11f1-9c24-171f5719750a.png" alt="Velqora logo" className="h-8 w-8 shrink-0 rounded-md object-contain" />
-          <span className="whitespace-nowrap font-display text-sm font-semibold tracking-tight text-slate-900">Velqora Business</span>
+          <img src="https://res.cloudinary.com/mmhrp33c/image/upload/v1795765615/2a0b9d10-ea30-11f1-9c24-171f5719750a.png" alt="Veltro logo" className="h-8 w-8 shrink-0 rounded-md object-contain" />
+          <span className="whitespace-nowrap font-display text-sm font-semibold tracking-tight text-slate-900">Veltro</span>
         </button>
         <button type="button" onClick={onCloseMobile} aria-label="Close navigation menu" className="rounded-md p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 lg:hidden"><X className="h-4 w-4" /></button>
       </div>

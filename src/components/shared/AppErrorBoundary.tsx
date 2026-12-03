@@ -16,7 +16,7 @@ export class AppErrorBoundary extends Component<Props, State> {
   }
 
   componentDidCatch(error: Error, info: ErrorInfo) {
-    console.error('Veyora workspace render failure:', error, info.componentStack);
+    console.error('Veltro workspace render failure:', error, info.componentStack);
   }
 
   render() {
@@ -24,7 +24,7 @@ export class AppErrorBoundary extends Component<Props, State> {
       return (
         <main className="min-h-screen bg-slate-50 flex items-center justify-center px-4 py-10">
           <section role="alert" className="w-full max-w-lg rounded-lg border border-amber-200 bg-white p-6 space-y-3">
-            <h1 className="text-lg font-semibold text-slate-900">Veyora could not display this workspace</h1>
+            <h1 className="text-lg font-semibold text-slate-900">Veltro could not display this workspace</h1>
             <p className="text-sm leading-relaxed text-slate-600">
               A page component encountered an unexpected error. Your business data has not been changed.
               Refresh the page to try again. If this continues, share the browser console error with support.

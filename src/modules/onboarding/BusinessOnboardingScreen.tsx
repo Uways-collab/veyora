@@ -123,7 +123,7 @@ export function BusinessOnboardingScreen() {
             </svg>
           </span>
           <span className="font-display text-sm font-semibold tracking-tight text-slate-900 whitespace-nowrap">
-            Veyora Business
+            Veltro Business
           </span>
         </div>
 
@@ -164,7 +164,7 @@ export function BusinessOnboardingScreen() {
               Create your first business workspace
             </h1>
             <p className="text-sm text-slate-600">
-              You must belong to an organisation before accessing the Veyora Business dashboard. Set up your company profile below to become the workspace Owner.
+              You must belong to an organisation before accessing the Veltro Business dashboard. Set up your company profile below to become the workspace Owner.
             </p>
           </div>
 
@@ -248,7 +248,7 @@ export function BusinessOnboardingScreen() {
             <div className="space-y-4">
               <div className="border-b border-slate-200 pb-2.5">
                 <div className="text-xs font-semibold text-slate-900">Tell us how your business really works</div>
-                <p className="mt-1 text-xs leading-5 text-slate-500">These answers help Veyora shape the right workspace, dashboard and specialist workflows. You can update them later.</p>
+                <p className="mt-1 text-xs leading-5 text-slate-500">These answers help Veltro shape the right workspace, dashboard and specialist workflows. You can update them later.</p>
               </div>
               <div className="space-y-1">
                 <label htmlFor="onboard-business-description" className="block text-xs font-medium text-slate-700">In a sentence or two, what does your business do? <span className="text-red-600">*</span></label>
@@ -277,7 +277,7 @@ export function BusinessOnboardingScreen() {
                 </div>
               </div>
               <div className="space-y-2">
-                <span className="block text-xs font-medium text-slate-700">What do you most want Veyora to help you improve?</span>
+                <span className="block text-xs font-medium text-slate-700">What do you most want Veltro to help you improve?</span>
                 <div className="flex flex-wrap gap-2">
                   {[{value:'sales',label:'Sales & customers'},{value:'stock',label:'Stock & purchasing'},{value:'bookings',label:'Bookings & scheduling'},{value:'staff',label:'Staff & daily operations'},{value:'finance',label:'Cash flow & finance'},{value:'insights',label:'Reports & decisions'}].map((item) => <label key={item.value} className={'inline-flex items-center gap-2 rounded-full border px-3 py-2 text-xs cursor-pointer '+(businessPriorities.includes(item.value)?'border-blue-400 bg-blue-50 text-blue-800':'border-slate-200 text-slate-600')}><input type="checkbox" checked={businessPriorities.includes(item.value)} onChange={(e) => setBusinessPriorities((current) => e.target.checked ? [...current,item.value] : current.filter((value) => value !== item.value))} className="rounded border-slate-300 text-blue-700 focus:ring-blue-600" />{item.label}</label>)}
                 </div>

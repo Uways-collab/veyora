@@ -184,6 +184,6 @@ export function DealershipWorkspaceView({ activeModule = 'dashboard' }: { active
         {((tab==='stock'&&!vehicles.length)||(tab==='leads'&&!leads.length)||(tab==='test_drives'&&!drives.length)||(tab==='deals'&&!deals.length)||(tab==='workshop'&&!jobs.length))&&<p className="p-10 text-center text-xs text-slate-500">No records here yet. Use Add to create the first record.</p>}
       </div>}
     </section>}
-    <p className="text-[11px] leading-5 text-slate-500">Vehicle deals here are a sales pipeline and deal tracker. They do not collect customer payments, issue statutory invoices or post to the general ledger; use Veyora's approved sales and finance workflows for actual payment and accounting until a dedicated vehicle-sale integration is enabled.</p>
+    <p className="text-[11px] leading-5 text-slate-500">Vehicle deals here are a sales pipeline and deal tracker. They do not collect customer payments, issue statutory invoices or post to the general ledger; use Veltro's approved sales and finance workflows for actual payment and accounting until a dedicated vehicle-sale integration is enabled.</p>
   </div>;
 }

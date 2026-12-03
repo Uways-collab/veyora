@@ -47,14 +47,14 @@ export function PWAInstallPrompt() {
   if (dismissed || (!installEvent && !ios)) return null;
 
   return (
-    <aside className="fixed bottom-4 left-4 right-4 z-[100] mx-auto max-w-md rounded-2xl border border-slate-200 bg-white p-4 shadow-xl" aria-label="Install Veyora">
+    <aside className="fixed bottom-4 left-4 right-4 z-[100] mx-auto max-w-md rounded-2xl border border-slate-200 bg-white p-4 shadow-xl" aria-label="Install Veltro">
       <div className="flex items-start gap-3">
         <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-700">
           <Download className="h-5 w-5" aria-hidden="true" />
         </div>
         <div className="min-w-0 flex-1">
-          <p className="text-sm font-semibold text-slate-900">Install Veyora</p>
-          <p className="mt-1 text-xs leading-5 text-slate-600">Add Veyora to your device for quick, app-like access from your home screen or app launcher.</p>
+          <p className="text-sm font-semibold text-slate-900">Install Veltro</p>
+          <p className="mt-1 text-xs leading-5 text-slate-600">Add Veltro to your device for quick, app-like access from your home screen or app launcher.</p>
           {showIosHelp && ios && (
             <p className="mt-2 rounded-lg bg-slate-50 p-3 text-xs leading-5 text-slate-700">
               In Safari, tap the Share button, choose “Add to Home Screen”, then tap “Add”.

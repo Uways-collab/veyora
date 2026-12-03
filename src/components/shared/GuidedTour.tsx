@@ -5,10 +5,10 @@ import type { ModuleId } from '../../core/types/domain';
 import { getSupabaseClient } from '../../core/supabase/client';
 import { getModuleTitle, getWorkspaceTraining } from './trainingCatalog';
 
-const TRAINING_VERSION = 'velqora-workspace-training-v2';
+const TRAINING_VERSION = 'veltro-workspace-training-v3';
 // Reserve a high range in current_step so the existing RLS-protected progress row
 // can distinguish this curriculum from the legacy skippable tour without a schema migration.
-const TRAINING_STEP_OFFSET = 100000;
+const TRAINING_STEP_OFFSET = 200000;
 type TourStatus = 'not_started' | 'in_progress' | 'completed';
 type SavedProgress = { status?: TourStatus; current_step?: number; completed_steps?: string[]; tour_version?: string };
 
@@ -38,7 +38,7 @@ export function GuidedTour({ onSelectModule }: { onSelectModule: (moduleId: Modu
       if (!error && data) return data as SavedProgress;
     }
     try {
-      const raw = window.localStorage.getItem('velqora-training:' + user.id + ':' + activeOrganisation.id);
+      const raw = window.localStorage.getItem('veltro-training:' + user.id + ':' + activeOrganisation.id);
       return raw ? JSON.parse(raw) as SavedProgress : null;
     } catch { return null; }
   }, [user?.id, activeOrganisation?.id]);
@@ -55,7 +55,7 @@ export function GuidedTour({ onSelectModule }: { onSelectModule: (moduleId: Modu
       updated_at: new Date().toISOString(),
     };
     try {
-      window.localStorage.setItem('velqora-training:' + user.id + ':' + activeOrganisation.id, JSON.stringify({
+      window.localStorage.setItem('veltro-training:' + user.id + ':' + activeOrganisation.id, JSON.stringify({
         ...payload,
         completed_steps: nextCompleted,
         tour_version: TRAINING_VERSION,
@@ -81,7 +81,7 @@ export function GuidedTour({ onSelectModule }: { onSelectModule: (moduleId: Modu
       if (cancelled) return;
       let local: SavedProgress | null = null;
       try {
-        const raw = window.localStorage.getItem('velqora-training:' + user.id + ':' + activeOrganisation.id);
+        const raw = window.localStorage.getItem('veltro-training:' + user.id + ':' + activeOrganisation.id);
         local = raw ? JSON.parse(raw) as SavedProgress : null;
       } catch { local = null; }
       const hasCurrentVersion = local?.tour_version === TRAINING_VERSION;
@@ -89,8 +89,8 @@ export function GuidedTour({ onSelectModule }: { onSelectModule: (moduleId: Modu
       const dbCompletedCount = dbHasCurrentVersion
         ? Math.min(Math.max((saved?.current_step ?? TRAINING_STEP_OFFSET) - TRAINING_STEP_OFFSET, 0), lessons.length)
         : 0;
-      // Legacy rows use small step numbers. They are deliberately ignored so an old
-      // "completed" tour cannot bypass the new full workspace curriculum.
+      // Progress from earlier tour versions is deliberately ignored so an old
+      // completed tour cannot bypass the new setup-first workspace curriculum.
       const nextCompleted = hasCurrentVersion && Array.isArray(local?.completed_steps)
         ? local.completed_steps.filter((id) => lessons.some((item) => item.id === id))
         : dbHasCurrentVersion
@@ -180,13 +180,13 @@ export function GuidedTour({ onSelectModule }: { onSelectModule: (moduleId: Modu
 
   return (
     <>
-      <button type="button" onClick={() => start(false)} className="fixed bottom-5 right-5 z-40 inline-flex items-center gap-2 rounded-full bg-[#10223c] px-4 py-3 text-xs font-semibold text-white shadow-xl shadow-slate-950/20 hover:bg-[#1b3557] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500" aria-label="Open Velqora Training Centre">
+      <button type="button" onClick={() => start(false)} className="fixed bottom-5 right-5 z-40 inline-flex items-center gap-2 rounded-full bg-[#10223c] px-4 py-3 text-xs font-semibold text-white shadow-xl shadow-slate-950/20 hover:bg-[#1b3557] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500" aria-label="Open Veltro Training Centre">
         <HelpCircle className="h-4 w-4" /> Help &amp; Training
       </button>
       {open && current && (
-        <section role="dialog" aria-modal="false" aria-labelledby="velqora-training-title" className="fixed bottom-20 right-3 z-[80] flex max-h-[min(82vh,760px)] w-[min(31rem,calc(100vw-1.5rem))] flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl sm:bottom-24 sm:right-5">
+        <section role="dialog" aria-modal="false" aria-labelledby="veltro-training-title" className="fixed bottom-20 right-3 z-[80] flex max-h-[min(82vh,760px)] w-[min(31rem,calc(100vw-1.5rem))] flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl sm:bottom-24 sm:right-5">
           <header className="flex items-center justify-between gap-3 border-b border-slate-200 px-4 py-3">
-            <div className="flex min-w-0 items-center gap-2 text-xs font-semibold text-slate-700"><BookOpen className="h-4 w-4 shrink-0 text-blue-700" /><span className="truncate">Velqora Training Centre · {activeOrganisation.business_type.replaceAll('_', ' ')}</span></div>
+            <div className="flex min-w-0 items-center gap-2 text-xs font-semibold text-slate-700"><BookOpen className="h-4 w-4 shrink-0 text-blue-700" /><span className="truncate">Veltro Training Centre · {activeOrganisation.business_type.replaceAll('_', ' ')}</span></div>
             <button type="button" onClick={pause} className="rounded-md p-1.5 text-slate-500 hover:bg-slate-100" aria-label="Pause training"><Pause className="h-4 w-4" /></button>
           </header>
           <div className="flex items-center justify-between gap-3 border-b border-slate-100 px-4 py-3">
@@ -215,7 +215,7 @@ export function GuidedTour({ onSelectModule }: { onSelectModule: (moduleId: Modu
             <div className="min-h-0 flex-1 overflow-y-auto px-4 py-5">
               <div className="mb-3 flex items-center justify-between text-[11px] font-medium text-slate-500"><span>Lesson {step + 1} of {lessons.length}</span><span>{getModuleTitle(current.module)}</span></div>
               <div className="mb-2 inline-flex rounded-full bg-blue-50 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide text-blue-800">{current.section}</div>
-              <h2 id="velqora-training-title" className="font-display text-xl font-bold tracking-tight text-[#10223c]">{current.title}</h2>
+              <h2 id="veltro-training-title" className="font-display text-xl font-bold tracking-tight text-[#10223c]">{current.title}</h2>
               <p className="mt-2 text-sm leading-6 text-slate-600">{current.why}</p>
               <div className="mt-4 rounded-xl border border-slate-200 bg-slate-50 p-3">
                 <p className="text-xs font-semibold text-slate-800">Follow these steps</p>

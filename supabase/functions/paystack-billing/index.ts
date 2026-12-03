@@ -85,7 +85,7 @@ Deno.serve(async (req: Request) => {
   const { data: ownerMemberships, error: ownerMembershipError } = await serviceClient
     .from('organization_memberships').select('organization_id')
     .eq('user_id', authData.user.id).eq('role', 'owner');
-  if (ownerMembershipError) return json({ error: 'Could not resolve the businesses on this Veyora account.' }, 500);
+  if (ownerMembershipError) return json({ error: 'Could not resolve the businesses on this Veltro account.' }, 500);
   const accountOrganizationIds = Array.from(new Set([
     organizationId,
     ...(ownerMemberships ?? []).map((row: { organization_id: string }) => row.organization_id),
@@ -109,12 +109,12 @@ Deno.serve(async (req: Request) => {
     const { data: existing, error: existingError } = await serviceClient.from('organization_subscriptions')
       .select('id,organization_id,status,trial_starts_at,trial_ends_at')
       .in('organization_id', accountOrganizationIds);
-    if (existingError) return json({ error: 'Could not check this Veyora account trial status.' }, 500);
-    if (existing?.length) return json({ error: 'This Veyora account already has a trial or subscription. Adding another business does not create another trial.' }, 409);
+    if (existingError) return json({ error: 'Could not check this Veltro account trial status.' }, 500);
+    if (existing?.length) return json({ error: 'This Veltro account already has a trial or subscription. Adding another business does not create another trial.' }, 409);
 
     const { data: plan, error: planError } = await serviceClient.from('subscription_plans')
       .select('id,provider_plan_code').eq('code', 'premium_monthly').eq('is_active', true).maybeSingle();
-    if (planError || !plan) return json({ error: 'The Veyora trial plan is not configured. Contact support.' }, 503);
+    if (planError || !plan) return json({ error: 'The Veltro trial plan is not configured. Contact support.' }, 503);
 
     const startsAt = new Date();
     const endsAt = new Date(startsAt.getTime() + 7 * 24 * 60 * 60 * 1000);
@@ -144,7 +144,7 @@ Deno.serve(async (req: Request) => {
     const { data: plans, error: plansError } = await serviceClient
       .from('subscription_plans').select('id,code,name,billing_interval,currency,amount_minor_units,provider_plan_code')
       .eq('is_active', true).order('amount_minor_units');
-    if (plansError) return json({ error: 'Could not load Veyora plans.' }, 500);
+    if (plansError) return json({ error: 'Could not load Veltro plans.' }, 500);
     const synced: Array<{ code: string; providerPlanCode: string }> = [];
     const remotePlans = await paystackRequest('/plan?perPage=100', paystackSecret) as Array<Record<string, unknown>>;
     for (const plan of plans ?? []) {
@@ -153,7 +153,7 @@ Deno.serve(async (req: Request) => {
         continue;
       }
       const interval = plan.billing_interval === 'yearly' ? 'annually' : 'monthly';
-      const planName = 'Veyora ' + plan.name + ' ' + interval;
+      const planName = 'Veltro ' + plan.name + ' ' + interval;
       const matchingRemote = remotePlans.find((item) =>
         item.name === planName &&
         Number(item.amount) === Number(plan.amount_minor_units) &&
@@ -162,7 +162,7 @@ Deno.serve(async (req: Request) => {
       );
       const created = matchingRemote ?? await paystackRequest('/plan', paystackSecret, 'POST', {
         name: planName,
-        description: 'Veyora ' + plan.name + ' subscription',
+        description: 'Veltro ' + plan.name + ' subscription',
         amount: Number(plan.amount_minor_units),
         currency: plan.currency,
         interval,
@@ -173,38 +173,38 @@ Deno.serve(async (req: Request) => {
       if (!providerPlanCode) return json({ error: 'Paystack created a plan but returned no plan code. Contact support before retrying.' }, 502);
       const { error: updateError } = await serviceClient.from('subscription_plans')
         .update({ provider_plan_code: providerPlanCode }).eq('id', plan.id).is('provider_plan_code', null);
-      if (updateError) return json({ error: 'Paystack plan was created but could not be linked to Veyora: ' + updateError.message }, 500);
+      if (updateError) return json({ error: 'Paystack plan was created but could not be linked to Veltro: ' + updateError.message }, 500);
       synced.push({ code: plan.code, providerPlanCode });
     }
     return json({ success: true, plans: synced });
   }
 
   if (action === 'initialize-subscription-payment') {
-    if (!authData.user.email) return json({ error: 'Your Veyora account needs an email address before payment can start.' }, 400);
+    if (!authData.user.email) return json({ error: 'Your Veltro account needs an email address before payment can start.' }, 400);
     const planId = typeof body.plan_id === 'string' ? body.plan_id : '';
     const { data: plan, error: planError } = await serviceClient.from('subscription_plans')
       .select('id,code,name,billing_interval,currency,amount_minor_units,provider_plan_code,is_active')
       .eq('id', planId).eq('is_active', true).maybeSingle();
-    if (planError || !plan) return json({ error: 'Choose an active Veyora subscription plan.' }, 400);
+    if (planError || !plan) return json({ error: 'Choose an active Veltro subscription plan.' }, 400);
     if (!Number.isSafeInteger(Number(plan.amount_minor_units)) || Number(plan.amount_minor_units) <= 0) {
       return json({ error: 'The selected plan has an invalid payment amount.' }, 503);
     }
-    if (!plan.provider_plan_code) return json({ error: 'Sync Veyora plans with Paystack before accepting subscription payments.' }, 409);
+    if (!plan.provider_plan_code) return json({ error: 'Sync Veltro plans with Paystack before accepting subscription payments.' }, 409);
 
     const { data: accountSubscriptions, error: currentSubscriptionError } = await serviceClient.from('organization_subscriptions')
       .select('organization_id,status,current_period_ends_at,trial_ends_at,cancel_at_period_end,provider_subscription_code,updated_at')
       .in('organization_id', accountOrganizationIds).order('updated_at', { ascending: false });
-    if (currentSubscriptionError) return json({ error: 'Could not verify the Veyora account subscription status.' }, 500);
+    if (currentSubscriptionError) return json({ error: 'Could not verify the Veltro account subscription status.' }, 500);
     const now = Date.now();
     const managedSubscription = (accountSubscriptions ?? []).find((row: Record<string, unknown>) => Boolean(row.provider_subscription_code));
     if (managedSubscription?.provider_subscription_code) {
-      return json({ error: 'This Veyora account already has a Paystack subscription. Use the payment-management link instead of starting another subscription.' }, 409);
+      return json({ error: 'This Veltro account already has a Paystack subscription. Use the payment-management link instead of starting another subscription.' }, 409);
     }
     const activePaidSubscription = (accountSubscriptions ?? []).find((row: Record<string, unknown>) =>
       (row.status === 'active' && (!row.current_period_ends_at || new Date(String(row.current_period_ends_at)).getTime() > now)) ||
       (row.status === 'cancelled' && row.cancel_at_period_end === true && Boolean(row.current_period_ends_at) && new Date(String(row.current_period_ends_at)).getTime() > now));
     if (activePaidSubscription) {
-      return json({ error: 'Your Veyora account already has an active paid subscription. It covers all businesses you own.' }, 409);
+      return json({ error: 'Your Veltro account already has an active paid subscription. It covers all businesses you own.' }, 409);
     }
 
     const appBaseUrl = Deno.env.get('APP_BASE_URL') ?? '';
@@ -214,15 +214,15 @@ Deno.serve(async (req: Request) => {
       if (base.protocol !== 'https:') throw new Error('HTTPS required');
       callbackUrl = new URL('/', base).toString();
     } catch {
-      return json({ error: 'APP_BASE_URL must be configured as the HTTPS Veyora application URL.' }, 503);
+      return json({ error: 'APP_BASE_URL must be configured as the HTTPS Veltro application URL.' }, 503);
     }
 
     const { data: pending } = await serviceClient.from('billing_transactions').select('id')
       .in('organization_id', accountOrganizationIds).eq('purpose', 'subscription_payment')
       .in('status', ['initializing','pending']).limit(1);
-    if (pending?.length) return json({ error: 'A subscription payment is already in progress for this Veyora account.' }, 409);
+    if (pending?.length) return json({ error: 'A subscription payment is already in progress for this Veltro account.' }, 409);
 
-    const reference = 'veyora-pay-' + organizationId.slice(0, 8) + '-' + crypto.randomUUID();
+    const reference = 'veltro-pay-' + organizationId.slice(0, 8) + '-' + crypto.randomUUID();
     const amount = Number(plan.amount_minor_units);
     const { error: transactionError } = await serviceClient.from('billing_transactions').insert({
       organization_id: organizationId,
@@ -261,7 +261,7 @@ Deno.serve(async (req: Request) => {
       .order('updated_at', { ascending: false });
     const subscription = (subscriptions ?? []).find((row: { provider_subscription_code?: string | null }) => Boolean(row.provider_subscription_code));
     if (subscriptionError || !subscription?.provider_subscription_code) {
-      return json({ error: 'There is no Paystack subscription to manage for this Veyora account yet.' }, 404);
+      return json({ error: 'There is no Paystack subscription to manage for this Veltro account yet.' }, 404);
     }
     try {
       const result = await paystackRequest('/subscription/' + encodeURIComponent(subscription.provider_subscription_code) + '/manage/link', paystackSecret);
