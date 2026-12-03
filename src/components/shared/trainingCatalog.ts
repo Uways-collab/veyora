@@ -136,17 +136,17 @@ const SPECIALIST: Partial<Record<BusinessType, Partial<Record<ModuleId, ModuleLe
 };
 
 const WORKSPACE_MODULES: Record<string, ModuleId[]> = {
-  retail: ['dashboard','inventory','sales','customers','purchases','suppliers','expenses','finance','reports','ai_assistant','billing','settings'],
-  wholesale: ['dashboard','inventory','sales','customers','purchases','suppliers','expenses','finance','reports','ai_assistant','billing','settings'],
-  distribution: ['dashboard','inventory','sales','customers','purchases','suppliers','expenses','finance','reports','ai_assistant','billing','settings'],
-  services: ['dashboard','inventory','sales','customers','purchases','suppliers','expenses','finance','reports','ai_assistant','billing','settings'],
-  hybrid: ['dashboard','inventory','sales','customers','purchases','suppliers','expenses','finance','reports','ai_assistant','billing','settings'],
-  restaurant: ['dashboard','restaurant_pos','restaurant_operations','expenses','finance','reports','ai_assistant','billing','settings'],
-  hotel: ['dashboard','hotel_reservations','hotel_rooms','hotel_housekeeping','hotel_reports','expenses','finance','ai_assistant','billing','settings'],
-  car_dealership: ['dashboard','dealer_stock','dealer_leads','dealer_test_drives','dealer_deals','dealer_workshop','dealer_reports','expenses','finance','ai_assistant','billing','settings'],
-  real_estate: ['dashboard','real_estate_leases','real_estate_reports','expenses','finance','ai_assistant','billing','settings'],
-  logistics: ['dashboard','inventory','purchases','suppliers','customers','sales','logistics_dispatch','logistics_tracking','logistics_reports','expenses','finance','reports','ai_assistant','billing','settings'],
-  manufacturing: ['dashboard','manufacturing_orders','manufacturing_quality','manufacturing_reports','inventory','purchases','suppliers','expenses','finance','ai_assistant','billing','settings'],
+  retail: ['settings','suppliers','inventory','purchases','customers','finance','dashboard','sales','expenses','reports','ai_assistant','billing'],
+  wholesale: ['settings','suppliers','inventory','purchases','customers','finance','dashboard','sales','expenses','reports','ai_assistant','billing'],
+  distribution: ['settings','suppliers','inventory','purchases','customers','finance','dashboard','sales','expenses','reports','ai_assistant','billing'],
+  services: ['settings','customers','inventory','suppliers','finance','dashboard','sales','purchases','expenses','reports','ai_assistant','billing'],
+  hybrid: ['settings','suppliers','inventory','purchases','customers','finance','dashboard','sales','expenses','reports','ai_assistant','billing'],
+  restaurant: ['settings','restaurant_operations','finance','dashboard','restaurant_pos','expenses','reports','ai_assistant','billing'],
+  hotel: ['settings','hotel_rooms','hotel_housekeeping','finance','dashboard','hotel_reservations','hotel_reports','expenses','ai_assistant','billing'],
+  car_dealership: ['settings','dealer_stock','dealer_leads','finance','dashboard','dealer_test_drives','dealer_deals','dealer_workshop','dealer_reports','expenses','ai_assistant','billing'],
+  real_estate: ['settings','real_estate_leases','finance','dashboard','real_estate_reports','expenses','ai_assistant','billing'],
+  logistics: ['settings','suppliers','inventory','purchases','customers','finance','dashboard','sales','logistics_dispatch','logistics_tracking','logistics_reports','expenses','reports','ai_assistant','billing'],
+  manufacturing: ['settings','suppliers','inventory','purchases','finance','dashboard','manufacturing_orders','manufacturing_quality','manufacturing_reports','expenses','ai_assistant','billing'],
 };
 
 const MODULE_TITLES: Partial<Record<ModuleId, string>> = {
