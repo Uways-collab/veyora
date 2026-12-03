@@ -97,7 +97,7 @@ export function LockedIndustryWorkspaceView({ onSelectModule }: { onSelectModule
             <div className="flex items-center gap-3">
               <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-white/10"><Icon className="h-6 w-6" /></span>
               <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-300">Veyora business workspace</p>
+                <p className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-300">Veltro business workspace</p>
                 <h1 className="mt-1 text-2xl font-semibold tracking-tight">{activeOrganisation.name}</h1>
                 <p className="mt-1 text-sm text-slate-300">{workspace.label}</p>
               </div>
