@@ -267,7 +267,7 @@ export function InvoiceScannerPanel({
 
   const processExistingScan = async (scanId: string) => {
     const supabase = getSupabaseClient();
-    if (!supabase) throw new Error('Veyora is not connected to the database.');
+    if (!supabase) throw new Error('Veltro is not connected to the database.');
     setStage('extracting');
     const { data, error: invokeError } = await supabase.functions.invoke('scan-supplier-invoice', {
       body: { scan_id: scanId },
@@ -297,7 +297,7 @@ export function InvoiceScannerPanel({
     if (!ACCEPTED_MIME.has(file.type)) { setError('Choose a JPG, PNG, WebP image or PDF invoice.'); return; }
     if (file.size <= 0 || file.size > MAX_FILE_BYTES) { setError('The invoice must be smaller than 10 MB.'); return; }
     const supabase = getSupabaseClient();
-    if (!supabase) { setError('Veyora is not connected to the database.'); return; }
+    if (!supabase) { setError('Veltro is not connected to the database.'); return; }
     setBusy(true); setError(null); setCreatedPurchaseId(null);
     const { data: userData, error: userError } = await supabase.auth.getUser();
     if (userError || !userData.user) { setBusy(false); setError('Sign in again before scanning an invoice.'); return; }
@@ -537,7 +537,7 @@ export function InvoiceScannerPanel({
       scan.extracted_data.purchase_order_reference ? `Supplier PO reference: ${scan.extracted_data.purchase_order_reference}` : '',
       Number(delivery) > 0 ? `Invoice delivery/additional charges: ${invoiceCurrency} ${delivery} (retained from invoice; not added to stock cost).` : '',
       'The original supplier invoice is attached in the Invoice Scanner record.',
-      lines.some((line) => line.discount !== null || line.tax !== null) ? 'Line-level discounts and taxes are preserved in the invoice scan details; purchase items use the Veyora purchase workflow unit-cost fields.' : '',
+      lines.some((line) => line.discount !== null || line.tax !== null) ? 'Line-level discounts and taxes are preserved in the invoice scan details; purchase items use the Veltro purchase workflow unit-cost fields.' : '',
       scan.extracted_data.warnings?.length ? `Invoice review warnings: ${scan.extracted_data.warnings.join('; ')}` : '',
     ].filter(Boolean).join('\n');
     const { data, error: rpcError } = await supabase.rpc('invoice_scanner_create_purchase_draft', {
@@ -582,7 +582,7 @@ export function InvoiceScannerPanel({
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <div className="flex items-center gap-2 text-sm font-semibold text-slate-900"><ScanLine className="h-4 w-4 text-blue-700" /> AI Invoice Scanner</div>
-            <p className="mt-1 text-xs text-slate-500 max-w-2xl">Upload or photograph a supplier invoice. Images are compressed to 100 KB or less before upload; PDFs are unchanged. Veyora extracts details for your review. Scanning never adds stock or records a payment.</p>
+            <p className="mt-1 text-xs text-slate-500 max-w-2xl">Upload or photograph a supplier invoice. Images are compressed to 100 KB or less before upload; PDFs are unchanged. Veltro extracts details for your review. Scanning never adds stock or records a payment.</p>
           </div>
           {scan && !createdPurchaseId && <button type="button" disabled={busy} onClick={resetScan} className="inline-flex items-center gap-1 rounded-md border border-slate-200 px-3 py-1.5 text-xs text-slate-600 hover:bg-slate-50 disabled:opacity-40"><X className="h-3.5 w-3.5" /> Cancel scan</button>}
         </div>
@@ -645,7 +645,7 @@ export function InvoiceScannerPanel({
             {editedFields.length > 0 && <p className="text-[11px] text-slate-500">Edited by you: {editedFields.join(', ')}</p>}{duplicateChecking && <p className="text-[11px] text-slate-500">Checking for duplicate invoice…</p>}{!invoiceNumber.trim() && <p className="text-[11px] text-amber-700">No invoice number is recorded. Duplicate detection will be less reliable; do not invent a reference.</p>}
             {duplicate?.kind === 'exact' && <div className="rounded-md border border-rose-200 bg-rose-50 p-3 text-xs text-rose-800"><strong>Duplicate invoice number:</strong> {duplicate.purchase_number} ({duplicate.status}). The same supplier invoice number cannot be posted twice.</div>}{duplicate?.kind === 'possible' && <div className="rounded-md border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900"><strong>Possible duplicate:</strong> {duplicate.purchase_number} ({duplicate.status}) has the same supplier, invoice date and total. Review it before continuing. <label className="mt-2 flex items-start gap-2"><input type="checkbox" checked={duplicateOverride} onChange={(e) => setDuplicateOverride(e.target.checked)} className="mt-0.5" /><span>I reviewed the existing purchase and confirm this is a different supplier invoice.</span></label></div>}
             {!invoiceCurrency.trim() && <div className="rounded-md border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">Invoice currency was not readable. Confirm it from the original document; it is not assumed.</div>}{currencyMismatch && <div className="rounded-md border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">Invoice currency differs from this workspace ({currencyCode}). The purchase cannot be created until the currency issue is resolved.</div>}
-            {subtotal.trim() && subtotalDifference > 0.01 && <div className="rounded-md border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">Invoice subtotal differs from the product line calculation by {formatPurchaseMoney(subtotalDifference, invoiceCurrency)}.</div>}{grandTotal.trim() && totalDifference > 0.01 && <div className="rounded-md border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">Invoice total differs from the current line calculation by {formatPurchaseMoney(totalDifference, invoiceCurrency)}. Veyora will not silently adjust the values.</div>}
+            {subtotal.trim() && subtotalDifference > 0.01 && <div className="rounded-md border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">Invoice subtotal differs from the product line calculation by {formatPurchaseMoney(subtotalDifference, invoiceCurrency)}.</div>}{grandTotal.trim() && totalDifference > 0.01 && <div className="rounded-md border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">Invoice total differs from the current line calculation by {formatPurchaseMoney(totalDifference, invoiceCurrency)}. Veltro will not silently adjust the values.</div>}
           </section>
         </div>
       )}
