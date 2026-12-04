@@ -216,9 +216,7 @@ export function PurchasesView() {
           externalRefreshSignal={refreshSuppliersSignal}
           onRefreshingChange={setIsSuppliersRefreshing}
         />
-      ) : (
-        <SuppliersPanel organisationId={activeOrgId} organisationName={activeOrganisation?.name} timeZone={timeZone} canManage={canManageVendorDirectory} isAuthenticated={isAuthenticated} externalCreateSignal={createSupplierSignal} externalRefreshSignal={refreshSuppliersSignal} onRefreshingChange={setIsSuppliersRefreshing} />
-      )}
+      ) : null}
     </div>
   );
 }
