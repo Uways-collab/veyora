@@ -92,7 +92,7 @@ export function PlatformAdminView({ onOpenBusiness }: { onOpenBusiness: () => vo
     setSupportInviteState('sending');
     setSupportInviteMessage(null);
     const { data, error: inviteError } = await db.functions.invoke('invite-veltro-support-agent', {
-      body: { email: 'customer@veltro.com' },
+      body: { email: 'hubproductpro@gmail.com' },
     });
     if (inviteError || data?.error) {
       setSupportInviteState('error');
@@ -101,8 +101,8 @@ export function PlatformAdminView({ onOpenBusiness }: { onOpenBusiness: () => vo
     }
     setSupportInviteState('success');
     setSupportInviteMessage(data?.invitationSent
-      ? 'Invitation sent to customer@veltro.com. The recipient must verify the invitation and set a private password.'
-      : 'customer@veltro.com already exists and has been granted support-only access.');
+      ? 'Invitation sent to hubproductpro@gmail.com. The recipient must verify the invitation and set a private password.'
+      : 'hubproductpro@gmail.com already exists and has been granted support-only access.');
   };
 
   return (
@@ -144,7 +144,7 @@ export function PlatformAdminView({ onOpenBusiness }: { onOpenBusiness: () => vo
 
         {error && <section role="alert" className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800">{error}</section>}
         <section className="flex flex-col gap-3 rounded-2xl border border-blue-100 bg-white p-5 sm:flex-row sm:items-center sm:justify-between">
-          <div><h2 className="text-sm font-semibold text-slate-900">Customer support access</h2><p className="mt-1 text-xs leading-5 text-slate-500">Invite customer@veltro.com to a dedicated support inbox. This account can read and reply to support conversations only; it cannot open business workspaces or financial records.</p>{supportInviteMessage && <p role="status" className={'mt-2 text-xs ' + (supportInviteState === 'error' ? 'text-rose-700' : 'text-emerald-700')}>{supportInviteMessage}</p>}</div>
+          <div><h2 className="text-sm font-semibold text-slate-900">Customer support access</h2><p className="mt-1 text-xs leading-5 text-slate-500">Invite hubproductpro@gmail.com to a dedicated support inbox. This account can read and reply to support conversations only; it cannot open business workspaces or financial records.</p>{supportInviteMessage && <p role="status" className={'mt-2 text-xs ' + (supportInviteState === 'error' ? 'text-rose-700' : 'text-emerald-700')}>{supportInviteMessage}</p>}</div>
           <button type="button" onClick={() => void inviteSupportAgent()} disabled={supportInviteState === 'sending'} className="shrink-0 rounded-lg bg-blue-700 px-4 py-2.5 text-xs font-semibold text-white hover:bg-blue-800 disabled:opacity-50">{supportInviteState === 'sending' ? 'Inviting…' : 'Invite support account'}</button>
         </section>
 

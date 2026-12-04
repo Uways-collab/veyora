@@ -46,7 +46,7 @@ Deno.serve(async (request: Request) => {
   let input: { email?: unknown };
   try { input = await request.json(); } catch { return reply({ error: 'Request body must be valid JSON' }, 400, origin); }
   const email = typeof input.email === 'string' ? input.email.trim().toLowerCase() : '';
-  if (email !== 'customer@veltro.com') return reply({ error: 'Only the configured Veltro support address can be invited' }, 400, origin);
+  if (email !== 'hubproductpro@gmail.com') return reply({ error: 'Only the configured Veltro support address can be invited' }, 400, origin);
 
   const admin = createClient(url, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
   const { data: usersData, error: usersError } = await admin.auth.admin.listUsers({ page: 1, perPage: 1000 });
