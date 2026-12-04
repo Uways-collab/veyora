@@ -219,6 +219,14 @@ begin
   end if;
 
   if exists (
+    select 1 from public.platform_admins a
+    where a.user_id = p_user_id
+  ) then
+    raise exception 'A platform administrator cannot be converted into a support-only account.'
+      using errcode = '23514';
+  end if;
+
+  if exists (
     select 1 from public.organization_memberships m
     where m.user_id = p_user_id
   ) then
