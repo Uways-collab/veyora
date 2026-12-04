@@ -62,6 +62,8 @@ export function PlatformAdminView({ onOpenBusiness }: { onOpenBusiness: () => vo
   const [overview, setOverview] = useState<AdminOverview | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [supportInviteState, setSupportInviteState] = useState<'idle' | 'sending' | 'success' | 'error'>('idle');
+  const [supportInviteMessage, setSupportInviteMessage] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     const db = getSupabaseClient() as any;
@@ -83,6 +85,25 @@ export function PlatformAdminView({ onOpenBusiness }: { onOpenBusiness: () => vo
   }, []);
 
   useEffect(() => { void load(); }, [load]);
+
+  const inviteSupportAgent = async () => {
+    const db = getSupabaseClient() as any;
+    if (!db || supportInviteState === 'sending') return;
+    setSupportInviteState('sending');
+    setSupportInviteMessage(null);
+    const { data, error: inviteError } = await db.functions.invoke('invite-veltro-support-agent', {
+      body: { email: 'customer@veltro.com' },
+    });
+    if (inviteError || data?.error) {
+      setSupportInviteState('error');
+      setSupportInviteMessage(data?.error || inviteError?.message || 'Support invitation failed.');
+      return;
+    }
+    setSupportInviteState('success');
+    setSupportInviteMessage(data?.invitationSent
+      ? 'Invitation sent to customer@veltro.com. The recipient must verify the invitation and set a private password.'
+      : 'customer@veltro.com already exists and has been granted support-only access.');
+  };
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900">
@@ -122,6 +143,10 @@ export function PlatformAdminView({ onOpenBusiness }: { onOpenBusiness: () => vo
         </section>
 
         {error && <section role="alert" className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800">{error}</section>}
+        <section className="flex flex-col gap-3 rounded-2xl border border-blue-100 bg-white p-5 sm:flex-row sm:items-center sm:justify-between">
+          <div><h2 className="text-sm font-semibold text-slate-900">Customer support access</h2><p className="mt-1 text-xs leading-5 text-slate-500">Invite customer@veltro.com to a dedicated support inbox. This account can read and reply to support conversations only; it cannot open business workspaces or financial records.</p>{supportInviteMessage && <p role="status" className={'mt-2 text-xs ' + (supportInviteState === 'error' ? 'text-rose-700' : 'text-emerald-700')}>{supportInviteMessage}</p>}</div>
+          <button type="button" onClick={() => void inviteSupportAgent()} disabled={supportInviteState === 'sending'} className="shrink-0 rounded-lg bg-blue-700 px-4 py-2.5 text-xs font-semibold text-white hover:bg-blue-800 disabled:opacity-50">{supportInviteState === 'sending' ? 'Inviting…' : 'Invite support account'}</button>
+        </section>
 
         {loading && !overview ? (
           <section className="rounded-2xl border border-slate-200 bg-white p-10 text-center text-sm text-slate-500">Loading secure platform metrics…</section>
