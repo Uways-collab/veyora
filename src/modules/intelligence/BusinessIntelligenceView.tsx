@@ -10,7 +10,7 @@ interface InsightData {
   customerCount: number;
   productCount: number;
   lowStockCount: number;
-  sales: Array<{ sold_at: string; total_amount: number | string }>;
+  sales: Array<{ sold_at: string | null; total_amount: number | string }>;
 }
 
 const EMPTY: InsightData = { revenue: 0, expenseTotal: 0, salesCount: 0, customerCount: 0, productCount: 0, lowStockCount: 0, sales: [] };
@@ -88,7 +88,7 @@ export function BusinessIntelligenceView() {
     <section className="grid gap-5 lg:grid-cols-[1.1fr_0.9fr]">
       <article className="rounded-xl border border-slate-200 bg-white p-5">
         <div className="flex items-center gap-2"><Activity className="h-4 w-4 text-blue-700"/><h2 className="text-sm font-semibold text-slate-900">Recent sales activity</h2></div>
-        {data.sales.length === 0 ? <p className="mt-5 rounded-lg bg-slate-50 p-4 text-sm text-slate-600">Sales activity will appear here after transactions are recorded.</p> : <div className="mt-5 space-y-3">{data.sales.slice(0, 8).map((sale, index) => <div key={index} className="flex items-center justify-between gap-3 border-b border-slate-100 pb-2"><span className="text-xs text-slate-500">{new Date(sale.sold_at).toLocaleDateString()}</span><span className="text-sm font-semibold text-slate-900">{money(Number(sale.total_amount) || 0, currency)}</span></div>)}</div>}
+        {data.sales.length === 0 ? <p className="mt-5 rounded-lg bg-slate-50 p-4 text-sm text-slate-600">Sales activity will appear here after transactions are recorded.</p> : <div className="mt-5 space-y-3">{data.sales.slice(0, 8).map((sale, index) => <div key={index} className="flex items-center justify-between gap-3 border-b border-slate-100 pb-2"><span className="text-xs text-slate-500">{sale.sold_at ? new Date(sale.sold_at).toLocaleDateString() : 'Date unavailable'}</span><span className="text-sm font-semibold text-slate-900">{money(Number(sale.total_amount) || 0, currency)}</span></div>)}</div>}
       </article>
       <article className="rounded-xl border border-slate-200 bg-white p-5">
         <div className="flex items-center gap-2"><Lightbulb className="h-4 w-4 text-amber-600"/><h2 className="text-sm font-semibold text-slate-900">Recommended actions</h2></div>
