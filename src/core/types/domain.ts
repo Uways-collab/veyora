@@ -1,5 +1,7 @@
 export type ModuleId =
   | 'dashboard'
+  | 'business_intelligence'
+  | 'support'
   | 'inventory'
   | 'sales'
   | 'customers'
