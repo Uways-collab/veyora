@@ -136,6 +136,7 @@ with check (
 create or replace function public.touch_veltro_support_conversation()
 returns trigger
 language plpgsql
+security definer
 set search_path = ''
 as $function$
 begin
@@ -151,3 +152,43 @@ drop trigger if exists touch_veltro_support_conversation_on_message on public.ve
 create trigger touch_veltro_support_conversation_on_message
 after insert on public.veltro_support_messages
 for each row execute function public.touch_veltro_support_conversation();
+
+create or replace function public.prevent_support_agent_organization_membership()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $function$
+begin
+  if exists (
+    select 1 from public.veltro_support_agents a
+    where a.user_id = new.user_id and a.is_active = true
+  ) then
+    raise exception 'Veltro support agents cannot be added to business workspaces';
+  end if;
+  return new;
+end;
+$function$;
+
+revoke all on function public.prevent_support_agent_organization_membership() from public, anon, authenticated;
+drop trigger if exists prevent_support_agent_workspace_membership on public.organization_memberships;
+create trigger prevent_support_agent_workspace_membership
+before insert or update of user_id on public.organization_memberships
+for each row execute function public.prevent_support_agent_organization_membership();
+
+create or replace function public.touch_veltro_support_conversation_updated_at()
+returns trigger
+language plpgsql
+set search_path = ''
+as $function$
+begin
+  new.updated_at := pg_catalog.now();
+  return new;
+end;
+$function$;
+
+revoke all on function public.touch_veltro_support_conversation_updated_at() from public, anon, authenticated;
+drop trigger if exists touch_veltro_support_conversation_updated_at on public.veltro_support_conversations;
+create trigger touch_veltro_support_conversation_updated_at
+before update on public.veltro_support_conversations
+for each row execute function public.touch_veltro_support_conversation_updated_at();
