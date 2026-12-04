@@ -1,0 +1,153 @@
+-- Veltro customer support inbox with strict separation from business data.
+create table if not exists public.veltro_support_agents (
+  user_id uuid primary key references auth.users(id) on delete cascade,
+  email text not null check (email = lower(email)),
+  is_active boolean not null default true,
+  created_at timestamptz not null default now()
+);
+
+create table if not exists public.veltro_support_conversations (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users(id) on delete cascade,
+  organization_id uuid references public.organizations(id) on delete set null,
+  subject text not null default 'Customer support' check (char_length(subject) between 1 and 160),
+  status text not null default 'open' check (status in ('open', 'pending', 'closed')),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create table if not exists public.veltro_support_messages (
+  id uuid primary key default gen_random_uuid(),
+  conversation_id uuid not null references public.veltro_support_conversations(id) on delete cascade,
+  sender_user_id uuid not null references auth.users(id) on delete cascade,
+  sender_role text not null check (sender_role in ('customer', 'support')),
+  content text not null check (char_length(btrim(content)) between 1 and 8000),
+  created_at timestamptz not null default now()
+);
+
+create index if not exists veltro_support_conversations_user_recent_idx
+  on public.veltro_support_conversations(user_id, updated_at desc);
+create index if not exists veltro_support_conversations_status_recent_idx
+  on public.veltro_support_conversations(status, updated_at desc);
+create index if not exists veltro_support_messages_conversation_order_idx
+  on public.veltro_support_messages(conversation_id, created_at, id);
+
+alter table public.veltro_support_agents enable row level security;
+alter table public.veltro_support_conversations enable row level security;
+alter table public.veltro_support_messages enable row level security;
+
+revoke all on public.veltro_support_agents from public, anon, authenticated;
+revoke all on public.veltro_support_conversations from public, anon, authenticated;
+revoke all on public.veltro_support_messages from public, anon, authenticated;
+grant select, insert, update on public.veltro_support_conversations to authenticated;
+grant select, insert on public.veltro_support_messages to authenticated;
+
+create or replace function public.is_veltro_support_agent()
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $function$
+  select exists (
+    select 1
+    from public.veltro_support_agents a
+    where a.user_id = (select auth.uid())
+      and a.is_active = true
+  );
+$function$;
+
+revoke all on function public.is_veltro_support_agent() from public, anon;
+grant execute on function public.is_veltro_support_agent() to authenticated;
+
+drop policy if exists "Customers and support read support conversations" on public.veltro_support_conversations;
+create policy "Customers and support read support conversations"
+on public.veltro_support_conversations
+for select
+to authenticated
+using (user_id = (select auth.uid()) or public.is_veltro_support_agent());
+
+drop policy if exists "Customers create own support conversations" on public.veltro_support_conversations;
+create policy "Customers create own support conversations"
+on public.veltro_support_conversations
+for insert
+to authenticated
+with check (
+  user_id = (select auth.uid())
+  and not public.is_veltro_support_agent()
+  and (
+    organization_id is null
+    or exists (
+      select 1
+      from public.organization_memberships m
+      where m.organization_id = veltro_support_conversations.organization_id
+        and m.user_id = (select auth.uid())
+        and m.is_active = true
+    )
+  )
+);
+
+drop policy if exists "Support agents update support conversations" on public.veltro_support_conversations;
+create policy "Support agents update support conversations"
+on public.veltro_support_conversations
+for update
+to authenticated
+using (public.is_veltro_support_agent())
+with check (public.is_veltro_support_agent());
+
+drop policy if exists "Conversation participants read support messages" on public.veltro_support_messages;
+create policy "Conversation participants read support messages"
+on public.veltro_support_messages
+for select
+to authenticated
+using (
+  public.is_veltro_support_agent()
+  or exists (
+    select 1
+    from public.veltro_support_conversations c
+    where c.id = veltro_support_messages.conversation_id
+      and c.user_id = (select auth.uid())
+  )
+);
+
+drop policy if exists "Conversation participants send support messages" on public.veltro_support_messages;
+create policy "Conversation participants send support messages"
+on public.veltro_support_messages
+for insert
+to authenticated
+with check (
+  sender_user_id = (select auth.uid())
+  and (
+    (sender_role = 'support' and public.is_veltro_support_agent())
+    or (
+      sender_role = 'customer'
+      and not public.is_veltro_support_agent()
+      and exists (
+        select 1
+        from public.veltro_support_conversations c
+        where c.id = veltro_support_messages.conversation_id
+          and c.user_id = (select auth.uid())
+          and c.status <> 'closed'
+      )
+    )
+  )
+);
+
+create or replace function public.touch_veltro_support_conversation()
+returns trigger
+language plpgsql
+set search_path = ''
+as $function$
+begin
+  update public.veltro_support_conversations
+  set updated_at = pg_catalog.now()
+  where id = new.conversation_id;
+  return new;
+end;
+$function$;
+
+revoke all on function public.touch_veltro_support_conversation() from public, anon, authenticated;
+drop trigger if exists touch_veltro_support_conversation_on_message on public.veltro_support_messages;
+create trigger touch_veltro_support_conversation_on_message
+after insert on public.veltro_support_messages
+for each row execute function public.touch_veltro_support_conversation();
