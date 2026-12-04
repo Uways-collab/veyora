@@ -9,7 +9,7 @@ const plans = [
     annual: 99000,
     users: '2 users',
     locations: '1 location',
-    features: ['Inventory and stock tracking', 'Sales and purchase management', 'Supplier and customer records', 'Basic financial records', 'Standard business reports', '10 AI invoice scans per month'],
+    features: ['Inventory and stock tracking', 'Sales and purchase management', 'Supplier and customer records', 'Basic financial records', 'Standard business reports', 'Business intelligence and actionable alerts'],
   },
   {
     name: 'Standard',
@@ -19,7 +19,7 @@ const plans = [
     users: '5 users',
     locations: '3 locations',
     popular: true,
-    features: ['Everything in Starter', 'Advanced inventory and receiving', 'Staff roles and permissions', 'Profit and margin analysis', '100 AI invoice scans per month', 'AI pricing recommendations', 'AI business insights'],
+    features: ['Everything in Starter', 'Advanced inventory and receiving', 'Staff roles and permissions', 'Profit and margin analysis', 'Business health indicators', 'Expense and stock alerts', 'AI business assistant'],
   },
   {
     name: 'Premium',
@@ -28,7 +28,7 @@ const plans = [
     annual: 499000,
     users: '15 users',
     locations: '10 locations',
-    features: ['Everything in Standard', 'Advanced analytics and dashboards', 'Cash-flow insights and forecasting', 'Custom reports', '500 AI invoice scans per month', 'Advanced AI business analysis', 'Priority support and onboarding'],
+    features: ['Everything in Standard', 'Advanced analytics and dashboards', 'Cash-flow visibility', 'Custom reports', 'Advanced business intelligence', 'Priority support and onboarding'],
   },
 ];
 
@@ -37,7 +37,7 @@ const formatNaira = (value: number) => '₦' + value.toLocaleString('en-NG');
 function Brand() {
   return (
     <a href="/" className="inline-flex items-center" aria-label="Veltro home">
-      <img src="https://res.cloudinary.com/mmhrp33c/image/upload/v1795765615/2a0b9d10-ea30-11f1-9c24-171f5719750a.png" alt="Veltro" className="h-10 w-auto max-w-[190px] object-contain" />
+      <img src="https://res.cloudinary.com/mmhrp33c/image/upload/v1795765615/2a0b9d10-ea30-11f1-9c24-171f5719750a.png" alt="" className="h-10 w-10 shrink-0 object-contain" /><span className="ml-2 font-display text-lg font-bold tracking-tight text-[#10223c]">Veltro</span>
     </a>
   );
 }
@@ -191,7 +191,7 @@ export function LandingPage() {
       </main>
 
       <footer className="border-t border-slate-200 bg-white">
-        <div className="mx-auto flex max-w-7xl flex-col gap-4 px-5 py-7 text-xs text-slate-500 sm:px-8 md:flex-row md:items-center md:justify-between"><Brand/><span>© {new Date().getFullYear()} Veltro. Business operations, made clearer.</span><div className="flex gap-5"><a href="/login" className="hover:text-slate-900">Log in</a><a href="#pricing" className="hover:text-slate-900">Pricing</a></div></div>
+        <div className="mx-auto flex max-w-7xl flex-col gap-5 px-5 py-7 text-xs text-slate-500 sm:px-8"><div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between"><Brand/><span>© {new Date().getFullYear()} Veltro. Business operations, made clearer.</span><div className="flex gap-5"><a href="/login" className="hover:text-slate-900">Log in</a><a href="#pricing" className="hover:text-slate-900">Pricing</a></div></div><div className="flex flex-col gap-2 border-t border-slate-100 pt-4 sm:flex-row sm:items-center sm:justify-between"><p className="font-medium text-slate-600">Powered by Product Pro Hub</p><div className="flex flex-wrap gap-x-5 gap-y-2"><a href="tel:+234812959134" className="hover:text-slate-900">+234 812 959 134</a><a href="mailto:hubproductpro@gmail.com" className="hover:text-slate-900">hubproductpro@gmail.com</a></div></div></div>
       </footer>
     </div>
   );

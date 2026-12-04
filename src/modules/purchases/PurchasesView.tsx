@@ -5,10 +5,9 @@ import { PurchaseReturnsPanel } from './PurchaseReturnsPanel';
 import { PurchasesListPanel } from './PurchasesListPanel';
 import { canManagePurchases } from './purchasesTypes';
 import { SuppliersPanel } from './SuppliersPanel';
-import { InvoiceScannerPanel } from './InvoiceScannerPanel';
 import { canManageSuppliers } from './suppliersTypes';
 
-type PurchasesTab = 'orders' | 'returns' | 'suppliers' | 'invoice';
+type PurchasesTab = 'orders' | 'returns' | 'suppliers';
 
 export function PurchasesView() {
   const { status, activeMembership, activeOrganisation, activeRole } = useAuth();
@@ -37,7 +36,6 @@ export function PurchasesView() {
   const isOrdersTab = activeTab === 'orders';
   const isReturnsTab = activeTab === 'returns';
   const isSuppliersTab = activeTab === 'suppliers';
-  const isInvoiceTab = activeTab === 'invoice';
 
   const isRefreshing = isOrdersTab
     ? isOrdersRefreshing
@@ -45,19 +43,19 @@ export function PurchasesView() {
       ? isReturnsRefreshing
       : isSuppliersTab ? isSuppliersRefreshing : false;
 
-  const canCreateInActiveTab = isInvoiceTab ? false : isSuppliersTab ? canManageVendorDirectory : canManageOrders;
+  const canCreateInActiveTab = isSuppliersTab ? canManageVendorDirectory : canManageOrders;
 
   const sectionLabel = isOrdersTab
     ? 'Purchase Orders'
     : isReturnsTab
       ? 'Purchase Returns'
-      : isInvoiceTab ? 'Invoice Scanner' : 'Suppliers';
+      : 'Suppliers';
 
   const primaryCreateLabel = isOrdersTab
     ? 'New Purchase Draft'
     : isReturnsTab
       ? 'New Return Draft'
-      : isInvoiceTab ? 'Scan Invoice' : 'Add Supplier';
+      : 'Add Supplier';
 
   const handlePrimaryCreate = () => {
     if (isOrdersTab) {
@@ -118,7 +116,7 @@ export function PurchasesView() {
               <span>{primaryCreateLabel}</span>
             </button>
           )}
-          {!isInvoiceTab && <button
+          <button
             type="button"
             onClick={handleHeaderRefresh}
             disabled={!activeOrgId || !isAuthenticated || isRefreshing}
@@ -129,7 +127,7 @@ export function PurchasesView() {
               aria-hidden="true"
             />
             <span>{isRefreshing ? 'Refreshing...' : 'Refresh'}</span>
-          </button>}
+          </button>
         </div>
       </section>
 
@@ -178,7 +176,6 @@ export function PurchasesView() {
         >
           Suppliers
         </button>
-        <button type="button" role="tab" aria-selected={isInvoiceTab} onClick={() => setActiveTab('invoice')} className={isInvoiceTab ? 'px-3.5 py-1.5 text-xs font-medium rounded bg-white text-slate-900 shadow-xs' : 'px-3.5 py-1.5 text-xs font-medium rounded text-slate-600 hover:text-slate-900'}>AI Invoice Scanner</button>
       </div>
 
       {/* Active Section */}
@@ -219,9 +216,7 @@ export function PurchasesView() {
           externalRefreshSignal={refreshSuppliersSignal}
           onRefreshingChange={setIsSuppliersRefreshing}
         />
-      ) : (
-        <InvoiceScannerPanel organisationId={activeOrgId} currencyCode={currencyCode} canManage={canManageOrders} />
-      )}
+      ) : null}
     </div>
   );
 }

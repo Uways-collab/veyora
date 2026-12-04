@@ -15,6 +15,8 @@ import {
   Truck,
   Factory,
   ClipboardCheck,
+  Lightbulb,
+  LifeBuoy,
 } from 'lucide-react';
 import type { ModuleId } from '../../core/types/domain';
 
@@ -55,6 +57,10 @@ export function ModuleIcon({ moduleId, className = 'h-4 w-4' }: ModuleIconProps)
       return <Receipt className={className} aria-hidden="true" />;
     case 'finance':
       return <Landmark className={className} aria-hidden="true" />;
+    case 'business_intelligence':
+      return <Lightbulb className={className} aria-hidden="true" />;
+    case 'support':
+      return <LifeBuoy className={className} aria-hidden="true" />;
     case 'reports':
       return <BarChart3 className={className} aria-hidden="true" />;
     case 'ai_assistant':

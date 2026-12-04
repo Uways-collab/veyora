@@ -1,4 +1,4 @@
-name: Veyora Finance CI
+name: Veltro Finance CI
 
 on:
   push:
@@ -53,8 +53,8 @@ jobs:
         run: |
           deno check supabase/functions/invite-organization-member/index.ts
           deno check supabase/functions/veyora-ai-assistant/index.ts
-      - name: Type-check invoice scanner Edge Function
-        run: deno check supabase/functions/scan-supplier-invoice/index.ts
+      - name: Type-check Veltro support invitation Edge Function
+        run: deno check supabase/functions/invite-veltro-support-agent/index.ts
       - name: Type-check Paystack billing Edge Functions
         run: |
           deno check supabase/functions/paystack-billing/index.ts

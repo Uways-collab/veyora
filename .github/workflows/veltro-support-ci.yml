@@ -1,4 +1,4 @@
-name: Invoice Scanner Edge CI
+name: Veltro Support Edge CI
 
 on:
   pull_request:
@@ -9,8 +9,8 @@ permissions:
   contents: read
 
 jobs:
-  edge-function:
-    name: Invoice Edge Function Deno check
+  support-edge:
+    name: Support and retired endpoint Deno check
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -25,5 +25,7 @@ jobs:
         uses: denoland/setup-deno@v2
         with:
           deno-version: v2.x
-      - name: Type-check invoice scanner Edge Function
+      - name: Type-check support invitation Edge Function
+        run: deno check supabase/functions/invite-veltro-support-agent/index.ts
+      - name: Type-check retired invoice endpoint
         run: deno check supabase/functions/scan-supplier-invoice/index.ts

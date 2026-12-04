@@ -10,6 +10,9 @@ import { AssistantView } from './modules/ai/AssistantView';
 import { LandingPage } from './modules/marketing/LandingPage';
 import { CustomersView } from './modules/customers/CustomersView';
 import { DashboardView } from './modules/dashboard/DashboardView';
+import { BusinessIntelligenceView } from './modules/intelligence/BusinessIntelligenceView';
+import { SupportChatView } from './modules/support/SupportChatView';
+import { SupportInboxView } from './modules/support/SupportInboxView';
 import { ExpensesView } from './modules/expenses/ExpensesView';
 import { FinanceView } from './modules/finance/FinanceView';
 import { InventoryView } from './modules/inventory/InventoryView';
@@ -56,6 +59,7 @@ function ProtectedWorkspaceRouter() {
 
   const [activeModule, setActiveModule] = useState<ModuleId>(() => readModuleFromHash());
   const [platformAdminAccess, setPlatformAdminAccess] = useState<'checking' | 'granted' | 'denied'>('checking');
+  const [supportAgentAccess, setSupportAgentAccess] = useState<'checking' | 'granted' | 'denied'>('checking');
   const [platformAdminMode, setPlatformAdminMode] = useState(true);
   const [requestedSettingsTab, setRequestedSettingsTab] = useState<SettingsTab>('auth_orgs');
 
@@ -87,6 +91,30 @@ function ProtectedWorkspaceRouter() {
         setPlatformAdminAccess('denied');
         setPlatformAdminMode(false);
       }
+    });
+    return () => { cancelled = true; };
+  }, [status, hasLoadedOrgs, user?.id]);
+
+  useEffect(() => {
+    if (status !== 'authenticated') {
+      setSupportAgentAccess('denied');
+      return;
+    }
+    if (!hasLoadedOrgs) {
+      setSupportAgentAccess('checking');
+      return;
+    }
+    let cancelled = false;
+    setSupportAgentAccess('checking');
+    const db = getSupabaseClient() as any;
+    if (!db) {
+      setSupportAgentAccess('denied');
+      return;
+    }
+    void db.rpc('is_veltro_support_agent').then(({ data, error }: { data: unknown; error: unknown }) => {
+      if (!cancelled) setSupportAgentAccess(!error && data === true ? 'granted' : 'denied');
+    }).catch(() => {
+      if (!cancelled) setSupportAgentAccess('denied');
     });
     return () => { cancelled = true; };
   }, [status, hasLoadedOrgs, user?.id]);
@@ -239,7 +267,7 @@ function ProtectedWorkspaceRouter() {
   }, [activeOrganisation?.id, activeOrganisation?.business_type, activeModule]);
 
   const handleSelectModule = (moduleId: ModuleId, settingsTab?: SettingsTab) => {
-    if (!subscriptionAccess.allowed && moduleId !== 'dashboard' && !(moduleId === 'billing' && activeRole === 'owner')) {
+    if (!subscriptionAccess.allowed && moduleId !== 'dashboard' && moduleId !== 'support' && !(moduleId === 'billing' && activeRole === 'owner')) {
       if (activeRole === 'owner') {
         setActiveModule('billing');
         window.location.hash = '#/billing';
@@ -287,6 +315,14 @@ function ProtectedWorkspaceRouter() {
         </div>
       </div>
     );
+  }
+
+  if (status === 'authenticated' && hasLoadedOrgs && supportAgentAccess === 'checking') {
+    return <div className="min-h-screen bg-slate-50 flex items-center justify-center px-4"><div className="rounded-xl border border-slate-200 bg-white p-6 text-center"><p className="text-sm font-semibold text-slate-900">Verifying support access…</p></div></div>;
+  }
+
+  if (status === 'authenticated' && supportAgentAccess === 'granted') {
+    return <SupportInboxView />;
   }
 
   if (status === 'authenticated' && hasLoadedOrgs && platformAdminAccess === 'checking') {
@@ -366,7 +402,7 @@ function ProtectedWorkspaceRouter() {
     return <div className="min-h-screen bg-slate-50 flex items-center justify-center px-4"><div className="rounded-xl border border-slate-200 bg-white p-6 text-center"><p className="text-sm font-semibold text-slate-900">Checking subscription access…</p><p className="mt-1 text-xs text-slate-500">Verifying this business workspace before loading its records.</p></div></div>;
   }
 
-  if (!subscriptionAccess.allowed && (activeModule !== 'billing' || activeRole !== 'owner')) {
+  if (!subscriptionAccess.allowed && activeModule !== 'support' && (activeModule !== 'billing' || activeRole !== 'owner')) {
     return (
       <AppShell activeModule="dashboard" onSelectModule={handleSelectModule}>
         {activeOrganisation && ['car_dealership', 'hotel', 'restaurant', 'real_estate', 'logistics', 'manufacturing'].includes(activeOrganisation.business_type ?? '')
@@ -444,6 +480,10 @@ function ProtectedWorkspaceRouter() {
         return <ExpensesView />;
       case 'finance':
         return <FinanceView />;
+      case 'business_intelligence':
+        return <BusinessIntelligenceView />;
+      case 'support':
+        return <SupportChatView />;
       case 'reports':
         return <ReportsView canExport={subscriptionAccess.features.api_exports === true} />;
       case 'ai_assistant':

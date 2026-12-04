@@ -3,6 +3,7 @@ import { AlertCircle, BarChart3, CalendarClock, CarFront, CheckCircle2, Clipboar
 import { useAuth } from '../../core/auth/AuthContext';
 import { getSupabaseClient } from '../../core/supabase/client';
 import type { SupabaseClient } from '@supabase/supabase-js';
+import { MiniBarChart } from '../../components/shared/MiniBarChart';
 
 type Tab = 'dashboard' | 'stock' | 'leads' | 'test_drives' | 'deals' | 'workshop' | 'reports';
 type Vehicle = { id: string; stock_number: string; vin: string | null; make: string; model: string; model_year: number; mileage: number; purchase_price: number; asking_price: number; status: string; condition: string; body_type: string | null; fuel_type: string | null; transmission: string | null; exterior_color: string | null; location_label: string | null; warranty_until: string | null; notes: string | null };
@@ -149,6 +150,7 @@ export function DealershipWorkspaceView({ activeModule = 'dashboard' }: { active
     {error && <div role="alert" className="flex items-start gap-2 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-800"><AlertCircle className="h-4 w-4 shrink-0"/>{error}</div>}
     {notice && <div role="status" className="flex items-start gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs text-emerald-800"><CheckCircle2 className="h-4 w-4 shrink-0"/>{notice}</div>}
     <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">{metrics.map(m => <div key={m.label} className="rounded-xl border border-slate-200 bg-white p-4"><p className="text-xs text-slate-500">{m.label}</p><p className="mt-2 text-2xl font-semibold text-slate-950">{m.value}</p><p className="mt-1 text-[11px] text-slate-500">{m.hint}</p></div>)}</div>
+    {tab === 'dashboard' && <MiniBarChart title="Agreed value by deal" description="Recent dealership deal values. These are agreed prices, not cash received." points={deals.filter((deal) => deal.status !== 'cancelled').slice(0, 6).reverse().map((deal) => ({ label: deal.deal_number, value: Number(deal.agreed_price) || 0 }))} formatValue={(value) => money(value, currency)} />}
     {tab !== 'dashboard' && <section className="overflow-hidden rounded-xl border border-slate-200 bg-white">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 p-4"><div><h3 className="text-sm font-semibold text-slate-900">{tabs.find(t=>t.id===tab)?.label}</h3><p className="mt-1 text-xs text-slate-500">Organisation-scoped records with role-controlled updates.</p></div>{tab !== 'reports' && (canManage || ['leads','test_drives','workshop'].includes(tab)) && <button onClick={openForm} className="inline-flex items-center gap-2 rounded-lg bg-blue-700 px-3 py-2 text-xs font-semibold text-white"><Plus className="h-4 w-4"/> Add {tab==='stock'?'vehicle':tab==='leads'?'lead':tab==='test_drives'?'test drive':tab==='deals'?'deal':'workshop job'}</button>}</div>
       {formOpen && <form onSubmit={submit} className="grid gap-3 border-b border-blue-100 bg-blue-50/40 p-4 sm:grid-cols-2 lg:grid-cols-3">
