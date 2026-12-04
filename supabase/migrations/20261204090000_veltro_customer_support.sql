@@ -160,6 +160,7 @@ security definer
 set search_path = ''
 as $function$
 begin
+  perform pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended(new.user_id::text, 0));
   if exists (
     select 1 from public.veltro_support_agents a
     where a.user_id = new.user_id and a.is_active = true
@@ -192,3 +193,43 @@ drop trigger if exists touch_veltro_support_conversation_updated_at on public.ve
 create trigger touch_veltro_support_conversation_updated_at
 before update on public.veltro_support_conversations
 for each row execute function public.touch_veltro_support_conversation_updated_at();
+
+create or replace function public.provision_veltro_support_agent(p_user_id uuid, p_email text)
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $function$
+begin
+  if p_user_id is null or pg_catalog.lower(pg_catalog.btrim(coalesce(p_email, ''))) <> 'customer@veltro.com' then
+    raise exception 'Only the configured Veltro support identity can be provisioned'
+      using errcode = '22023';
+  end if;
+
+  perform pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended(p_user_id::text, 0));
+
+  if not exists (
+    select 1 from auth.users u
+    where u.id = p_user_id and pg_catalog.lower(u.email) = 'customer@veltro.com'
+  ) then
+    raise exception 'The support Auth identity was not found or does not match the configured email'
+      using errcode = '22023';
+  end if;
+
+  if exists (
+    select 1 from public.organization_memberships m
+    where m.user_id = p_user_id
+  ) then
+    raise exception 'This email already belongs to a business workspace. Use a dedicated support-only Auth account.'
+      using errcode = '23514';
+  end if;
+
+  insert into public.veltro_support_agents(user_id, email, is_active)
+  values (p_user_id, 'customer@veltro.com', true)
+  on conflict (user_id) do update
+    set email = excluded.email, is_active = true;
+end;
+$function$;
+
+revoke all on function public.provision_veltro_support_agent(uuid, text) from public, anon, authenticated;
+grant execute on function public.provision_veltro_support_agent(uuid, text) to service_role;
