@@ -591,6 +591,7 @@ export interface Database {
         Row: {
           id: string;
           user_id: string;
+          customer_email: string;
           organization_id: string | null;
           subject: string;
           status: 'open' | 'pending' | 'closed';
@@ -600,6 +601,7 @@ export interface Database {
         Insert: {
           id?: string;
           user_id: string;
+          customer_email: string;
           organization_id?: string | null;
           subject?: string;
           status?: 'open' | 'pending' | 'closed';
