@@ -45,7 +45,7 @@ export function SupportChatView() {
     try {
       let conversationId = selectedId;
       if (!conversationId) {
-        const { data, error: createError } = await db.from('veltro_support_conversations').insert({ user_id: user.id, organization_id: activeOrganisation?.id ?? null, subject: content.slice(0, 80) || 'Customer support' }).select('id').single();
+        const { data, error: createError } = await db.from('veltro_support_conversations').insert({ user_id: user.id, customer_email: user.email ?? '', organization_id: activeOrganisation?.id ?? null, subject: content.slice(0, 80) || 'Customer support' }).select('id').single();
         if (createError) throw createError;
         conversationId = data.id;
         setSelectedId(conversationId);
