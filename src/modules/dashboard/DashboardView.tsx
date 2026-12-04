@@ -36,6 +36,8 @@ interface RecentSale {
   payment_status: string | null;
 }
 
+interface ChartSale { sold_at: string | null; total_amount: number | string; }
+
 interface DashboardMetrics {
   totalSales: number;
   orders: number;
@@ -111,6 +113,38 @@ function formatMetricCurrency(amount: number, currency: string): string {
   }
 }
 
+function buildSalesChartData(sales: ChartSale[], window: ChartWindow): Array<{ label: string; total: number }> {
+  const now = new Date();
+  const count = window === '7D' ? 7 : window === '12M' ? 12 : 6;
+  const start = new Date(now);
+  if (window === '12M') {
+    start.setDate(1); start.setMonth(now.getMonth() - 11); start.setHours(0, 0, 0, 0);
+  } else {
+    start.setDate(now.getDate() - (window === '7D' ? 6 : window === '30D' ? 29 : 89)); start.setHours(0, 0, 0, 0);
+  }
+  const totals = Array.from({ length: count }, () => 0);
+  for (const sale of sales) {
+    if (!sale.sold_at) continue;
+    const date = new Date(sale.sold_at);
+    if (!Number.isFinite(date.getTime()) || date < start || date > now) continue;
+    let index = 0;
+    if (window === '12M') index = Math.max(0, Math.min(11, (date.getFullYear() - start.getFullYear()) * 12 + date.getMonth() - start.getMonth()));
+    else {
+      const elapsed = date.getTime() - start.getTime();
+      const totalDays = window === '7D' ? 7 : window === '30D' ? 30 : 90;
+      index = Math.max(0, Math.min(count - 1, Math.floor(elapsed / (totalDays * 86400000) * count)));
+    }
+    const amount = Number(sale.total_amount);
+    if (Number.isFinite(amount)) totals[index] += amount;
+  }
+  return totals.map((total, index) => {
+    const labelDate = new Date(start);
+    if (window === '12M') labelDate.setMonth(start.getMonth() + index);
+    else labelDate.setDate(start.getDate() + Math.floor(index * (window === '7D' ? 1 : window === '30D' ? 5 : 15)));
+    return { label: labelDate.toLocaleDateString('en', { month: 'short', day: window === '12M' ? undefined : 'numeric' }), total };
+  });
+}
+
 function formatTimestamp(iso: string): string {
   try {
     return new Intl.DateTimeFormat('en-GB', {
@@ -141,6 +175,7 @@ export function DashboardView({ onSelectModule, subscriptionLocked = false }: Da
   const [metricsLoading, setMetricsLoading] = useState(false);
   const [metricsError, setMetricsError] = useState<string | null>(null);
   const [recentSales, setRecentSales] = useState<RecentSale[]>([]);
+  const [chartSales, setChartSales] = useState<ChartSale[]>([]);
   const [auditLogs, setAuditLogs] = useState<AuditLogEntry[]>([]);
   const [auditLoading, setAuditLoading] = useState(false);
   const [auditError, setAuditError] = useState<string | null>(null);
@@ -191,7 +226,7 @@ export function DashboardView({ onSelectModule, subscriptionLocked = false }: Da
         const [salesResult, recentSalesResult, productsResult, customersResult] = await Promise.all([
           supabase
             .from('sales')
-            .select('total_amount, status')
+            .select('total_amount, status, sold_at')
             .eq('organization_id', organisationId)
             .neq('status', 'cancelled'),
           supabase
@@ -221,6 +256,7 @@ export function DashboardView({ onSelectModule, subscriptionLocked = false }: Da
         }, 0);
         if (!cancelled) {
           setRecentSales((recentSalesResult.data ?? []) as RecentSale[]);
+          setChartSales(salesRows as ChartSale[]);
           setMetrics({
             totalSales,
             orders: salesRows.length,
@@ -233,6 +269,7 @@ export function DashboardView({ onSelectModule, subscriptionLocked = false }: Da
         if (!cancelled) {
           setMetrics(EMPTY_METRICS);
           setRecentSales([]);
+          setChartSales([]);
           setMetricsError(error instanceof Error ? error.message : 'Unable to load workspace metrics.');
         }
       } finally {
@@ -240,9 +277,19 @@ export function DashboardView({ onSelectModule, subscriptionLocked = false }: Da
       }
     };
 
-    if (subscriptionLocked) {
+    const salesChart = buildSalesChartData(chartSales, chartWindow);
+  const chartMax = Math.max(1, ...salesChart.map((point) => point.total));
+  const chartPoints = salesChart.map((point, index) => {
+    const x = 28 + (index * 744) / Math.max(1, salesChart.length - 1);
+    const y = 188 - (point.total / chartMax) * 156;
+    return { ...point, x, y };
+  });
+  const chartPolyline = chartPoints.map((point) => String(point.x) + ',' + String(point.y)).join(' ');
+
+  if (subscriptionLocked) {
       setMetrics(EMPTY_METRICS);
       setRecentSales([]);
+      setChartSales([]);
       setMetricsLoading(false);
       setMetricsError(null);
       return () => { cancelled = true; };
@@ -251,10 +298,12 @@ export function DashboardView({ onSelectModule, subscriptionLocked = false }: Da
     if (status === 'authenticated' && activeOrganisation) {
       setMetrics(EMPTY_METRICS);
       setRecentSales([]);
+      setChartSales([]);
       void loadMetrics(activeOrganisation.id);
     } else {
       setMetrics(EMPTY_METRICS);
       setRecentSales([]);
+      setChartSales([]);
       setMetricsError(null);
     }
     return () => { cancelled = true; };
@@ -499,29 +548,32 @@ export function DashboardView({ onSelectModule, subscriptionLocked = false }: Da
             </div>
           </div>
 
-          <div className="relative flex-1 min-h-[240px] p-5 flex flex-col justify-center items-center">
-            {/* Subtle structural grid lines (no fabricated chart curves) */}
-            <div
-              aria-hidden="true"
-              className="absolute inset-x-5 inset-y-6 flex flex-col justify-between pointer-events-none"
-            >
-              <div className="border-b border-dashed border-slate-200/80" />
-              <div className="border-b border-dashed border-slate-200/80" />
-              <div className="border-b border-dashed border-slate-200/80" />
-              <div className="border-b border-slate-200" />
-            </div>
-
-            <div className="relative z-10 bg-white/95 px-5 py-4 rounded-md border border-slate-200 text-center max-w-md space-y-1.5">
-              <div className="flex justify-center text-slate-400">
-                <BarChart3 className="h-5 w-5" aria-hidden="true" />
+          <div className="relative flex-1 min-h-[260px] p-4 sm:p-5">
+            {metricsLoading ? (
+              <div className="flex min-h-[230px] items-center justify-center text-xs text-slate-500">Loading sales chart…</div>
+            ) : metricsError ? (
+              <div className="flex min-h-[230px] items-center justify-center text-center text-xs text-amber-700">Sales chart is unavailable because workspace metrics could not be loaded.</div>
+            ) : metrics.orders === 0 ? (
+              <div className="flex min-h-[230px] flex-col items-center justify-center text-center">
+                <BarChart3 className="h-7 w-7 text-slate-300" aria-hidden="true" />
+                <p className="mt-3 text-sm font-semibold text-slate-800">Your sales chart is ready</p>
+                <p className="mt-1 max-w-sm text-xs leading-5 text-slate-500">Record your first sale and Veltro will plot your actual revenue here. No sample figures are displayed.</p>
               </div>
-              <p className="text-xs font-semibold text-slate-900">
-                No sales recorded yet
-              </p>
-              <p className="text-xs text-slate-500 leading-relaxed">
-                Sales trend visualisation is not available on this overview yet. Open Reports → Sales Reports for live transaction totals and date filters.
-              </p>
-            </div>
+            ) : (
+              <div className="w-full">
+                <div className="mb-2 flex items-center justify-between text-[10px] text-slate-400"><span>{formatMetricCurrency(chartMax, metrics.currency)}</span><span>Revenue</span></div>
+                <svg viewBox="0 0 800 220" role="img" aria-label={'Sales revenue chart for ' + CHART_WINDOW_LABELS[chartWindow]} className="h-[220px] w-full overflow-visible">
+                  {[32, 84, 136, 188].map((y) => <line key={y} x1="24" x2="776" y1={y} y2={y} stroke="#e2e8f0" strokeDasharray="4 6" />)}
+                  <polygon points={'24,188 ' + chartPolyline + ' 776,188'} fill="#2563eb" opacity="0.08" />
+                  <polyline points={chartPolyline} fill="none" stroke="#2563eb" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
+                  {chartPoints.map((point, index) => <circle key={index} cx={point.x} cy={point.y} r="5" fill="#ffffff" stroke="#2563eb" strokeWidth="3"><title>{point.label}: {formatMetricCurrency(point.total, metrics.currency)}</title></circle>)}
+                </svg>
+                <div className="mt-1 grid gap-1 text-center text-[10px] text-slate-500" style={{ gridTemplateColumns: 'repeat(' + salesChart.length + ', minmax(0, 1fr))' }}>
+                  {salesChart.map((point, index) => <span key={index}>{point.label}</span>)}
+                </div>
+                <div className="mt-3 flex items-center justify-between border-t border-slate-100 pt-3 text-xs"><span className="text-slate-500">{CHART_WINDOW_LABELS[chartWindow]} recorded revenue</span><strong className="font-mono text-slate-900">{formatMetricCurrency(salesChart.reduce((sum, point) => sum + point.total, 0), metrics.currency)}</strong></div>
+              </div>
+            )}
           </div>
         </section>
 
