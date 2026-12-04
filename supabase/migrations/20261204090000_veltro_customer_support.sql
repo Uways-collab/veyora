@@ -203,7 +203,7 @@ security definer
 set search_path = ''
 as $function$
 begin
-  if p_user_id is null or pg_catalog.lower(pg_catalog.btrim(coalesce(p_email, ''))) <> 'customer@veltro.com' then
+  if p_user_id is null or pg_catalog.lower(pg_catalog.btrim(coalesce(p_email, ''))) <> 'hubproductpro@gmail.com' then
     raise exception 'Only the configured Veltro support identity can be provisioned'
       using errcode = '22023';
   end if;
@@ -212,7 +212,7 @@ begin
 
   if not exists (
     select 1 from auth.users u
-    where u.id = p_user_id and pg_catalog.lower(u.email) = 'customer@veltro.com'
+    where u.id = p_user_id and pg_catalog.lower(u.email) = 'hubproductpro@gmail.com'
   ) then
     raise exception 'The support Auth identity was not found or does not match the configured email'
       using errcode = '22023';
@@ -235,7 +235,7 @@ begin
   end if;
 
   insert into public.veltro_support_agents(user_id, email, is_active)
-  values (p_user_id, 'customer@veltro.com', true)
+  values (p_user_id, 'hubproductpro@gmail.com', true)
   on conflict (user_id) do update
     set email = excluded.email, is_active = true;
 end;
