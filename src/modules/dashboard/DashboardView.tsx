@@ -277,15 +277,6 @@ export function DashboardView({ onSelectModule, subscriptionLocked = false }: Da
       }
     };
 
-  const salesChart = buildSalesChartData(chartSales, chartWindow);
-  const chartMax = Math.max(1, ...salesChart.map((point) => point.total));
-  const chartPoints = salesChart.map((point, index) => {
-    const x = 28 + (index * 744) / Math.max(1, salesChart.length - 1);
-    const y = 188 - (point.total / chartMax) * 156;
-    return { ...point, x, y };
-  });
-  const chartPolyline = chartPoints.map((point) => String(point.x) + ',' + String(point.y)).join(' ');
-
   if (subscriptionLocked) {
       setMetrics(EMPTY_METRICS);
       setRecentSales([]);
@@ -308,6 +299,15 @@ export function DashboardView({ onSelectModule, subscriptionLocked = false }: Da
     }
     return () => { cancelled = true; };
   }, [status, activeOrganisation, subscriptionLocked]);
+
+  const salesChart = buildSalesChartData(chartSales, chartWindow);
+  const chartMax = Math.max(1, ...salesChart.map((point) => point.total));
+  const chartPoints = salesChart.map((point, index) => {
+    const x = 28 + (index * 744) / Math.max(1, salesChart.length - 1);
+    const y = 188 - (point.total / chartMax) * 156;
+    return { ...point, x, y };
+  });
+  const chartPolyline = chartPoints.map((point) => String(point.x) + ',' + String(point.y)).join(' ');
 
   const welcomeName = profile?.full_name?.trim() || user?.email || 'there';
   const businessType = activeOrganisation?.business_type ?? 'business';
