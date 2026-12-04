@@ -36,6 +36,11 @@ begin
      or has_table_privilege('authenticated','public.veltro_support_messages','delete') then
     raise exception 'FAIL: support conversation/message grants are too broad or incomplete'; end if;
 
+  if has_function_privilege('anon','public.provision_veltro_support_agent(uuid,text)','execute')
+     or has_function_privilege('authenticated','public.provision_veltro_support_agent(uuid,text)','execute')
+     or not has_function_privilege('service_role','public.provision_veltro_support_agent(uuid,text)','execute') then
+    raise exception 'FAIL: support provisioning RPC must be service-role-only'; end if;
+
   if has_function_privilege('anon','public.is_veltro_support_agent()','execute')
      or not has_function_privilege('authenticated','public.is_veltro_support_agent()','execute') then
     raise exception 'FAIL: support-agent predicate grants are incorrect'; end if;
