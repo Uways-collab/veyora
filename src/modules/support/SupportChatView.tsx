@@ -17,16 +17,16 @@ export function SupportChatView() {
   const [error, setError] = useState<string | null>(null);
   const db = getSupabaseClient();
 
-  const loadConversations = async () => {
+  const loadConversations = async (showLoading = true) => {
     if (!db || !user) return;
-    setLoading(true);
+    if (showLoading) setLoading(true);
     const { data, error: queryError } = await db.from('veltro_support_conversations').select('id,subject,status,updated_at').eq('user_id', user.id).order('updated_at', { ascending: false });
     if (queryError) setError(queryError.message);
     else {
       setConversations(data ?? []);
       if (!selectedId && data?.length) setSelectedId(data[0].id);
     }
-    setLoading(false);
+    if (showLoading) setLoading(false);
   };
 
   const loadMessages = async (id: string) => {
@@ -37,6 +37,14 @@ export function SupportChatView() {
 
   useEffect(() => { void loadConversations(); }, [user?.id]);
   useEffect(() => { if (selectedId) void loadMessages(selectedId); else setMessages([]); }, [selectedId]);
+  useEffect(() => {
+    if (!selectedId) return;
+    const interval = window.setInterval(() => {
+      void loadConversations(false);
+      void loadMessages(selectedId);
+    }, 5000);
+    return () => window.clearInterval(interval);
+  }, [selectedId, user?.id]);
 
   const send = async () => {
     const content = draft.trim();
