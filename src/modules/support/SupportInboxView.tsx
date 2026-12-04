@@ -17,12 +17,12 @@ export function SupportInboxView() {
   const [error, setError] = useState<string | null>(null);
   const db = getSupabaseClient();
 
-  const loadConversations = async () => {
+  const loadConversations = async (showLoading = true) => {
     if (!db) return;
-    setLoading(true);
+    if (showLoading) setLoading(true);
     const { data, error: queryError } = await db.from('veltro_support_conversations').select('id,user_id,customer_email,subject,status,updated_at').order('updated_at', { ascending: false });
     if (queryError) setError(queryError.message); else { setConversations(data ?? []); if (!selectedId && data?.length) setSelectedId(data[0].id); }
-    setLoading(false);
+    if (showLoading) setLoading(false);
   };
   const loadMessages = async (id: string) => {
     if (!db) return;
@@ -31,6 +31,13 @@ export function SupportInboxView() {
   };
   useEffect(() => { void loadConversations(); }, []);
   useEffect(() => { if (selectedId) void loadMessages(selectedId); else setMessages([]); }, [selectedId]);
+  useEffect(() => {
+    const interval = window.setInterval(() => {
+      void loadConversations(false);
+      if (selectedId) void loadMessages(selectedId);
+    }, 5000);
+    return () => window.clearInterval(interval);
+  }, [selectedId]);
 
   const send = async () => {
     const content = draft.trim();
