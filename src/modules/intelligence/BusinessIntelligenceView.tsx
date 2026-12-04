@@ -54,7 +54,7 @@ export function BusinessIntelligenceView() {
         customerCount: customers.count ?? 0,
         productCount: products.count ?? 0,
         lowStockCount,
-        sales: saleRows.map((row) => ({ sold_at: row.sold_at, total_amount: row.total_amount })),
+        sales: saleRows.map((row) => ({ sold_at: typeof row.sold_at === 'string' ? row.sold_at : null, total_amount: typeof row.total_amount === 'number' || typeof row.total_amount === 'string' ? row.total_amount : 0 })),
       });
     } catch (cause) {
       setData(EMPTY);
