@@ -277,7 +277,7 @@ export function DashboardView({ onSelectModule, subscriptionLocked = false }: Da
       }
     };
 
-    const salesChart = buildSalesChartData(chartSales, chartWindow);
+  const salesChart = buildSalesChartData(chartSales, chartWindow);
   const chartMax = Math.max(1, ...salesChart.map((point) => point.total));
   const chartPoints = salesChart.map((point, index) => {
     const x = 28 + (index * 744) / Math.max(1, salesChart.length - 1);
