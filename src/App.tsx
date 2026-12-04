@@ -267,7 +267,7 @@ function ProtectedWorkspaceRouter() {
   }, [activeOrganisation?.id, activeOrganisation?.business_type, activeModule]);
 
   const handleSelectModule = (moduleId: ModuleId, settingsTab?: SettingsTab) => {
-    if (!subscriptionAccess.allowed && moduleId !== 'dashboard' && !(moduleId === 'billing' && activeRole === 'owner')) {
+    if (!subscriptionAccess.allowed && moduleId !== 'dashboard' && moduleId !== 'support' && !(moduleId === 'billing' && activeRole === 'owner')) {
       if (activeRole === 'owner') {
         setActiveModule('billing');
         window.location.hash = '#/billing';
@@ -402,7 +402,7 @@ function ProtectedWorkspaceRouter() {
     return <div className="min-h-screen bg-slate-50 flex items-center justify-center px-4"><div className="rounded-xl border border-slate-200 bg-white p-6 text-center"><p className="text-sm font-semibold text-slate-900">Checking subscription access…</p><p className="mt-1 text-xs text-slate-500">Verifying this business workspace before loading its records.</p></div></div>;
   }
 
-  if (!subscriptionAccess.allowed && (activeModule !== 'billing' || activeRole !== 'owner')) {
+  if (!subscriptionAccess.allowed && activeModule !== 'support' && (activeModule !== 'billing' || activeRole !== 'owner')) {
     return (
       <AppShell activeModule="dashboard" onSelectModule={handleSelectModule}>
         {activeOrganisation && ['car_dealership', 'hotel', 'restaurant', 'real_estate', 'logistics', 'manufacturing'].includes(activeOrganisation.business_type ?? '')
