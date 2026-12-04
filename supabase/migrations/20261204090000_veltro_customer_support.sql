@@ -9,6 +9,7 @@ create table if not exists public.veltro_support_agents (
 create table if not exists public.veltro_support_conversations (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references auth.users(id) on delete cascade,
+  customer_email text not null check (char_length(customer_email) between 3 and 254),
   organization_id uuid references public.organizations(id) on delete set null,
   subject text not null default 'Customer support' check (char_length(subject) between 1 and 160),
   status text not null default 'open' check (status in ('open', 'pending', 'closed')),
