@@ -1,4 +1,4 @@
-name: Veyora Finance CI
+name: Veltro Finance CI
 
 on:
   push:
