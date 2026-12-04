@@ -566,7 +566,7 @@ export function DashboardView({ onSelectModule, subscriptionLocked = false }: Da
                   {[32, 84, 136, 188].map((y) => <line key={y} x1="24" x2="776" y1={y} y2={y} stroke="#e2e8f0" strokeDasharray="4 6" />)}
                   <polygon points={'24,188 ' + chartPolyline + ' 776,188'} fill="#2563eb" opacity="0.08" />
                   <polyline points={chartPolyline} fill="none" stroke="#2563eb" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
-                  {chartPoints.map((point, index) => <circle key={index} cx={point.x} cy={point.y} r="5" fill="#ffffff" stroke="#2563eb" strokeWidth="3"><title>{point.label}: {formatMetricCurrency(point.total, metrics.currency)}</title></circle>)}
+                  {chartPoints.map((point, index) => <g key={index}><circle cx={point.x} cy={point.y} r="5" fill="#ffffff" stroke="#2563eb" strokeWidth="3" /><title>{point.label}: {formatMetricCurrency(point.total, metrics.currency)}</title></g>)}
                 </svg>
                 <div className="mt-1 grid gap-1 text-center text-[10px] text-slate-500" style={{ gridTemplateColumns: 'repeat(' + salesChart.length + ', minmax(0, 1fr))' }}>
                   {salesChart.map((point, index) => <span key={index}>{point.label}</span>)}
