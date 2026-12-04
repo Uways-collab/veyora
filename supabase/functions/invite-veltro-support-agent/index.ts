@@ -61,6 +61,14 @@ Deno.serve(async (request: Request) => {
     target = invited.user;
   }
 
+  const { data: memberships, error: membershipError } = await admin
+    .from('organization_memberships')
+    .select('id')
+    .eq('user_id', target.id)
+    .limit(1);
+  if (membershipError) return reply({ error: 'Unable to verify that this account is separate from business workspaces' }, 500, origin);
+  if (memberships?.length) return reply({ error: 'This email already belongs to a business workspace. For security, use a dedicated support-only Auth account instead of converting an existing business user.' }, 409, origin);
+
   const { error: agentError } = await admin.from('veltro_support_agents').upsert({
     user_id: target.id,
     email,
