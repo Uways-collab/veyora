@@ -13,21 +13,21 @@ interface SidebarProps {
 
 const GROUP_ORDER: ModuleGroup[] = ['overview', 'operations', 'financial', 'administration'];
 const SPECIALIST_NAV: Record<string, { modules: ModuleId[]; dashboardLabel: string; operationsLabel: string }> = {
-  car_dealership: { modules:['dashboard','dealer_stock','dealer_leads','dealer_test_drives','dealer_deals','dealer_workshop','dealer_reports','expenses','finance','ai_assistant','billing','settings'], dashboardLabel:'Dealership Dashboard', operationsLabel:'Dealership' },
-  restaurant: { modules:['dashboard','restaurant_pos','restaurant_operations','expenses','finance','reports','ai_assistant','billing','settings'], dashboardLabel:'Restaurant Dashboard', operationsLabel:'Restaurant' },
-  hotel: { modules:['dashboard','hotel_reservations','hotel_rooms','hotel_housekeeping','hotel_reports','expenses','finance','ai_assistant','billing','settings'], dashboardLabel:'Hotel Dashboard', operationsLabel:'Hotel Operations' },
-  real_estate: { modules:['dashboard','real_estate_leases','real_estate_reports','expenses','finance','ai_assistant','billing','settings'], dashboardLabel:'Real Estate Dashboard', operationsLabel:'Property Management' },
+  car_dealership: { modules:['dashboard','dealer_stock','dealer_leads','dealer_test_drives','dealer_deals','dealer_workshop','dealer_reports','expenses','finance','reports','business_intelligence','ai_assistant','support','billing','settings'], dashboardLabel:'Dealership Dashboard', operationsLabel:'Dealership' },
+  restaurant: { modules:['dashboard','restaurant_pos','restaurant_operations','expenses','finance','reports','business_intelligence','ai_assistant','support','billing','settings'], dashboardLabel:'Restaurant Dashboard', operationsLabel:'Restaurant' },
+  hotel: { modules:['dashboard','hotel_reservations','hotel_rooms','hotel_housekeeping','hotel_reports','expenses','finance','reports','business_intelligence','ai_assistant','support','billing','settings'], dashboardLabel:'Hotel Dashboard', operationsLabel:'Hotel Operations' },
+  real_estate: { modules:['dashboard','real_estate_leases','real_estate_reports','expenses','finance','reports','business_intelligence','ai_assistant','support','billing','settings'], dashboardLabel:'Real Estate Dashboard', operationsLabel:'Property Management' },
   // Logistics & Distribution combines consignment/delivery workflows with the
   // inventory, procurement and supplier tools needed to run a distribution business.
-  logistics: { modules:['dashboard','inventory','purchases','suppliers','customers','sales','logistics_dispatch','logistics_tracking','logistics_reports','reports','expenses','finance','ai_assistant','billing','settings'], dashboardLabel:'Logistics & Distribution Dashboard', operationsLabel:'Logistics & Distribution' },
-  manufacturing: { modules:['dashboard','manufacturing_orders','manufacturing_quality','manufacturing_reports','inventory','purchases','suppliers','expenses','finance','ai_assistant','billing','settings'], dashboardLabel:'Manufacturing Dashboard', operationsLabel:'Production' },
+  logistics: { modules:['dashboard','inventory','purchases','suppliers','customers','sales','logistics_dispatch','logistics_tracking','logistics_reports','reports','business_intelligence','expenses','finance','ai_assistant','support','billing','settings'], dashboardLabel:'Logistics & Distribution Dashboard', operationsLabel:'Logistics & Distribution' },
+  manufacturing: { modules:['dashboard','manufacturing_orders','manufacturing_quality','manufacturing_reports','inventory','purchases','suppliers','expenses','finance','reports','business_intelligence','ai_assistant','support','billing','settings'], dashboardLabel:'Manufacturing Dashboard', operationsLabel:'Production' },
 };
 
 export function Sidebar({ activeModule, onSelectModule, mobileOpen, onCloseMobile }: SidebarProps) {
   const { activeRole, activeOrganisation } = useAuth();
   const specialist = SPECIALIST_NAV[activeOrganisation?.business_type ?? ''];
   // Generic workspaces must not inherit every specialist module in the registry.
-  const standardModules: ModuleId[] = ['dashboard','inventory','sales','customers','purchases','suppliers','expenses','finance','reports','ai_assistant','billing','settings'];
+  const standardModules: ModuleId[] = ['dashboard','inventory','sales','customers','purchases','suppliers','expenses','finance','reports','business_intelligence','ai_assistant','support','billing','settings'];
   const visibleModules = specialist?.modules ?? standardModules;
   const handleSelect = (moduleId: ModuleId) => { onSelectModule(moduleId); onCloseMobile(); };
   const navContent = (
