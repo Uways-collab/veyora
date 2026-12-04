@@ -586,6 +586,55 @@ export interface Database {
       invoice_scan_audit_logs: InventoryTableRecord;
       purchase_returns: InventoryTableRecord;
       purchase_return_items: InventoryTableRecord;
+      veltro_support_agents: InventoryTableRecord;
+      veltro_support_conversations: {
+        Row: {
+          id: string;
+          user_id: string;
+          organization_id: string | null;
+          subject: string;
+          status: 'open' | 'pending' | 'closed';
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          user_id: string;
+          organization_id?: string | null;
+          subject?: string;
+          status?: 'open' | 'pending' | 'closed';
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          subject?: string;
+          status?: 'open' | 'pending' | 'closed';
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
+      veltro_support_messages: {
+        Row: {
+          id: string;
+          conversation_id: string;
+          sender_user_id: string;
+          sender_role: 'customer' | 'support';
+          content: string;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          conversation_id: string;
+          sender_user_id: string;
+          sender_role: 'customer' | 'support';
+          content: string;
+          created_at?: string;
+        };
+        Update: {
+          content?: string;
+        };
+        Relationships: [];
+      };
     };
     Views: Record<string, never>;
     Functions: {
