@@ -26,6 +26,7 @@ export function GuidedTour({ onSelectModule }: { onSelectModule: (moduleId: Modu
   const [search, setSearch] = useState('');
   const [showContents, setShowContents] = useState(false);
   const [dismissed, setDismissed] = useState(false);
+  const [mobileMenuStep, setMobileMenuStep] = useState(false);
   const dismissedKey = user && activeOrganisation ? `veltro-training-dismissed:${user.id}:${activeOrganisation.id}` : '';
 
   const loadProgress = useCallback(async (): Promise<SavedProgress | null> => {
@@ -120,11 +121,14 @@ export function GuidedTour({ onSelectModule }: { onSelectModule: (moduleId: Modu
 
   useEffect(() => {
     if (!open || !lessons[step]) return;
-    const target = document.querySelector<HTMLElement>(`[data-tour="module-${lessons[step].module}"]`);
+    const moduleTarget = document.querySelector<HTMLElement>(`[data-tour="module-${lessons[step].module}"]`);
+    const target = moduleTarget ?? document.querySelector<HTMLElement>('[aria-label="Open navigation menu"]');
+    setMobileMenuStep(!moduleTarget && Boolean(target));
     if (!target) return;
     target.classList.add('ring-2', 'ring-blue-500', 'ring-offset-2', 'relative', 'z-[75]');
     return () => {
       target.classList.remove('ring-2', 'ring-blue-500', 'ring-offset-2', 'relative', 'z-[75]');
+      setMobileMenuStep(false);
     };
   }, [open, step, lessons]);
 
@@ -194,13 +198,28 @@ export function GuidedTour({ onSelectModule }: { onSelectModule: (moduleId: Modu
     return () => window.removeEventListener('veltro:open-training', openTraining);
   }, [start]);
 
+  useEffect(() => {
+    if (!open || !current) return;
+    const moduleSelector = `[data-tour="module-${current.module}"]`;
+    const guardBackgroundClick = (event: MouseEvent) => {
+      const target = event.target as HTMLElement | null;
+      if (!target) return;
+      if (target.closest('[role="dialog"]') || target.closest(moduleSelector) || target.closest('[aria-label="Open navigation menu"]')) return;
+      event.preventDefault();
+      event.stopPropagation();
+      event.stopImmediatePropagation();
+    };
+    document.addEventListener('click', guardBackgroundClick, true);
+    return () => document.removeEventListener('click', guardBackgroundClick, true);
+  }, [open, current?.module]);
+
   if (!ready || !user || !activeOrganisation || lessons.length === 0) return null;
 
   return (
     <>
       {open && current && (
         <>
-        <div className="fixed inset-0 z-[70] bg-slate-950/30" aria-hidden="true" />
+        <div className="pointer-events-none fixed inset-0 z-[70] bg-slate-950/30" aria-hidden="true" />
         <section role="dialog" aria-modal="true" aria-labelledby="veltro-training-title" className="fixed bottom-3 right-2 z-[80] flex max-h-[min(46vh,360px)] sm:max-h-[min(58vh,480px)] w-[min(24rem,calc(100vw-1rem))] flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl sm:bottom-5 sm:right-5">
           <header className="flex items-center justify-between gap-3 border-b border-slate-200 px-4 py-3">
             <div className="flex min-w-0 items-center gap-2 text-xs font-semibold text-slate-700"><BookOpen className="h-4 w-4 shrink-0 text-blue-700" /><span className="truncate">Veltro Training Centre · {activeOrganisation.business_type.replaceAll('_', ' ')}</span></div>
@@ -234,7 +253,7 @@ export function GuidedTour({ onSelectModule }: { onSelectModule: (moduleId: Modu
               <div className="mb-2 inline-flex rounded-full bg-blue-50 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide text-blue-800">{current.section}</div>
               <div className="mb-2 flex items-start gap-2 rounded-lg border border-blue-200 bg-blue-50 px-2.5 py-2">
                 <span className="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-blue-700 text-[11px] font-bold text-white">1</span>
-                <p className="text-xs leading-5 text-blue-950"><strong>Look at the highlighted item:</strong> <strong>{getModuleTitle(current.module)}</strong> in your workspace menu. This lesson is explaining this section and what you should do inside it.</p>
+                <p className="text-xs leading-5 text-blue-950">{mobileMenuStep ? <>On mobile, tap the highlighted menu button, then choose <strong>{getModuleTitle(current.module)}</strong> from the workspace menu.</> : <><strong>Look at the highlighted item:</strong> <strong>{getModuleTitle(current.module)}</strong> in your workspace menu. This lesson explains what to do in this section.</>}</p>
               </div>
               <h2 id="veltro-training-title" className="font-display text-base font-bold tracking-tight text-[#10223c]">{current.title}</h2>
               <p className="mt-1 text-xs leading-5 text-slate-600">{current.why}</p>
