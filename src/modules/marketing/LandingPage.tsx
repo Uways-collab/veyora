@@ -128,7 +128,7 @@ export function LandingPage() {
               <div className="absolute -inset-5 -z-10 rounded-[2.5rem] bg-blue-200/40 blur-3xl" />
               <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white p-1.5 shadow-[0_30px_90px_-35px_rgba(15,35,65,0.35)] sm:rounded-3xl sm:p-2">
                 <img
-                  src="https://res.cloudinary.com/wvhlx8ym/image/upload/v1796728997/Screenshot_2026-12-08_122238.png"
+                  src="https://res.cloudinary.com/wvhlx8ym/image/upload/v1796729935/cb6ad303-1629-4d5f-9084-3463e51cf57f.png"
                   alt="Veltro Biz desktop dashboard showing the business overview and management interface"
                   className="block h-auto w-full rounded-xl object-contain sm:rounded-2xl"
                   fetchPriority="high"
@@ -136,7 +136,7 @@ export function LandingPage() {
               </div>
               <div className="absolute -bottom-9 right-3 w-[27%] min-w-[112px] max-w-[210px] overflow-hidden rounded-[1.35rem] border-[5px] border-white bg-white shadow-2xl shadow-slate-900/20 sm:-bottom-12 sm:right-8 sm:rounded-[1.8rem] sm:border-[7px]">
                 <img
-                  src="https://res.cloudinary.com/wvhlx8ym/image/upload/v1796729173/WhatsApp_Image_2026-12-08_at_12.25.34_PM.jpg"
+                  src="https://res.cloudinary.com/wvhlx8ym/image/upload/v1796730028/mobile_mockup.png"
                   alt="Veltro Biz mobile dashboard displayed on a phone"
                   className="block h-auto w-full object-contain"
                   loading="lazy"
