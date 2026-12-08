@@ -225,7 +225,8 @@ export function DashboardView({ onSelectModule, subscriptionLocked = false }: Da
           productsSold += quantity;
           todayProfit += (unitPrice - unitCost) * quantity;
         }
-        for (const item of itemRows) {
+        const validSaleIds = new Set(salesRows.map((row) => row.id));
+        for (const item of itemRows.filter((row) => validSaleIds.has(row.sale_id))) {
           const name = String(item.product_name_snapshot ?? item.product_name ?? 'Product');
           productsByName.set(name, (productsByName.get(name) ?? 0) + (Number(item.quantity) || 0));
         }
