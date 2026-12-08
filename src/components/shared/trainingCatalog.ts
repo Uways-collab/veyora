@@ -167,20 +167,7 @@ export function getWorkspaceTraining(businessType: BusinessType, role: string | 
   const lessons: TrainingLesson[] = [];
   for (const module of modules) {
     const entries = [...(COMMON[module] ?? []), ...(SPECIALIST[businessType]?.[module] ?? [])];
-    if (entries.length === 0) {
-      entries.push(
-        lesson('Page walkthrough', 'Understand ' + getModuleTitle(module), 'Learn the purpose of this workspace section and how its records connect to the rest of your business.', [
-          'Open the section from the workspace sidebar and identify its main areas.',
-          'Open an existing record or report and review its details.',
-          'Inspect the available actions and read their confirmation messages before using them.',
-        ], 'Open this section, inspect one existing record or report, and identify the actions available to your role.'),
-        lesson('Search and review', 'Find information in ' + getModuleTitle(module), 'Practise locating and reviewing information in this section.', [
-          'Use the search field if the page provides one.',
-          'Apply an available filter or date range.',
-          'Open a result and review its details.',
-        ], 'Find one relevant record or report using the available search and filters.'),
-      );
-    }
+    // Only show lessons with real module-specific instructions. Avoid generic filler tasks.
     for (const [index, entry] of entries.entries()) {
       if (module === 'billing' && role !== 'owner') continue;
       if (module === 'settings' && role !== 'owner' && role !== 'admin') {
