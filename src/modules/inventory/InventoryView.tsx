@@ -674,6 +674,7 @@ export function InventoryView({ onSelectModule }: InventoryViewProps) {
       {activeTab === 'products' && activeOrgId && (
         <ProductsPanel
           organisationId={activeOrgId}
+          barcodeEnabled={['retail', 'wholesale', 'distribution', 'logistics', 'manufacturing'].includes(activeOrganisation?.business_type ?? '')}
           products={data.products}
           categories={data.categories}
           variants={data.variants}
