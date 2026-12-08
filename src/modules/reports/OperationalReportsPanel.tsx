@@ -6,8 +6,10 @@ import type { SaleRecord } from '../sales/salesTypes';
 import { fetchPurchasesList } from '../purchases/purchasesService';
 import type { PurchaseRecord } from '../purchases/purchasesTypes';
 import { loadFinanceReportLines, type FinanceReportLine } from '../finance/financeService';
+import { fetchExpensesList } from '../expenses/expensesService';
+import type { ExpenseRecord } from '../expenses/expensesTypes';
 
-type Domain = 'sales' | 'purchases' | 'finance';
+type Domain = 'sales' | 'purchases' | 'expenses' | 'finance';
 const today = () => new Date().toISOString().slice(0, 10);
 const monthStart = () => { const d = new Date(); d.setDate(1); return d.toISOString().slice(0, 10); };
 const money = (value: number, currency: string) => new Intl.NumberFormat('en-NG', { style: 'currency', currency: currency || 'NGN', maximumFractionDigits: 2 }).format(Number.isFinite(value) ? value : 0);
@@ -57,13 +59,14 @@ export function OperationalReportsPanel({ domain, canExport = false }: { domain:
   const [to, setTo] = useState(today);
   const [sales, setSales] = useState<SaleRecord[]>([]);
   const [purchases, setPurchases] = useState<PurchaseRecord[]>([]);
+  const [expenses, setExpenses] = useState<ExpenseRecord[]>([]);
   const [financeLines, setFinanceLines] = useState<FinanceReportLine[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [warning, setWarning] = useState<string | null>(null);
 
   const load = useCallback(async () => {
-    if (!orgId) { setSales([]); setPurchases([]); setFinanceLines([]); setLoading(false); return; }
+    if (!orgId) { setSales([]); setPurchases([]); setExpenses([]); setFinanceLines([]); setLoading(false); return; }
     setLoading(true); setError(null); setWarning(null);
     try {
       if (domain === 'sales') {
@@ -76,6 +79,21 @@ export function OperationalReportsPanel({ domain, canExport = false }: { domain:
         if (result.error) throw new Error(result.error);
         if (result.itemsWarning) setWarning(result.itemsWarning);
         setPurchases(result.purchases);
+      } else if (domain === 'expenses') {
+        const all: ExpenseRecord[] = [];
+        let offset = 0;
+        const pageSize = 100;
+        while (offset < 5000) {
+          const result = await fetchExpensesList(orgId, {
+            search: '', categoryId: null, paymentMethodId: null, status: 'all',
+            dateFrom: from, dateTo: to, limit: pageSize, offset,
+          }, currency);
+          if (result.error) throw new Error(result.error);
+          all.push(...result.expenses);
+          if (!result.pagination.hasMore || result.expenses.length === 0) break;
+          offset += result.expenses.length;
+        }
+        setExpenses(all);
       } else {
         const rows = await loadFinanceReportLines(orgId, to || today());
         setFinanceLines(rows);
@@ -83,13 +101,14 @@ export function OperationalReportsPanel({ domain, canExport = false }: { domain:
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Unable to load this report.');
     } finally { setLoading(false); }
-  }, [orgId, currency, domain, to]);
+  }, [orgId, currency, domain, from, to]);
 
   useEffect(() => { void load(); }, [load]);
 
   const filteredSales = useMemo(() => sales.filter(s => s.status === 'completed' && dateInRange(s.soldAt, from, to)), [sales, from, to]);
   const filteredPurchases = useMemo(() => purchases.filter(p => p.status !== 'cancelled' && dateInRange(p.orderDate ?? p.createdAt, from, to)), [purchases, from, to]);
   const filteredFinance = useMemo(() => financeLines.filter(line => dateInRange(line.finance_journal_entries.entry_date, from, to)), [financeLines, from, to]);
+  const filteredExpenses = useMemo(() => expenses.filter(item => dateInRange(item.expenseDate, from, to)), [expenses, from, to]);
 
   const saleTotals = useMemo(() => {
     const gross = filteredSales.reduce((sum, s) => sum + s.totalAmount, 0);
@@ -111,6 +130,9 @@ export function OperationalReportsPanel({ domain, canExport = false }: { domain:
     open: filteredPurchases.filter(p => p.status === 'ordered' || p.status === 'partially_received').length,
   }), [filteredPurchases]);
 
+  const expenseTotals = useMemo(() => { const recorded = filteredExpenses.filter(item => item.status === 'recorded'); const byCategory = new Map<string, number>(); recorded.forEach(item => byCategory.set(item.categoryNameSnapshot, (byCategory.get(item.categoryNameSnapshot) ?? 0) + item.amount)); return { recorded, total: recorded.reduce((sum,item)=>sum+item.amount,0), voided: filteredExpenses.filter(item=>item.status==='voided').length, byCategory: [...byCategory].sort((a,b)=>b[1]-a[1]) }; }, [filteredExpenses]);
+  const expensesByDate = useMemo(() => { const map = new Map<string, number>(); expenseTotals.recorded.forEach(item => map.set(item.expenseDate.slice(0,10),(map.get(item.expenseDate.slice(0,10))??0)+item.amount)); return [...map].map(([date,value])=>({date,value})); }, [expenseTotals.recorded]);
+
   const financeTotals = useMemo(() => {
     let revenue = 0, expenses = 0, debits = 0, credits = 0;
     for (const line of filteredFinance) {
@@ -125,11 +147,12 @@ export function OperationalReportsPanel({ domain, canExport = false }: { domain:
     return { revenue, expenses, profit: revenue - expenses, debits, credits };
   }, [filteredFinance]);
 
-  const title = domain === 'sales' ? 'Sales performance' : domain === 'purchases' ? 'Purchases & supplier spend' : 'Finance & profit and loss';
+  const title = domain === 'sales' ? 'Sales performance' : domain === 'purchases' ? 'Purchases & supplier spend' : domain === 'expenses' ? 'Expenses and spending analysis' : 'Finance & profit and loss';
   const exportRows = () => {
     if (!canExport) return;
     if (domain === 'sales') downloadCsv('sales-report.csv', [['Sale','Date','Customer','Location','Status','Payment status','Gross','Returns','Net sales','Paid','Outstanding','Gross margin'], ...filteredSales.map(s => [s.saleNumber,s.soldAt,s.customerName ?? 'Walk-in',s.locationName,s.status,s.paymentStatus,s.totalAmount,s.returnedAmount,s.totalAmount-s.returnedAmount,s.paidAmount,s.outstandingAmount,s.totalAmount-s.returnedAmount-s.items.reduce((n,i)=>n+Math.max(0,i.quantity-i.returnedQuantity)*i.unitCost,0)])]);
     if (domain === 'purchases') downloadCsv('purchases-report.csv', [['Purchase','Date','Supplier','Status','Currency','Subtotal','Discount','Tax','Total'], ...filteredPurchases.map(p => [p.purchaseNumber,p.orderDate ?? '',p.supplierName,p.status,p.currencyCode,p.subtotal,p.discountAmount,p.taxAmount,p.totalAmount])]);
+    if (domain === 'expenses') downloadCsv('expenses-report.csv', [['Expense','Date','Category','Payee','Payment method','Status','Currency','Amount','Description'], ...filteredExpenses.map(item => [item.expenseNumber,item.expenseDate,item.categoryNameSnapshot,item.vendorPayee ?? '',item.paymentMethodNameSnapshot,item.status,item.currencyCode,item.amount,item.description])]);
     if (domain === 'finance') downloadCsv('finance-ledger-report.csv', [['Date','Journal','Description','Account code','Account','Type','Debit','Credit'], ...filteredFinance.map(l => [l.finance_journal_entries.entry_date,l.finance_journal_entries.journal_number,l.finance_journal_entries.description,l.finance_ledger_accounts.account_code,l.finance_ledger_accounts.account_name,l.finance_ledger_accounts.account_type,Number(l.debit),Number(l.credit)])]);
   };
 
@@ -140,6 +163,7 @@ export function OperationalReportsPanel({ domain, canExport = false }: { domain:
       {warning && <div className="rounded-md border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800">Some supporting data could not be loaded: {warning}</div>}
       {domain === 'sales' && <><ReportTrend title="Sales trend · net sales by day" series={[{label:"Net sales",points:salesByDate,barClass:"bg-blue-600"}]}/><div className="grid grid-cols-2 gap-3 lg:grid-cols-4"><Metric label="Net sales" value={currencyBreakdown(filteredSales.map(s => ({amount:s.totalAmount-s.returnedAmount,currency:s.currency||currency})))} detail="Completed sales less recorded returns"/><Metric label="Payments received" value={currencyBreakdown(filteredSales.map(s => ({amount:s.paidAmount,currency:s.currency||currency})))}/><Metric label="Outstanding" value={currencyBreakdown(filteredSales.map(s => ({amount:s.outstandingAmount,currency:s.currency||currency})))}/><Metric label="Gross margin" value={currencyBreakdown(filteredSales.map(s => ({amount:s.totalAmount-s.returnedAmount-s.items.reduce((n,item)=>n+Math.max(0,item.quantity-item.returnedQuantity)*item.unitCost,0),currency:s.currency||currency})))} detail="Net sales less recorded item cost"/></div><div className="grid grid-cols-2 gap-3 lg:grid-cols-4"><Metric label="Completed transactions" value={String(filteredSales.length)}/><Metric label="Gross sales" value={money(saleTotals.gross,currency)}/><Metric label="Returns" value={money(saleTotals.returns,currency)}/><Metric label="Cost of goods" value={money(saleTotals.cost,currency)}/></div><div className="overflow-x-auto rounded-md border border-slate-200 bg-white"><table className="w-full min-w-[760px] text-left text-xs"><thead className="bg-slate-50 text-slate-500"><tr>{['Sale','Date','Customer','Location','Payment','Net sales','Paid','Outstanding'].map(x=><th key={x} className="px-3 py-2 font-medium">{x}</th>)}</tr></thead><tbody>{filteredSales.slice().sort((a,b)=>b.soldAt.localeCompare(a.soldAt)).map(s=><tr key={s.id} className="border-t border-slate-100"><td className="px-3 py-2 font-medium text-slate-900">{s.saleNumber}</td><td className="px-3 py-2">{s.soldAt.slice(0,10)}</td><td className="px-3 py-2">{s.customerName || 'Walk-in'}</td><td className="px-3 py-2">{s.locationName}</td><td className="px-3 py-2 capitalize">{s.paymentStatus}</td><td className="px-3 py-2 tabular-nums">{money(s.totalAmount-s.returnedAmount,s.currency)}</td><td className="px-3 py-2 tabular-nums">{money(s.paidAmount,s.currency)}</td><td className="px-3 py-2 tabular-nums">{money(s.outstandingAmount,s.currency)}</td></tr>)}</tbody></table>{filteredSales.length===0 && <p className="p-6 text-center text-sm text-slate-500">No completed sales found for this date range.</p>}</div></>}
       {domain === 'purchases' && <><ReportTrend title="Purchases trend · order value by day" series={[{label:"Purchase value",points:purchaseByDate,barClass:"bg-indigo-600"}]}/><div className="grid grid-cols-2 gap-3 lg:grid-cols-4"><Metric label="Purchase spend" value={currencyBreakdown(filteredPurchases.map(p => ({amount:p.totalAmount,currency:p.currencyCode||currency})))}/><Metric label="Purchase orders" value={String(purchaseTotals.orders)}/><Metric label="Received orders" value={String(purchaseTotals.received)}/><Metric label="Open orders" value={String(purchaseTotals.open)}/></div><div className="overflow-x-auto rounded-md border border-slate-200 bg-white"><table className="w-full min-w-[680px] text-left text-xs"><thead className="bg-slate-50 text-slate-500"><tr>{['Purchase','Date','Supplier','Status','Currency','Total'].map(x=><th key={x} className="px-3 py-2 font-medium">{x}</th>)}</tr></thead><tbody>{filteredPurchases.slice().sort((a,b)=>(b.orderDate ?? '').localeCompare(a.orderDate ?? '')).map(p=><tr key={p.id} className="border-t border-slate-100"><td className="px-3 py-2 font-medium text-slate-900">{p.purchaseNumber}</td><td className="px-3 py-2">{(p.orderDate ?? '').slice(0,10) || '—'}</td><td className="px-3 py-2">{p.supplierName}</td><td className="px-3 py-2 capitalize">{p.status.replaceAll('_',' ')}</td><td className="px-3 py-2">{p.currencyCode}</td><td className="px-3 py-2 tabular-nums">{money(p.totalAmount,p.currencyCode)}</td></tr>)}</tbody></table>{filteredPurchases.length===0 && <p className="p-6 text-center text-sm text-slate-500">No purchase orders found for this date range.</p>}</div></>}
+      {domain === 'expenses' && <><ReportTrend title="Expenses trend · recorded spend by day" series={[{label:"Expenses",points:expensesByDate,barClass:"bg-amber-500"}]}/><div className="grid grid-cols-2 gap-3 lg:grid-cols-4"><Metric label="Recorded spend" value={currencyBreakdown(expenseTotals.recorded.map(item=>({amount:item.amount,currency:item.currencyCode||currency})))}/><Metric label="Recorded expenses" value={String(expenseTotals.recorded.length)}/><Metric label="Voided records" value={String(expenseTotals.voided)} detail="Excluded from spending totals"/><Metric label="Categories used" value={String(expenseTotals.byCategory.length)}/></div><div className="grid gap-4 lg:grid-cols-2"><section className="rounded-lg border border-slate-200 bg-white p-4"><h3 className="text-sm font-semibold text-slate-900">Spend by category</h3>{expenseTotals.byCategory.length===0 ? <p className="py-6 text-center text-xs text-slate-500">No recorded expenses in this period.</p> : <div className="mt-3 space-y-3">{expenseTotals.byCategory.map(([name,amount])=><div key={name}><div className="mb-1 flex justify-between gap-3 text-xs"><span className="truncate text-slate-700">{name}</span><strong className="text-slate-900">{money(amount,currency)}</strong></div><div className="h-2 overflow-hidden rounded-full bg-slate-100"><div className="h-full rounded-full bg-amber-500" style={{width:Math.min(100,amount/Math.max(1,...expenseTotals.byCategory.map(([,value])=>value))*100)+'%'}}/></div></div>)}</div>}</section><section className="rounded-lg border border-slate-200 bg-white p-4"><h3 className="text-sm font-semibold text-slate-900">Expense records</h3><p className="mt-1 text-xs text-slate-500">Recorded expenses count toward spend; voided entries remain visible for audit context.</p><div className="mt-3 text-xs text-slate-700">Showing {filteredExpenses.length} records for this period.</div></section></div><div className="overflow-x-auto rounded-md border border-slate-200 bg-white"><table className="w-full min-w-[820px] text-left text-xs"><thead className="bg-slate-50 text-slate-500"><tr>{['Expense','Date','Category','Payee','Payment method','Status','Currency','Amount'].map(x=><th key={x} className="px-3 py-2 font-medium">{x}</th>)}</tr></thead><tbody>{filteredExpenses.slice().sort((a,b)=>b.expenseDate.localeCompare(a.expenseDate)).map(item=><tr key={item.id} className="border-t border-slate-100"><td className="px-3 py-2 font-medium text-slate-900">{item.expenseNumber}</td><td className="px-3 py-2">{item.expenseDate}</td><td className="px-3 py-2">{item.categoryNameSnapshot}</td><td className="px-3 py-2">{item.vendorPayee||'—'}</td><td className="px-3 py-2">{item.paymentMethodNameSnapshot}</td><td className="px-3 py-2 capitalize">{item.status}</td><td className="px-3 py-2">{item.currencyCode}</td><td className="px-3 py-2 tabular-nums">{money(item.amount,item.currencyCode)}</td></tr>)}</tbody></table>{filteredExpenses.length===0 && <p className="p-6 text-center text-sm text-slate-500">No expense records found for this date range.</p>}</div></>}
       {domain === 'finance' && <><ReportTrend title="Finance trend · posted revenue and expenses" series={financeByDate}/><div className="grid grid-cols-2 gap-3 lg:grid-cols-4"><Metric label="Recognised revenue" value={money(financeTotals.revenue,currency)}/><Metric label="Recorded expenses" value={money(financeTotals.expenses,currency)}/><Metric label="Net profit" value={money(financeTotals.profit,currency)}/><Metric label="Posted journal lines" value={String(filteredFinance.length)}/></div><div className="rounded-md border border-slate-200 bg-white p-3 text-xs text-slate-600">Calculated from posted general-ledger journal lines. Debits: {money(financeTotals.debits,currency)} · Credits: {money(financeTotals.credits,currency)}. This is an operational P&amp;L view, not a tax filing or audited statement.</div><div className="overflow-x-auto rounded-md border border-slate-200 bg-white"><table className="w-full min-w-[720px] text-left text-xs"><thead className="bg-slate-50 text-slate-500"><tr>{['Date','Journal','Account','Type','Debit','Credit'].map(x=><th key={x} className="px-3 py-2 font-medium">{x}</th>)}</tr></thead><tbody>{filteredFinance.slice().sort((a,b)=>b.finance_journal_entries.entry_date.localeCompare(a.finance_journal_entries.entry_date)).map(l=><tr key={l.id} className="border-t border-slate-100"><td className="px-3 py-2">{l.finance_journal_entries.entry_date}</td><td className="px-3 py-2">{l.finance_journal_entries.journal_number}</td><td className="px-3 py-2">{l.finance_ledger_accounts.account_name}</td><td className="px-3 py-2 capitalize">{l.finance_ledger_accounts.account_type}</td><td className="px-3 py-2 tabular-nums">{money(Number(l.debit),currency)}</td><td className="px-3 py-2 tabular-nums">{money(Number(l.credit),currency)}</td></tr>)}</tbody></table>{filteredFinance.length===0 && <p className="p-6 text-center text-sm text-slate-500">No posted journal entries found for this date range.</p>}</div></>}
     </>}
   </section>;
