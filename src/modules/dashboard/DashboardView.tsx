@@ -50,7 +50,7 @@ interface DashboardMetrics {
   totalSales: number;
   orders: number;
   productsSold: number;
-  todayProfit: number;
+  totalProfit: number;
   inventoryItems: number;
   customers: number;
   currency: string;
@@ -60,7 +60,7 @@ const EMPTY_METRICS: DashboardMetrics = {
   totalSales: 0,
   orders: 0,
   productsSold: 0,
-  todayProfit: 0,
+  totalProfit: 0,
   inventoryItems: 0,
   customers: 0,
   currency: 'USD',
@@ -211,33 +211,28 @@ export function DashboardView({ onSelectModule, subscriptionLocked = false }: Da
         if (failure) throw failure;
         const salesRows = (salesResult.data ?? []) as Array<{ id: string; total_amount: number | string; status: string; sold_at: string | null }>;
         const itemRows = (saleItemsResult.data ?? []) as Array<{ sale_id: string; product_name_snapshot?: string | null; product_name?: string | null; quantity: number | string; unit_price?: number | string | null; unit_cost_snapshot?: number | string | null; unit_cost?: number | string | null; cost_price?: number | string | null }>;
-        const today = new Date(); today.setHours(0, 0, 0, 0);
-        const todaySales = salesRows.filter((row) => row.sold_at && new Date(row.sold_at) >= today);
-        const todaySaleIds = new Set<string>(todaySales.map((row) => row.id));
-        const todaysItems = itemRows.filter((row) => todaySaleIds.has(String(row.sale_id)));
+        const validSaleIds = new Set<string>(salesRows.map((row) => row.id));
+        const validItems = itemRows.filter((row) => validSaleIds.has(String(row.sale_id)));
         const productsByName = new Map<string, number>();
         let productsSold = 0;
-        let todayProfit = 0;
-        for (const item of todaysItems) {
+        let totalProfit = 0;
+        for (const item of validItems) {
           const quantity = Number(item.quantity) || 0;
           const unitPrice = Number(item.unit_price) || 0;
-          const unitCost = Number(item.unit_cost_snapshot ?? item.unit_cost ?? item.cost_price) || 0;
+          const unitCost = Number(item.unit_cost);
           productsSold += quantity;
-          todayProfit += (unitPrice - unitCost) * quantity;
-        }
-        const validSaleIds = new Set<string>(salesRows.map((row) => row.id));
-        for (const item of itemRows.filter((row) => validSaleIds.has(row.sale_id))) {
-          const name = String(item.product_name_snapshot ?? item.product_name ?? 'Product');
-          productsByName.set(name, (productsByName.get(name) ?? 0) + (Number(item.quantity) || 0));
+          if (Number.isFinite(unitCost)) totalProfit += (unitPrice - unitCost) * quantity;
+          const name = String(item.product_name ?? 'Product');
+          productsByName.set(name, (productsByName.get(name) ?? 0) + quantity);
         }
         const bestSellers = [...productsByName.entries()].map(([name, quantity]) => ({ name, quantity })).sort((a, b) => b.quantity - a.quantity).slice(0, 5);
-        const totalSales = todaySales.reduce((sum, row) => sum + (Number(row.total_amount) || 0), 0);
+        const totalSales = salesRows.reduce((sum, row) => sum + (Number(row.total_amount) || 0), 0);
         if (!cancelled) {
           setRecentSales((recentSalesResult.data ?? []) as RecentSale[]);
           setChartSales(salesRows as ChartSale[]);
           setTopProducts(bestSellers);
           setOngoingSale((openSalesResult.data?.[0] as RecentSale | undefined) ?? null);
-          setMetrics({ totalSales, orders: todaySales.length, productsSold, todayProfit, inventoryItems: productsResult.count ?? 0, customers: customersResult.count ?? 0, currency: activeOrganisation?.base_currency ?? 'USD' });
+          setMetrics({ totalSales, orders: salesRows.length, productsSold, totalProfit, inventoryItems: productsResult.count ?? 0, customers: customersResult.count ?? 0, currency: activeOrganisation?.base_currency ?? 'USD' });
         }
       } catch (error) {
         if (!cancelled) {
@@ -357,10 +352,10 @@ export function DashboardView({ onSelectModule, subscriptionLocked = false }: Da
   }
 
   const metricCards = [
-    { id: 'total_sales', label: "Today's Sales", value: formatMetricCurrency(metrics.totalSales, metrics.currency), hint: 'Revenue recorded today', icon: ShoppingCart, tone: 'bg-blue-50 text-blue-700', target: 'sales' as ModuleId },
-    { id: 'orders', label: "Today's Orders", value: metrics.orders.toLocaleString(), hint: 'Completed sales today', icon: ReceiptText, tone: 'bg-cyan-50 text-cyan-700', target: 'sales' as ModuleId },
-    { id: 'products_sold', label: 'Products Sold', value: metrics.productsSold.toLocaleString(), hint: 'Units sold today', icon: Package, tone: 'bg-violet-50 text-violet-700', target: 'sales' as ModuleId },
-    { id: 'profit', label: "Today's Profit", value: formatMetricCurrency(metrics.todayProfit, metrics.currency), hint: 'Based on recorded item costs', icon: CircleDollarSign, tone: 'bg-emerald-50 text-emerald-700', target: 'finance' as ModuleId },
+    { id: 'total_sales', label: 'Total Sales', value: formatMetricCurrency(metrics.totalSales, metrics.currency), hint: 'Revenue across recorded sales', icon: ShoppingCart, tone: 'bg-blue-50 text-blue-700', target: 'sales' as ModuleId },
+    { id: 'orders', label: 'Total Orders', value: metrics.orders.toLocaleString(), hint: 'Recorded sales', icon: ReceiptText, tone: 'bg-cyan-50 text-cyan-700', target: 'sales' as ModuleId },
+    { id: 'products_sold', label: 'Products Sold', value: metrics.productsSold.toLocaleString(), hint: 'Units across recorded sales', icon: Package, tone: 'bg-violet-50 text-violet-700', target: 'sales' as ModuleId },
+    { id: 'profit', label: 'Total Profit', value: formatMetricCurrency(metrics.totalProfit, metrics.currency), hint: 'Based on recorded item costs', icon: CircleDollarSign, tone: 'bg-emerald-50 text-emerald-700', target: 'finance' as ModuleId },
   ];
   const quickActions = [
     { label: 'New sale', detail: 'Record a customer sale', icon: ShoppingCart, target: 'sales' as ModuleId },
