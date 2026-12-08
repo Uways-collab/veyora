@@ -37,7 +37,10 @@ declare
   v_subscription_status text;
   v_subscription_active boolean;
   v_existing_users integer := 0;
+  v_pending_invites integer := 0;
+  v_new_user_email text;
   v_user_already_allocated boolean := false;
+  v_email_has_reserved_invitation boolean := false;
 begin
   if new.is_active is not true then
     return new;
@@ -146,9 +149,56 @@ begin
       and (tg_op <> 'UPDATE' or m.id <> new.id)
   ) into v_user_already_allocated;
 
+  select pg_catalog.lower(u.email) into v_new_user_email
+  from auth.users u
+  where u.id = new.user_id;
+
+  select count(distinct pg_catalog.lower(i.email))::integer
+  into v_pending_invites
+  from public.organization_invitations i
+  join public.organizations invited_org on invited_org.id = i.organization_id
+  join public.organization_memberships invited_owner
+    on invited_owner.organization_id = i.organization_id
+   and invited_owner.user_id = v_owner_id
+   and invited_owner.role = 'owner'
+   and invited_owner.is_active = true
+  where i.status = 'pending'
+    and i.expires_at > pg_catalog.now()
+    and invited_org.deleted_at is null
+    and not exists (
+      select 1
+      from public.organization_memberships m
+      join auth.users u on u.id = m.user_id
+      join public.organizations member_org on member_org.id = m.organization_id
+      join public.organization_memberships member_owner
+        on member_owner.organization_id = m.organization_id
+       and member_owner.user_id = v_owner_id
+       and member_owner.role = 'owner'
+       and member_owner.is_active = true
+      where m.is_active = true
+        and member_org.deleted_at is null
+        and pg_catalog.lower(u.email) = pg_catalog.lower(i.email)
+    );
+
+  select exists (
+    select 1
+    from public.organization_invitations i
+    join public.organizations invited_org on invited_org.id = i.organization_id
+    join public.organization_memberships invited_owner
+      on invited_owner.organization_id = i.organization_id
+     and invited_owner.user_id = v_owner_id
+     and invited_owner.role = 'owner'
+     and invited_owner.is_active = true
+    where i.status = 'pending'
+      and i.expires_at > pg_catalog.now()
+      and invited_org.deleted_at is null
+      and pg_catalog.lower(i.email) = coalesce(v_new_user_email, '')
+  ) into v_email_has_reserved_invitation;
+
   if v_user_limit is not null
      and not v_user_already_allocated
-     and v_existing_users >= v_user_limit then
+     and not v_email_has_reserved_invitation
+     and v_existing_users + v_pending_invites >= v_user_limit then
     raise exception 'Your Veltro account has used all % shared user seats across its businesses. Upgrade your plan or free a seat to add another person.', v_user_limit
       using errcode = '23514';
   end if;
