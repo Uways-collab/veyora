@@ -712,7 +712,7 @@ export function StockAdjustmentsPanel({
                       id="stock-op-quantity"
                       type="number"
                       required
-                      min="0.0001"
+                      min={stockCountMode ? '0' : '0.0001'}
                       step="any"
                       value={quantityInput}
                       onChange={(e) => {
