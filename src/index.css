@@ -35,6 +35,128 @@
   }
 }
 
+
+/* Veltro theme system: shared app surfaces follow the user's saved preference. */
+html.dark,
+html.dark body,
+html.dark #root {
+  color-scheme: dark;
+  color: #e6edf7;
+  background-color: #0b1220;
+}
+
+html.dark [class~="bg-white"],
+html.dark [class~="bg-white/90"],
+html.dark [class~="bg-white/80"] {
+  background-color: #111c2e !important;
+}
+
+html.dark [class~="bg-slate-50"],
+html.dark [class~="bg-slate-50/80"],
+html.dark [class~="bg-slate-100"],
+html.dark [class~="bg-gray-50"] {
+  background-color: #0e192a !important;
+}
+
+html.dark [class~="bg-slate-200"],
+html.dark [class~="bg-slate-100/80"] {
+  background-color: #1a2940 !important;
+}
+
+html.dark [class~="bg-blue-50"],
+html.dark [class~="bg-blue-50/60"],
+html.dark [class~="bg-blue-50/70"],
+html.dark [class~="bg-blue-50/80"] {
+  background-color: #142b49 !important;
+}
+
+html.dark [class~="text-slate-950"],
+html.dark [class~="text-slate-900"],
+html.dark [class~="text-gray-900"] {
+  color: #f0f5fc !important;
+}
+
+html.dark [class~="text-slate-800"],
+html.dark [class~="text-slate-700"],
+html.dark [class~="text-gray-800"],
+html.dark [class~="text-gray-700"] {
+  color: #d2dceb !important;
+}
+
+html.dark [class~="text-slate-600"],
+html.dark [class~="text-slate-500"],
+html.dark [class~="text-gray-600"],
+html.dark [class~="text-gray-500"] {
+  color: #a8b6ca !important;
+}
+
+html.dark [class~="text-slate-400"],
+html.dark [class~="text-slate-300"] {
+  color: #879ab5 !important;
+}
+
+html.dark [class~="border-slate-100"],
+html.dark [class~="border-slate-200"],
+html.dark [class~="border-slate-300"],
+html.dark [class~="border-gray-100"],
+html.dark [class~="border-gray-200"] {
+  border-color: #2a3a52 !important;
+}
+
+html.dark [class~="divide-slate-100"] > :not([hidden]) ~ :not([hidden]),
+html.dark [class~="divide-slate-200"] > :not([hidden]) ~ :not([hidden]) {
+  border-color: #2a3a52 !important;
+}
+
+html.dark input:not([type="checkbox"]):not([type="radio"]),
+html.dark select,
+html.dark textarea {
+  color: #e6edf7;
+  background-color: #111c2e;
+  border-color: #344761;
+}
+
+html.dark input::placeholder,
+html.dark textarea::placeholder {
+  color: #8192aa;
+}
+
+html.dark table thead,
+html.dark [class~="bg-slate-50"] th {
+  background-color: #142238;
+}
+
+html.dark [class*="bg-[#f7f9fc]"] {
+  background-color: #0c1728 !important;
+}
+
+html.dark [class*="bg-blue-50"] {
+  color: #d9e8ff;
+}
+
+html.dark .shadow-sm,
+html.dark .shadow-lg,
+html.dark .shadow-xl,
+html.dark .shadow-2xl {
+  --tw-shadow-color: rgb(0 0 0 / 0.28);
+}
+
+html.dark a:not([class*="text-white"]):hover,
+html.dark button:not([class*="text-white"]):hover {
+  --tw-ring-offset-color: #0b1220;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html,
+  body,
+  #root,
+  #root main,
+  #root aside,
+  #root header {
+    transition: background-color 180ms ease, color 180ms ease, border-color 180ms ease;
+  }
+}
+
 #veyora-receipt-print-host {
   display: none;
 }
