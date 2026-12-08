@@ -49,7 +49,7 @@ export function AppShell({
                 role="dialog"
                 aria-label="Veltro customer support"
                 aria-modal="false"
-                className="fixed bottom-20 right-4 z-50 flex h-[min(620px,calc(100dvh-7rem))] w-[min(440px,calc(100vw-2rem))] flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl shadow-slate-950/25"
+                className="fixed bottom-20 left-3 right-3 z-50 flex h-[min(620px,calc(100dvh-7rem))] w-auto flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl shadow-slate-950/25 sm:left-4 sm:right-auto sm:w-[min(440px,calc(100vw-2rem))]"
               >
                 <div className="flex items-center justify-between border-b border-slate-200 bg-[#10223c] px-4 py-3 text-white">
                   <div className="flex items-center gap-2">
