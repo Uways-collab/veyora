@@ -818,7 +818,7 @@ export function ProductVariantsPanel({
                       onChange={(e) => setFormBarcode(e.target.value)}
                       placeholder="Scan or enter barcode"
                       className="min-w-0 flex-1 h-9 px-3 rounded-md border border-slate-300 font-mono text-xs text-slate-900 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
-                    /><button type="button" onClick={() => setBarcodeScannerOpen(true)} className="inline-flex items-center gap-1 rounded-md border border-slate-200 px-2 text-xs text-slate-700"><ScanLine className="h-4 w-4"/>Scan</button></div>
+                    /><button type="button" onClick={() => setBarcodeScannerOpen(true)} className="inline-flex items-center gap-1 rounded-md border border-slate-200 px-2 text-xs text-slate-700"><ScanLine className="h-4 w-4"/>Scan</button><button type="button" onClick={() => { const token = window.crypto?.randomUUID?.().slice(0, 8) ?? Math.random().toString(36).slice(2, 10); const skuPart = formSku.trim().toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 24); setFormBarcode(`VLT-${skuPart || 'ITEM'}-${token.toUpperCase()}`); }} className="rounded-md border border-slate-200 px-2 text-xs text-slate-700 hover:bg-slate-50">Generate</button></div>
                     <p className="text-[11px] text-slate-500">
                       Unique per organisation when provided.
                     </p>
