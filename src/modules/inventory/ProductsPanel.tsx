@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import {
   Archive,
   CheckCircle2,
@@ -11,10 +11,13 @@ import {
   Search,
   X,
 } from 'lucide-react';
+import { BarcodeCameraScanner } from '../../components/shared/BarcodeCameraScanner';
 import { ProductVariantsPanel } from './ProductVariantsPanel';
 import {
   PRODUCT_TYPE_OPTIONS,
+  UNIT_OF_MEASURE_OPTIONS,
   createProduct,
+  createProductVariant,
   setProductActiveStatus,
   updateProduct,
   type InventoryCategoryRecord,
@@ -114,6 +117,18 @@ export function ProductsPanel({
   const [formDescription, setFormDescription] = useState('');
   const [formImageUrl, setFormImageUrl] = useState('');
   const [formIsActive, setFormIsActive] = useState(true);
+  const [formVariantName, setFormVariantName] = useState('Standard');
+  const [formSku, setFormSku] = useState('');
+  const [formBarcode, setFormBarcode] = useState('');
+  const [formUnit, setFormUnit] = useState('piece');
+  const [formCostPrice, setFormCostPrice] = useState('0.00');
+  const [formSellingPrice, setFormSellingPrice] = useState('0.00');
+  const [barcodeCameraOpen, setBarcodeCameraOpen] = useState(false);
+  const [pendingCreatedProductId, setPendingCreatedProductId] = useState<string | null>(null);
+  const handleBarcodeDetected = useCallback((value: string) => {
+    setFormBarcode(value);
+    setBarcodeCameraOpen(false);
+  }, []);
 
   const submitLockRef = useRef(false);
   const [submitting, setSubmitting] = useState(false);
@@ -214,6 +229,14 @@ export function ProductsPanel({
     setFormDescription('');
     setFormImageUrl('');
     setFormIsActive(true);
+    setFormVariantName('Standard');
+    setFormSku('');
+    setFormBarcode('');
+    setFormUnit('piece');
+    setFormCostPrice('0.00');
+    setFormSellingPrice('0.00');
+    setPendingCreatedProductId(null);
+    setBarcodeCameraOpen(false);
     setFormError(null);
     setModalOpen(true);
   };
@@ -227,6 +250,8 @@ export function ProductsPanel({
     setFormDescription(product.description ?? '');
     setFormImageUrl(product.imageUrl ?? '');
     setFormIsActive(product.isActive);
+    setPendingCreatedProductId(null);
+    setBarcodeCameraOpen(false);
     setFormError(null);
     setModalOpen(true);
   };
@@ -242,9 +267,34 @@ export function ProductsPanel({
       return;
     }
 
+    const isCreatingPhysicalProduct = !editingProduct && formType === 'physical';
+    const variantCost = Number(formCostPrice);
+    const variantSelling = Number(formSellingPrice);
+    if (isCreatingPhysicalProduct) {
+      if (!formVariantName.trim()) {
+        setFormError('Variant name is required for a physical product.');
+        return;
+      }
+      if (!formSku.trim()) {
+        setFormError('SKU is required for the first product variant.');
+        return;
+      }
+      if (!formUnit.trim()) {
+        setFormError('Unit of measure is required.');
+        return;
+      }
+      if (formCostPrice.trim() === '' || !Number.isFinite(variantCost) || variantCost < 0) {
+        setFormError('Cost price must be 0 or greater.');
+        return;
+      }
+      if (formSellingPrice.trim() === '' || !Number.isFinite(variantSelling) || variantSelling < 0) {
+        setFormError('Selling price must be 0 or greater.');
+        return;
+      }
+    }
+
     submitLockRef.current = true;
     setSubmitting(true);
-
     try {
       const payload = {
         name: trimmedName,
@@ -256,36 +306,55 @@ export function ProductsPanel({
       };
 
       if (editingProduct) {
-        const { error: updateErr } = await updateProduct(
-          organisationId,
-          editingProduct.id,
-          payload
-        );
+        const { error: updateErr } = await updateProduct(organisationId, editingProduct.id, payload);
         if (updateErr) {
           setFormError(updateErr);
           return;
         }
         setModalOpen(false);
-        setFeedback({
-          kind: 'success',
-          text: `Product "${trimmedName}" updated.`,
-        });
+        setFeedback({ kind: 'success', text: `Product "${trimmedName}" updated.` });
       } else {
-        const { error: createErr } = await createProduct(organisationId, {
-          ...payload,
-          isActive: true,
-        });
-        if (createErr) {
-          setFormError(createErr);
-          return;
+        let productId = pendingCreatedProductId;
+        if (!productId) {
+          const { productId: createdId, error: createErr } = await createProduct(
+            organisationId,
+            { ...payload, isActive: true }
+          );
+          if (createErr || !createdId) {
+            setFormError(createErr || 'Product could not be created. Please try again.');
+            return;
+          }
+          productId = createdId;
+          if (isCreatingPhysicalProduct) setPendingCreatedProductId(productId);
         }
+
+        if (isCreatingPhysicalProduct) {
+          const { error: variantErr } = await createProductVariant(organisationId, {
+            productId,
+            variantName: formVariantName.trim(),
+            sku: formSku.trim(),
+            barcode: formBarcode.trim() || null,
+            unitOfMeasure: formUnit.trim(),
+            costPrice: variantCost,
+            sellingPrice: variantSelling,
+            attributes: {},
+            isActive: true,
+          });
+          if (variantErr) {
+            setFormError(`The product was created, but its first variant was not saved: ${variantErr} Keep this window open and retry; the product will not be created a second time.`);
+            return;
+          }
+        }
+
+        setPendingCreatedProductId(null);
         setModalOpen(false);
         setFeedback({
           kind: 'success',
-          text: `Product "${trimmedName}" created.`,
+          text: isCreatingPhysicalProduct
+            ? `Product "${trimmedName}" and its first variant were created.`
+            : `Product "${trimmedName}" created.`,
         });
       }
-
       await onReload();
     } finally {
       submitLockRef.current = false;
@@ -327,7 +396,6 @@ export function ProductsPanel({
       <ProductVariantsPanel
         organisationId={organisationId}
         product={selectedProduct}
-        barcodeEnabled={barcodeEnabled}
         allProducts={products}
         variants={variants}
         currencyCode={currencyCode}
@@ -650,6 +718,13 @@ export function ProductsPanel({
         )}
       </section>
 
+      {barcodeCameraOpen && (
+        <BarcodeCameraScanner
+          onDetected={handleBarcodeDetected}
+          onClose={() => setBarcodeCameraOpen(false)}
+        />
+      )}
+
       {/* Create / Edit Product Modal */}
       {modalOpen && (
         <div
@@ -670,10 +745,10 @@ export function ProductsPanel({
             <div className="px-6 py-4 border-b border-slate-200 flex items-center justify-between gap-4">
               <div>
                 <h3 id="product-modal-title" className="text-sm font-semibold text-slate-900">
-                  {editingProduct ? 'Edit Product' : 'Create Product'}
+                  {editingProduct ? 'Edit Product' : pendingCreatedProductId ? 'Finish Product Setup' : 'Create Product'}
                 </h3>
                 <p className="text-xs text-slate-500 mt-0.5">
-                  Saved directly to <span className="font-mono">public.products</span> for this organisation.
+                  Product details and the first variant are saved to their organisation-scoped records.
                 </p>
               </div>
               <button
@@ -773,6 +848,50 @@ export function ProductsPanel({
                     className="w-full h-9 px-3 rounded-md border border-slate-300 text-xs text-slate-900 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
                   />
                 </div>
+
+                {!editingProduct && formType === 'physical' && (
+                  <section className="space-y-3 rounded-lg border border-blue-200 bg-blue-50/40 p-4">
+                    <div>
+                      <h4 className="text-xs font-semibold text-slate-900">First sellable variant</h4>
+                      <p className="mt-1 text-[11px] text-slate-600">Set the SKU, barcode and prices now. The barcode is saved to this variant, where inventory and POS lookups expect it.</p>
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <div className="space-y-1">
+                        <label htmlFor="product-first-variant-name" className="block text-xs font-medium text-slate-700">Variant name *</label>
+                        <input id="product-first-variant-name" required maxLength={160} value={formVariantName} onChange={(e) => setFormVariantName(e.target.value)} className="w-full h-9 px-3 rounded-md border border-slate-300 text-xs text-slate-900" />
+                      </div>
+                      <div className="space-y-1">
+                        <label htmlFor="product-first-variant-sku" className="block text-xs font-medium text-slate-700">SKU *</label>
+                        <input id="product-first-variant-sku" required maxLength={80} value={formSku} onChange={(e) => setFormSku(e.target.value)} placeholder="e.g. COCA-001" className="w-full h-9 px-3 rounded-md border border-slate-300 font-mono text-xs text-slate-900" />
+                      </div>
+                    </div>
+                    <div className="space-y-1">
+                      <label htmlFor="product-first-variant-barcode" className="block text-xs font-medium text-slate-700">Barcode (optional)</label>
+                      <div className="flex gap-2">
+                        <input id="product-first-variant-barcode" maxLength={80} value={formBarcode} onChange={(e) => setFormBarcode(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') e.preventDefault(); }} placeholder="Scan or type barcode" className="min-w-0 flex-1 h-9 px-3 rounded-md border border-slate-300 font-mono text-xs text-slate-900" />
+                        <button type="button" onClick={() => setBarcodeCameraOpen(true)} className="inline-flex shrink-0 items-center gap-1.5 rounded-md border border-slate-300 bg-white px-3 text-xs font-medium text-slate-700 hover:bg-slate-50">
+                          <Camera className="h-3.5 w-3.5" /> Scan
+                        </button>
+                      </div>
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                      <div className="space-y-1">
+                        <label htmlFor="product-first-variant-unit" className="block text-xs font-medium text-slate-700">Unit *</label>
+                        <select id="product-first-variant-unit" value={formUnit} onChange={(e) => setFormUnit(e.target.value)} className="w-full h-9 px-2 rounded-md border border-slate-300 bg-white text-xs text-slate-900">
+                          {UNIT_OF_MEASURE_OPTIONS.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
+                        </select>
+                      </div>
+                      <div className="space-y-1">
+                        <label htmlFor="product-first-variant-cost" className="block text-xs font-medium text-slate-700">Cost price *</label>
+                        <input id="product-first-variant-cost" type="number" min="0" step="0.01" required value={formCostPrice} onChange={(e) => setFormCostPrice(e.target.value)} className="w-full h-9 px-3 rounded-md border border-slate-300 font-mono text-xs text-slate-900" />
+                      </div>
+                      <div className="space-y-1">
+                        <label htmlFor="product-first-variant-selling" className="block text-xs font-medium text-slate-700">Selling price *</label>
+                        <input id="product-first-variant-selling" type="number" min="0" step="0.01" required value={formSellingPrice} onChange={(e) => setFormSellingPrice(e.target.value)} className="w-full h-9 px-3 rounded-md border border-slate-300 font-mono text-xs text-slate-900" />
+                      </div>
+                    </div>
+                  </section>
+                )}
 
                 {editingProduct && (
                   <label className="inline-flex items-center gap-2 text-xs text-slate-700 pt-1">
