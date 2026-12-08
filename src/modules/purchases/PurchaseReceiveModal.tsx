@@ -331,17 +331,22 @@ export function PurchaseReceiveModal({
       const existing = previous.find((line) => line.purchaseItemId === purchaseItem.id);
       if (existing) {
         const current = Number(existing.receivedQuantity || '0');
-        if (current >= remaining) return previous;
+        if (current >= remaining) {
+          setFormError('The ordered quantity for this item has already been allocated for receiving.');
+          return previous;
+        }
+        const increment = Math.min(1, roundFourDecimals(remaining - current));
         return previous.map((line) => line.rowKey === existing.rowKey ? {
           ...line,
-          receivedQuantity: String(roundFourDecimals(current + 1)),
-          acceptedQuantity: String(roundFourDecimals(Number(line.acceptedQuantity || '0') + 1)),
+          receivedQuantity: String(roundFourDecimals(current + increment)),
+          acceptedQuantity: String(roundFourDecimals(Number(line.acceptedQuantity || '0') + increment)),
         } : line);
       }
+      const firstScanQuantity = Math.min(1, remaining);
       return [...previous, {
         ...createReceiveLine(purchaseItem.id, defaultLocationId, previous.length),
-        receivedQuantity: '1',
-        acceptedQuantity: '1',
+        receivedQuantity: String(firstScanQuantity),
+        acceptedQuantity: String(firstScanQuantity),
       }];
     });
   };
