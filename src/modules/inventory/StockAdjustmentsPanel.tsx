@@ -328,10 +328,18 @@ export function StockAdjustmentsPanel({
       return;
     }
 
+    if (stockCountMode && countedDelta === 0) {
+      setFormError('Count matches the recorded balance. No adjustment is needed.');
+      return;
+    }
+    const effectiveMovementType: StockMovementTypeValue = stockCountMode ? 'adjustment' : movementType;
+    const effectiveDirection: AdjustmentDirection = stockCountMode
+      ? (countedDelta! > 0 ? 'increase' : 'decrease')
+      : adjustmentDirection;
     const signedChange = computeSignedQuantityChange(
-      movementType,
+      effectiveMovementType,
       numericQty,
-      adjustmentDirection
+      effectiveDirection
     );
     if (signedChange === null || signedChange === 0) {
       setFormError('Quantity must be greater than zero.');
@@ -359,10 +367,10 @@ export function StockAdjustmentsPanel({
       locationId: selectedLocation.id,
       locationName: selectedLocation.name,
       locationType: selectedLocation.locationType,
-      movementType,
-      movementTypeLabel: formatStockMovementTypeLabel(movementType),
+      movementType: effectiveMovementType,
+      movementTypeLabel: stockCountMode ? 'Stock Count Adjustment' : formatStockMovementTypeLabel(movementType),
       positiveQuantity: numericQty,
-      adjustmentDirection,
+      adjustmentDirection: effectiveDirection,
       signedQuantityChange: signedChange,
       reference: trimmedReference || null,
       notes: trimmedNotes || null,
