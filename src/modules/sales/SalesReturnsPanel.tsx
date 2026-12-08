@@ -798,6 +798,8 @@ export function SalesReturnsPanel({
 
             {selectedReturnSale && (
               <>
+                {returnScannerControl}
+                {returnScannerOpen && <BarcodeScanner onClose={() => setReturnScannerOpen(false)} onDetected={handleScannedReturnBarcode} title="Scan returned product"/>}
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                   <div className="p-3 rounded-md border border-slate-200 bg-slate-50/60">
                     <div className="text-[11px] text-slate-500">Sale Total</div>
