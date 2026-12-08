@@ -549,6 +549,11 @@ export function StockAdjustmentsPanel({
             </div>
           ) : (
             <form onSubmit={handleReviewOperation} className="p-5 space-y-5">
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-blue-100 bg-blue-50/60 p-3">
+                <div><p className="text-xs font-semibold text-slate-800">Barcode stock operations</p><p className="text-[11px] text-slate-600">Scan a product to select its variant. Count mode compares physical quantity with recorded stock.</p></div>
+                <div className="flex gap-2"><button type="button" onClick={() => { setStockCountMode(v => !v); setQuantityInput(''); }} className={`rounded-md border px-3 py-2 text-xs font-medium ${stockCountMode ? 'border-blue-700 bg-blue-700 text-white' : 'border-slate-200 bg-white text-slate-700'}`}>{stockCountMode ? 'Count mode on' : 'Count stock'}</button><button type="button" onClick={() => setBarcodeScannerOpen(true)} className="inline-flex items-center gap-1.5 rounded-md bg-blue-700 px-3 py-2 text-xs font-semibold text-white"><ScanLine className="h-4 w-4"/>Scan</button></div>
+              </div>
+              {barcodeScannerOpen && <BarcodeScanner onClose={() => setBarcodeScannerOpen(false)} onDetected={(value) => { const code = value.trim().toLowerCase(); const match = variants.find((v) => v.organizationId === activeOrgId && v.isActive && ((v.barcode ?? '').trim().toLowerCase() === code || v.sku.trim().toLowerCase() === code)); setBarcodeScannerOpen(false); if (!match) { setFormError('No active product variant matches this barcode.'); return; } setSelectedProductId(match.productId); setSelectedVariantId(match.id); setFormError(null); }} title="Scan inventory item"/>}
               <fieldset disabled={submitting} className="space-y-4">
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                   {/* Product */}
@@ -716,11 +721,11 @@ export function StockAdjustmentsPanel({
                         setQuantityInput(e.target.value);
                         setFormError(null);
                       }}
-                      placeholder="Enter positive quantity (e.g. 25)"
+                      placeholder={stockCountMode ? 'Enter actual quantity counted' : 'Enter positive quantity (e.g. 25)'}
                       className="w-full h-9 px-3 rounded-md border border-slate-300 font-mono text-xs text-slate-900 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
                     />
                     <p className="text-[11px] text-slate-500">
-                      Enter a positive quantity; sign is applied automatically for the selected operation.
+                      {stockCountMode ? `Current balance: ${currentBalance?.quantity ?? 0}. Enter the quantity physically counted.` : 'Enter a positive quantity; sign is applied automatically for the selected operation.'}
                     </p>
                   </div>
 
