@@ -9,9 +9,11 @@ import {
   Loader2,
   RefreshCw,
   Search,
+  ScanLine,
   X,
 } from 'lucide-react';
 import { useAuth } from '../../core/auth/AuthContext';
+import { BarcodeScanner } from '../shared/BarcodeScanner';
 import {
   STOCK_MOVEMENT_TYPE_OPTIONS,
   adjustInventoryStock,
@@ -130,6 +132,8 @@ export function StockAdjustmentsPanel({
 
   // Form state (rendered only for owner, admin, manager)
   const [selectedProductId, setSelectedProductId] = useState('');
+  const [barcodeScannerOpen, setBarcodeScannerOpen] = useState(false);
+  const [stockCountMode, setStockCountMode] = useState(false);
   const [selectedVariantId, setSelectedVariantId] = useState('');
   const [selectedLocationId, setSelectedLocationId] = useState('');
   const [movementType, setMovementType] = useState<StockMovementTypeValue>('opening_stock');
@@ -155,6 +159,8 @@ export function StockAdjustmentsPanel({
 
   useEffect(() => {
     setSelectedProductId('');
+    setBarcodeScannerOpen(false);
+    setStockCountMode(false);
     setSelectedVariantId('');
     setSelectedLocationId('');
     setMovementType('opening_stock');
@@ -312,7 +318,11 @@ export function StockAdjustmentsPanel({
       return;
     }
 
-    const numericQty = Number(quantityInput);
+    const enteredQty = Number(quantityInput);
+    const countedDelta = stockCountMode && currentBalance
+      ? enteredQty - currentBalance.quantity
+      : null;
+    const numericQty = stockCountMode ? Math.abs(countedDelta ?? NaN) : enteredQty;
     if (quantityInput.trim() === '' || !Number.isFinite(numericQty) || numericQty <= 0) {
       setFormError('Quantity must be greater than zero.');
       return;
