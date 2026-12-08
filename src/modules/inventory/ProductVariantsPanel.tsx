@@ -13,6 +13,8 @@ import {
   Trash2,
   X,
 } from 'lucide-react';
+import { BarcodeScanner } from '../shared/BarcodeScanner';
+import { BarcodeLabelPrintButton } from '../shared/BarcodeLabelPrintButton';
 import {
   UNIT_OF_MEASURE_OPTIONS,
   calculateVariantProfit,
