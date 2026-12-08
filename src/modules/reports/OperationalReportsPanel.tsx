@@ -87,17 +87,20 @@ export function OperationalReportsPanel({ domain, canExport = false }: { domain:
       } else if (domain === 'expenses') {
         const all: ExpenseRecord[] = [];
         let offset = 0;
+        let hasMore = true;
         const pageSize = 100;
-        while (offset < 5000) {
+        while (offset < 5000 && hasMore) {
           const result = await fetchExpensesList(orgId, {
             search: '', categoryId: null, paymentMethodId: null, status: 'all',
             dateFrom: from, dateTo: to, limit: pageSize, offset,
           }, currency);
           if (result.error) throw new Error(result.error);
           all.push(...result.expenses);
-          if (!result.pagination.hasMore || result.expenses.length === 0) break;
+          hasMore = result.pagination.hasMore;
+          if (!hasMore || result.expenses.length === 0) break;
           offset += result.expenses.length;
         }
+        if (hasMore) setWarning('Showing the first 5,000 expense records. Narrow the date range to view a smaller reporting period.');
         setExpenses(all);
       } else {
         const rows = await loadFinanceReportLines(orgId, to || today());
