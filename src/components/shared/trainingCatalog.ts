@@ -136,17 +136,19 @@ const SPECIALIST: Partial<Record<BusinessType, Partial<Record<ModuleId, ModuleLe
 };
 
 const WORKSPACE_MODULES: Record<string, ModuleId[]> = {
-  retail: ['settings','suppliers','inventory','purchases','customers','finance','dashboard','sales','expenses','reports','ai_assistant','billing'],
-  wholesale: ['settings','suppliers','inventory','purchases','customers','finance','dashboard','sales','expenses','reports','ai_assistant','billing'],
-  distribution: ['settings','suppliers','inventory','purchases','customers','finance','dashboard','sales','expenses','reports','ai_assistant','billing'],
-  services: ['settings','customers','inventory','suppliers','finance','dashboard','sales','purchases','expenses','reports','ai_assistant','billing'],
-  hybrid: ['settings','suppliers','inventory','purchases','customers','finance','dashboard','sales','expenses','reports','ai_assistant','billing'],
-  restaurant: ['settings','restaurant_operations','finance','dashboard','restaurant_pos','expenses','reports','ai_assistant','billing'],
-  hotel: ['settings','hotel_rooms','hotel_housekeeping','finance','dashboard','hotel_reservations','hotel_reports','expenses','ai_assistant','billing'],
-  car_dealership: ['settings','dealer_stock','dealer_leads','finance','dashboard','dealer_test_drives','dealer_deals','dealer_workshop','dealer_reports','expenses','ai_assistant','billing'],
-  real_estate: ['settings','real_estate_leases','finance','dashboard','real_estate_reports','expenses','ai_assistant','billing'],
-  logistics: ['settings','suppliers','inventory','purchases','customers','finance','dashboard','sales','logistics_dispatch','logistics_tracking','logistics_reports','expenses','reports','ai_assistant','billing'],
-  manufacturing: ['settings','suppliers','inventory','purchases','finance','dashboard','manufacturing_orders','manufacturing_quality','manufacturing_reports','expenses','ai_assistant','billing'],
+  // Every curriculum begins at the dashboard, then configures the workspace
+  // before teaching the business's real operating workflow.
+  retail: ['dashboard','settings','suppliers','inventory','purchases','customers','sales','expenses','finance','reports','ai_assistant','billing'],
+  wholesale: ['dashboard','settings','suppliers','inventory','purchases','customers','sales','expenses','finance','reports','ai_assistant','billing'],
+  distribution: ['dashboard','settings','suppliers','inventory','purchases','customers','sales','expenses','finance','reports','ai_assistant','billing'],
+  services: ['dashboard','settings','customers','inventory','suppliers','sales','purchases','expenses','finance','reports','ai_assistant','billing'],
+  hybrid: ['dashboard','settings','suppliers','inventory','purchases','customers','sales','expenses','finance','reports','ai_assistant','billing'],
+  restaurant: ['dashboard','settings','restaurant_operations','restaurant_pos','expenses','finance','reports','ai_assistant','billing'],
+  hotel: ['dashboard','settings','hotel_rooms','hotel_reservations','hotel_housekeeping','expenses','finance','hotel_reports','ai_assistant','billing'],
+  car_dealership: ['dashboard','settings','dealer_stock','dealer_leads','dealer_test_drives','dealer_deals','dealer_workshop','expenses','finance','dealer_reports','ai_assistant','billing'],
+  real_estate: ['dashboard','settings','real_estate_leases','expenses','finance','real_estate_reports','ai_assistant','billing'],
+  logistics: ['dashboard','settings','suppliers','inventory','purchases','customers','sales','logistics_dispatch','logistics_tracking','expenses','finance','reports','logistics_reports','ai_assistant','billing'],
+  manufacturing: ['dashboard','settings','suppliers','inventory','purchases','manufacturing_orders','manufacturing_quality','expenses','finance','manufacturing_reports','ai_assistant','billing'],
 };
 
 const MODULE_TITLES: Partial<Record<ModuleId, string>> = {
@@ -178,23 +180,6 @@ export function getWorkspaceTraining(businessType: BusinessType, role: string | 
           'Open a result and review its details.',
         ], 'Find one relevant record or report using the available search and filters.'),
       );
-    }
-    if (!['dashboard', 'reports', 'ai_assistant', 'billing', 'settings'].includes(module)) {
-      entries.push(lesson(
-        'Complete action checklist',
-        'Learn every available action in ' + getModuleTitle(module),
-        'This lesson teaches the complete record lifecycle and the tools available on this page. The exact actions depend on the module and your role.',
-        [
-          'Inspect the page for Add or Create, then create a genuine record only if the workflow is available and appropriate.',
-          'Open a record and review its details. Use Edit or Update on a safe field only when the page supports it.',
-          'Practise Search, Filter and Sort using the controls that are actually present.',
-          'Inspect Export, Download and Print controls. Use them only when available and permitted.',
-          'Inspect Archive, Remove or Delete and read the confirmation carefully. Use a disposable practice record only.',
-          'If a Restore or Recover option exists, locate it and practise restoring the disposable record. If no restore option exists, record that it is not supported on this page.',
-        ],
-        'Identify which of Add, View, Edit, Search, Filter, Sort, Export, Download, Print, Remove/Delete and Restore are supported here, then practise the safe supported actions.',
-        'Never delete live financial, stock, customer, supplier, reservation, delivery or production records for training. Never try to bypass role permissions or invent a feature that is not present.'
-      ));
     }
     for (const [index, entry] of entries.entries()) {
       if (module === 'billing' && role !== 'owner') continue;
