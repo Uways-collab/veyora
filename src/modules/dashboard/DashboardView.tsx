@@ -209,12 +209,12 @@ export function DashboardView({ onSelectModule, subscriptionLocked = false }: Da
         ]);
         const failure = salesResult.error ?? recentSalesResult.error ?? saleItemsResult.error ?? openSalesResult.error ?? productsResult.error ?? customersResult.error;
         if (failure) throw failure;
-        const salesRows = salesResult.data ?? [];
-        const itemRows = saleItemsResult.data ?? [];
+        const salesRows = (salesResult.data ?? []) as Array<{ id: string; total_amount: number | string; status: string; sold_at: string | null }>;
+        const itemRows = (saleItemsResult.data ?? []) as Array<{ sale_id: string; product_name_snapshot?: string | null; product_name?: string | null; quantity: number | string; unit_price?: number | string | null; unit_cost_snapshot?: number | string | null; unit_cost?: number | string | null; cost_price?: number | string | null }>;
         const today = new Date(); today.setHours(0, 0, 0, 0);
         const todaySales = salesRows.filter((row) => row.sold_at && new Date(row.sold_at) >= today);
-        const todaySaleIds = new Set(todaySales.map((row) => row.id));
-        const todaysItems = itemRows.filter((row) => todaySaleIds.has(row.sale_id));
+        const todaySaleIds = new Set<string>(todaySales.map((row) => row.id));
+        const todaysItems = itemRows.filter((row) => todaySaleIds.has(String(row.sale_id)));
         const productsByName = new Map<string, number>();
         let productsSold = 0;
         let todayProfit = 0;
@@ -225,7 +225,7 @@ export function DashboardView({ onSelectModule, subscriptionLocked = false }: Da
           productsSold += quantity;
           todayProfit += (unitPrice - unitCost) * quantity;
         }
-        const validSaleIds = new Set(salesRows.map((row) => row.id));
+        const validSaleIds = new Set<string>(salesRows.map((row) => row.id));
         for (const item of itemRows.filter((row) => validSaleIds.has(row.sale_id))) {
           const name = String(item.product_name_snapshot ?? item.product_name ?? 'Product');
           productsByName.set(name, (productsByName.get(name) ?? 0) + (Number(item.quantity) || 0));
