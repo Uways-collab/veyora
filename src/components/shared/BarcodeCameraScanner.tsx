@@ -5,7 +5,10 @@ type DetectedBarcode = { rawValue?: string };
 type NativeBarcodeDetector = {
   detect: (source: HTMLVideoElement) => Promise<DetectedBarcode[]>;
 };
-type BarcodeDetectorConstructor = new (options?: { formats?: string[] }) => NativeBarcodeDetector;
+type BarcodeDetectorConstructor = {
+  new (options?: { formats?: string[] }): NativeBarcodeDetector;
+  getSupportedFormats?: () => Promise<string[]>;
+};
 
 declare global {
   interface Window {
@@ -47,9 +50,17 @@ export function BarcodeCameraScanner({ onDetected, onClose }: BarcodeCameraScann
         return;
       }
       try {
-        detector = new window.BarcodeDetector({
-          formats: ['ean_13', 'ean_8', 'upc_a', 'upc_e', 'code_128', 'code_39', 'itf', 'qr_code'],
-        });
+        const Detector = window.BarcodeDetector;
+        const supportedFormats = await Detector.getSupportedFormats?.();
+        const requestedFormats = ['ean_13', 'ean_8', 'upc_a', 'upc_e', 'code_128', 'code_39', 'itf', 'qr_code'];
+        const formats = supportedFormats
+          ? requestedFormats.filter((format) => supportedFormats.includes(format))
+          : undefined;
+        if (formats && formats.length === 0) {
+          setMessage('This browser does not support the common product barcode formats. Try Chrome or use a USB/Bluetooth scanner.');
+          return;
+        }
+        detector = new Detector(formats ? { formats } : undefined);
         const stream = await navigator.mediaDevices.getUserMedia({
           audio: false,
           video: { facingMode: { ideal: 'environment' } },
@@ -84,7 +95,9 @@ export function BarcodeCameraScanner({ onDetected, onClose }: BarcodeCameraScann
         const name = error instanceof DOMException ? error.name : '';
         setMessage(name === 'NotAllowedError'
           ? 'Camera permission was denied. Allow camera access in your browser settings.'
-          : 'Could not start the camera. Check that it is available and not being used by another app.');
+          : name === 'NotSupportedError'
+            ? 'This browser cannot detect the requested barcode formats. Try Chrome or use a USB/Bluetooth scanner.'
+            : 'Could not start the camera. Check that it is available and not being used by another app.');
       }
     };
 
