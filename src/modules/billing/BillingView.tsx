@@ -36,7 +36,7 @@ export function BillingView() {
     if (!supabase || !activeOrganisation || !isOwner) { setLoading(false); return; }
     setLoading(true); setError(null);
     if (ownerOrganizationIds.length === 0) { setError('No business Owner account is linked to this billing view.'); setLoading(false); return; }
-    const [p, s, t, c] = await Promise.all([
+    const [p, s, t, c, u] = await Promise.all([
       supabase.from('subscription_plans').select('id,code,name,billing_interval,currency,amount_minor_units,included_users,included_locations,included_workspaces,ai_invoice_scans,ai_assistant_requests,features,provider_plan_code').eq('is_active', true).order('amount_minor_units'),
       supabase.from('organization_subscriptions').select('organization_id,status,plan_id,trial_starts_at,trial_ends_at,current_period_ends_at,cancel_at_period_end,provider_subscription_code,updated_at').in('organization_id', ownerOrganizationIds).order('updated_at', { ascending: false }),
       supabase.from('billing_transactions').select('reference,amount_minor_units,currency,status,purpose,created_at').in('organization_id', ownerOrganizationIds).order('created_at', { ascending: false }).limit(20),
