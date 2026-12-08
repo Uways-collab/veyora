@@ -1,14 +1,20 @@
 import { useEffect, useState } from 'react';
 import {
   ArrowRight,
+  ArrowUpRight,
   BarChart3,
-  Building2,
+  CalendarDays,
   CheckCircle2,
   RefreshCw,
   Settings,
   Users,
   X,
   LockKeyhole,
+  Package,
+  Plus,
+  ShoppingCart,
+  Wallet,
+  TrendingUp,
 } from 'lucide-react';
 import { useAuth } from '../../core/auth/AuthContext';
 import { formatCurrencyDisplay } from '../../core/constants/businessOptions';
@@ -18,7 +24,6 @@ import {
 } from '../../core/supabase/audit';
 import type { AuditLogEntry, ModuleId } from '../../core/types/domain';
 import type { SettingsTab } from '../settings/SettingsView';
-import { ModuleIcon } from '../../components/shared/ModuleIcon';
 import { getSupabaseClient } from '../../core/supabase/client';
 
 interface DashboardViewProps {
@@ -27,6 +32,7 @@ interface DashboardViewProps {
 }
 
 type ChartWindow = '7D' | '30D' | '90D' | '12M';
+type ChartStyle = 'area' | 'line' | 'bar';
 interface RecentSale {
   id: string;
   sale_number: string | null;
@@ -54,45 +60,6 @@ const EMPTY_METRICS: DashboardMetrics = {
   currency: 'USD',
 };
 
-
-interface OverviewCardSpec {
-  id: string;
-  label: string;
-  targetModule: ModuleId;
-  emptyHeadline: string;
-  moduleContext: string;
-}
-
-const OVERVIEW_CARDS: OverviewCardSpec[] = [
-  {
-    id: 'total_sales',
-    label: 'Total Sales',
-    targetModule: 'sales',
-    emptyHeadline: 'No sales recorded yet',
-    moduleContext: 'Open sales and transaction history',
-  },
-  {
-    id: 'orders',
-    label: 'Orders',
-    targetModule: 'sales',
-    emptyHeadline: 'No orders placed yet',
-    moduleContext: 'View recorded sales orders',
-  },
-  {
-    id: 'inventory_items',
-    label: 'Inventory Items',
-    targetModule: 'inventory',
-    emptyHeadline: 'Your inventory will appear here',
-    moduleContext: 'View active products & locations',
-  },
-  {
-    id: 'customers',
-    label: 'Customers',
-    targetModule: 'customers',
-    emptyHeadline: 'No customers added yet',
-    moduleContext: 'Manage customer records',
-  },
-];
 
 const CHART_WINDOW_LABELS: Record<ChartWindow, string> = {
   '7D': 'Last 7 days',
@@ -171,6 +138,7 @@ export function DashboardView({ onSelectModule, subscriptionLocked = false }: Da
   } = useAuth();
 
   const [chartWindow, setChartWindow] = useState<ChartWindow>('30D');
+  const [chartStyle, setChartStyle] = useState<ChartStyle>('area');
   const [metrics, setMetrics] = useState<DashboardMetrics>(EMPTY_METRICS);
   const [metricsLoading, setMetricsLoading] = useState(false);
   const [metricsError, setMetricsError] = useState<string | null>(null);
@@ -374,445 +342,115 @@ export function DashboardView({ onSelectModule, subscriptionLocked = false }: Da
     );
   }
 
+  const metricCards = [
+    { id: 'total_sales', label: 'Total sales', value: formatMetricCurrency(metrics.totalSales, metrics.currency), hint: metrics.totalSales > 0 ? 'Recorded sales value' : 'No sales recorded yet', icon: Wallet, tone: 'bg-blue-50 text-blue-700', target: 'sales' as ModuleId },
+    { id: 'orders', label: 'Orders', value: metrics.orders.toLocaleString(), hint: metrics.orders > 0 ? 'Recorded transactions' : 'Orders will appear here', icon: ShoppingCart, tone: 'bg-cyan-50 text-cyan-700', target: 'sales' as ModuleId },
+    { id: 'inventory', label: 'Active products', value: metrics.inventoryItems.toLocaleString(), hint: metrics.inventoryItems > 0 ? 'Products in your catalogue' : 'Add your first product', icon: Package, tone: 'bg-violet-50 text-violet-700', target: 'inventory' as ModuleId },
+    { id: 'customers', label: 'Customers', value: metrics.customers.toLocaleString(), hint: metrics.customers > 0 ? 'Active customer records' : 'Build your customer list', icon: Users, tone: 'bg-emerald-50 text-emerald-700', target: 'customers' as ModuleId },
+  ];
+  const quickActions = [
+    { label: 'New sale', detail: 'Record a customer sale', icon: ShoppingCart, target: 'sales' as ModuleId },
+    { label: 'Add product', detail: 'Update your catalogue', icon: Package, target: 'inventory' as ModuleId },
+    { label: 'Add customer', detail: 'Create a customer record', icon: Users, target: 'customers' as ModuleId },
+    { label: 'View reports', detail: 'Explore business performance', icon: BarChart3, target: 'reports' as ModuleId },
+  ];
+
   return (
-    <div className="space-y-8">
-      {/* Onboarding Completion Banner */}
+    <div className="mx-auto w-full max-w-[1480px] space-y-5 sm:space-y-6">
       {recentlyCreatedOrgName && (
-        <div
-          role="status"
-          className="bg-white border border-emerald-200 rounded-lg px-4 py-3 flex items-center justify-between gap-4"
-        >
-          <div className="flex items-center gap-2.5 text-xs text-slate-800">
-            <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0" aria-hidden="true" />
-            <span>
-              Business workspace <span className="font-semibold text-slate-900">{recentlyCreatedOrgName}</span> has been created and set as your active workspace.
-            </span>
-          </div>
-          <button
-            type="button"
-            onClick={clearRecentlyCreatedNotice}
-            aria-label="Dismiss confirmation"
-            className="p-1 rounded text-slate-400 hover:text-slate-700"
-          >
-            <X className="h-3.5 w-3.5" />
-          </button>
+        <div role="status" className="flex items-center justify-between gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900">
+          <span className="flex min-w-0 items-center gap-2"><CheckCircle2 className="h-4 w-4 shrink-0" /> <span className="truncate"> <strong>{recentlyCreatedOrgName}</strong> is ready to use.</span></span>
+          <button type="button" onClick={clearRecentlyCreatedNotice} aria-label="Dismiss confirmation" className="rounded-lg p-1 hover:bg-emerald-100"><X className="h-4 w-4" /></button>
         </div>
       )}
 
-      {/* Section 1: Welcome & Active Business Workspace Summary */}
-      <section
-        aria-labelledby="dashboard-heading"
-        className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between border-b border-slate-200 pb-6"
-      >
-        <div className="space-y-1.5 min-w-0">
-          <div className="text-xs font-medium text-slate-500">
-            Welcome back, {welcomeName}
-          </div>
-          <h1
-            id="dashboard-heading"
-            className="font-display text-2xl sm:text-3xl font-semibold tracking-tight text-slate-900 truncate"
-          >
-            {activeOrganisation ? activeOrganisation.name : 'Business Dashboard'}
-          </h1>
-          {activeOrganisation && (
-            <p className="text-sm text-slate-600 flex flex-wrap items-center gap-x-2 gap-y-1">
-              <span className="capitalize">{activeOrganisation.business_type}</span>
-              <span aria-hidden="true" className="text-slate-300">·</span>
-              <span>Country: {activeOrganisation.country}</span>
-              <span aria-hidden="true" className="text-slate-300">·</span>
-              <span>Currency: {formatCurrencyDisplay(activeOrganisation.base_currency)}</span>
-              <span aria-hidden="true" className="text-slate-300">·</span>
-              <span>
-                Role: <span className="capitalize font-medium text-slate-800">{activeRole ?? 'staff'}</span>
-              </span>
-              {activeOrganisation.business_email && (
-                <>
-                  <span aria-hidden="true" className="text-slate-300">·</span>
-                  <span>{activeOrganisation.business_email}</span>
-                </>
-              )}
-            </p>
-          )}
+      <section className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+        <div className="min-w-0">
+          <p className="mb-1 text-xs font-semibold uppercase tracking-[0.16em] text-blue-700">Veltro Biz overview</p>
+          <h1 id="dashboard-heading" className="truncate font-display text-2xl font-bold tracking-tight text-slate-950 sm:text-3xl">Welcome back, {welcomeName.split('@')[0]} <span aria-hidden="true">👋</span></h1>
+          <p className="mt-1.5 text-sm text-slate-500">{activeOrganisation?.name ?? 'Your business'} · {industryLabel[businessType] ?? 'Business'} · {formatCurrencyDisplay(activeOrganisation?.base_currency ?? 'USD')}</p>
         </div>
-
-        <div className="flex items-center gap-3 shrink-0">
-          <button
-            type="button"
-            onClick={() => onSelectModule('settings', 'auth_orgs')}
-            className="px-4 py-2 rounded-md text-xs font-medium bg-slate-900 text-white hover:bg-slate-800 transition-colors duration-150 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2"
-          >
-            Business Settings
-          </button>
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-600"><CalendarDays className="h-4 w-4 text-slate-400" /> {new Date().toLocaleDateString('en-NG', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })}</span>
+          <button type="button" onClick={() => onSelectModule('settings', 'auth_orgs')} className="inline-flex items-center gap-2 rounded-xl bg-slate-950 px-4 py-2.5 text-xs font-semibold text-white shadow-sm transition hover:bg-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"><Settings className="h-4 w-4" /> Business settings</button>
         </div>
       </section>
 
-      {/* Section 2: Overview Cards (Total Sales, Orders, Inventory Items, Customers) */}
-      <section aria-labelledby="overview-cards-heading" className="space-y-3">
-        <div className="flex items-center justify-between gap-4">
-          <h2 id="overview-cards-heading" className="text-sm font-semibold text-slate-900">
-            Workspace Overview
-          </h2>
-          {activeOrganisation && (
-            <span className="text-xs text-slate-500">
-              Reporting currency:{' '}
-              <span className="font-mono text-slate-700">
-                {formatCurrencyDisplay(activeOrganisation.base_currency)}
-              </span>
-            </span>
-          )}
-        </div>
+      {metricsError && <p role="status" className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-2.5 text-xs text-amber-800">{metricsError}</p>}
 
-        {metricsError && <p role="status" className="text-xs text-amber-700">{metricsError}</p>}
-        <div className="bg-white border border-slate-200 rounded-lg grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-slate-200">
-          {OVERVIEW_CARDS.map((card) => (
-            <div key={card.id} className="p-5 flex flex-col justify-between gap-4">
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-medium text-slate-600">{card.label}</span>
-                <ModuleIcon moduleId={card.targetModule} className="h-4 w-4 text-slate-400 shrink-0" />
-              </div>
-
-              <div className="space-y-1">
-                <div className="font-mono text-2xl font-semibold text-slate-900 tabular-nums">
-                  {metricsLoading ? '…' : metricsError ? '—' : card.id === 'total_sales'
-                    ? formatMetricCurrency(metrics.totalSales, metrics.currency)
-                    : card.id === 'orders' ? metrics.orders.toLocaleString()
-                    : card.id === 'inventory_items' ? metrics.inventoryItems.toLocaleString()
-                    : metrics.customers.toLocaleString()}
-                </div>
-                <div className="text-xs font-medium text-slate-700">
-                  {metricsError ? 'Metrics unavailable' : metricsLoading ? 'Loading workspace data' :
-                    card.id === 'total_sales' ? (metrics.totalSales > 0 ? 'Recorded sales value' : card.emptyHeadline)
-                    : card.id === 'orders' ? (metrics.orders > 0 ? 'Recorded orders' : card.emptyHeadline)
-                    : card.id === 'inventory_items' ? (metrics.inventoryItems > 0 ? 'Active products' : card.emptyHeadline)
-                    : (metrics.customers > 0 ? 'Active customers' : card.emptyHeadline)}
-                </div>
-              </div>
-
-              <div className="pt-2 border-t border-slate-100 flex items-center justify-between gap-2 text-xs">
-                <span className="text-slate-500 truncate">{card.moduleContext}</span>
-                <button
-                  type="button"
-                  onClick={() => onSelectModule(card.targetModule)}
-                  className="font-medium text-blue-700 hover:text-blue-800 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:underline"
-                >
-                  Open
-                </button>
-              </div>
+      <section aria-label="Business performance summary" className="grid grid-cols-1 gap-3 sm:grid-cols-2 2xl:grid-cols-4">
+        {metricCards.map((card) => {
+          const Icon = card.icon;
+          return <button key={card.id} type="button" onClick={() => onSelectModule(card.target)} className="group relative min-w-0 overflow-hidden rounded-2xl border border-slate-200/80 bg-white p-4 text-left shadow-[0_2px_12px_rgba(15,23,42,0.035)] transition duration-200 hover:-translate-y-0.5 hover:border-blue-200 hover:shadow-lg sm:p-5">
+            <div className="flex items-start justify-between gap-3">
+              <div className={`flex h-11 w-11 items-center justify-center rounded-2xl ${card.tone}`}><Icon className="h-5 w-5" /></div>
+              <ArrowUpRight className="h-4 w-4 text-slate-300 transition group-hover:text-blue-600" />
             </div>
-          ))}
-        </div>
+            <p className="mt-4 text-xs font-medium text-slate-500">{card.label}</p>
+            <p className="mt-1 truncate font-display text-2xl font-bold tracking-tight text-slate-950 sm:text-[1.75rem]">{metricsLoading ? '—' : metricsError ? '—' : card.value}</p>
+            <p className="mt-1 text-[11px] text-slate-400">{metricsLoading ? 'Updating business data…' : card.hint}</p>
+          </button>;
+        })}
       </section>
 
-      {/* Section 3: Sales Performance Chart Area + Quick Actions */}
-      <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-stretch">
-        {/* Sales Performance Chart Area (8 columns) */}
-        <section
-          aria-labelledby="sales-chart-heading"
-          className="xl:col-span-8 bg-white border border-slate-200 rounded-lg flex flex-col overflow-hidden"
-        >
-          <div className="px-5 py-4 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-            <div>
-              <h2 id="sales-chart-heading" className="text-sm font-semibold text-slate-900">
-                Sales Performance
-              </h2>
-              <p className="text-xs text-slate-500 mt-0.5">
-                {CHART_WINDOW_LABELS[chartWindow]} ·{' '}
-                {activeOrganisation
-                  ? formatCurrencyDisplay(activeOrganisation.base_currency)
-                  : 'Base'}{' '}
-                revenue trend
-              </p>
-            </div>
-
-            <div
-              role="tablist"
-              aria-label="Sales chart timeframe"
-              className="inline-flex items-center gap-1 p-1 bg-slate-100 rounded-md self-start sm:self-auto"
-            >
-              {(['7D', '30D', '90D', '12M'] as const).map((win) => (
-                <button
-                  key={win}
-                  type="button"
-                  role="tab"
-                  aria-selected={chartWindow === win}
-                  onClick={() => setChartWindow(win)}
-                  className={`px-2.5 py-1 text-xs font-mono font-medium rounded transition-colors whitespace-nowrap ${
-                    chartWindow === win
-                      ? 'bg-white text-slate-900 shadow-xs'
-                      : 'text-slate-600 hover:text-slate-900'
-                  }`}
-                >
-                  {win}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div className="relative flex-1 min-h-[260px] p-4 sm:p-5">
-            {metricsLoading ? (
-              <div className="flex min-h-[230px] items-center justify-center text-xs text-slate-500">Loading sales chart…</div>
-            ) : metricsError ? (
-              <div className="flex min-h-[230px] items-center justify-center text-center text-xs text-amber-700">Sales chart is unavailable because workspace metrics could not be loaded.</div>
-            ) : metrics.orders === 0 ? (
-              <div className="flex min-h-[230px] flex-col items-center justify-center text-center">
-                <BarChart3 className="h-7 w-7 text-slate-300" aria-hidden="true" />
-                <p className="mt-3 text-sm font-semibold text-slate-800">Your sales chart is ready</p>
-                <p className="mt-1 max-w-sm text-xs leading-5 text-slate-500">Record your first sale and Veltro will plot your actual revenue here. No sample figures are displayed.</p>
+      <section className="grid grid-cols-1 items-stretch gap-4 2xl:grid-cols-12">
+        <article aria-labelledby="sales-chart-heading" className="min-w-0 overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-[0_2px_12px_rgba(15,23,42,0.035)] 2xl:col-span-8">
+          <div className="flex flex-col gap-3 border-b border-slate-100 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
+            <div><div className="flex items-center gap-2"><span className="flex h-8 w-8 items-center justify-center rounded-xl bg-blue-50 text-blue-700"><TrendingUp className="h-4 w-4" /></span><h2 id="sales-chart-heading" className="text-sm font-bold text-slate-950">Sales overview</h2></div><p className="mt-1 text-xs text-slate-500">{CHART_WINDOW_LABELS[chartWindow]} · {formatCurrencyDisplay(activeOrganisation?.base_currency ?? 'USD')} revenue</p></div>
+            <div className="flex flex-wrap items-center gap-2">
+              <div role="group" aria-label="Chart style" className="inline-flex rounded-xl bg-slate-100 p-1">
+                {(['area', 'line', 'bar'] as const).map((style) => <button key={style} type="button" aria-pressed={chartStyle === style} onClick={() => setChartStyle(style)} className={`rounded-lg px-2.5 py-1.5 text-[11px] font-semibold capitalize transition ${chartStyle === style ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-800'}`}>{style}</button>)}
               </div>
-            ) : (
-              <div className="w-full">
-                <div className="mb-2 flex items-center justify-between text-[10px] text-slate-400"><span>{formatMetricCurrency(chartMax, metrics.currency)}</span><span>Revenue</span></div>
-                <svg viewBox="0 0 800 220" role="img" aria-label={'Sales revenue chart for ' + CHART_WINDOW_LABELS[chartWindow]} className="h-[220px] w-full overflow-visible">
-                  {[32, 84, 136, 188].map((y) => <line key={y} x1="24" x2="776" y1={y} y2={y} stroke="#e2e8f0" strokeDasharray="4 6" />)}
-                  <polygon points={'24,188 ' + chartPolyline + ' 776,188'} fill="#2563eb" opacity="0.08" />
-                  <polyline points={chartPolyline} fill="none" stroke="#2563eb" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
-                  {chartPoints.map((point, index) => <g key={index}><circle cx={point.x} cy={point.y} r="5" fill="#ffffff" stroke="#2563eb" strokeWidth="3" /><title>{point.label}: {formatMetricCurrency(point.total, metrics.currency)}</title></g>)}
-                </svg>
-                <div className="mt-1 grid gap-1 text-center text-[10px] text-slate-500" style={{ gridTemplateColumns: 'repeat(' + salesChart.length + ', minmax(0, 1fr))' }}>
-                  {salesChart.map((point, index) => <span key={index}>{point.label}</span>)}
-                </div>
-                <div className="mt-3 flex items-center justify-between border-t border-slate-100 pt-3 text-xs"><span className="text-slate-500">{CHART_WINDOW_LABELS[chartWindow]} recorded revenue</span><strong className="font-mono text-slate-900">{formatMetricCurrency(salesChart.reduce((sum, point) => sum + point.total, 0), metrics.currency)}</strong></div>
+              <div role="group" aria-label="Sales chart timeframe" className="inline-flex rounded-xl border border-slate-200 p-1">
+                {(['7D', '30D', '90D', '12M'] as const).map((win) => <button key={win} type="button" aria-pressed={chartWindow === win} onClick={() => setChartWindow(win)} className={`rounded-lg px-2 py-1.5 text-[10px] font-bold transition sm:px-2.5 ${chartWindow === win ? 'bg-blue-700 text-white shadow-sm' : 'text-slate-500 hover:bg-slate-50'}`}>{win}</button>)}
               </div>
-            )}
-          </div>
-        </section>
-
-        {/* Quick Actions Section (4 columns) */}
-        <section
-          aria-labelledby="quick-actions-heading"
-          className="xl:col-span-4 bg-white border border-slate-200 rounded-lg overflow-hidden flex flex-col"
-        >
-          <div className="px-5 py-4 border-b border-slate-200">
-            <h2 id="quick-actions-heading" className="text-sm font-semibold text-slate-900">
-              Quick Actions
-            </h2>
-            <p className="text-xs text-slate-500 mt-0.5">
-              Manage your active workspace and inspect module readiness.
-            </p>
-          </div>
-
-          <div className="divide-y divide-slate-200 flex-1">
-            <button
-              type="button"
-              onClick={() => onSelectModule('settings', 'auth_orgs')}
-              className="w-full px-5 py-3.5 text-left flex items-center justify-between gap-3 hover:bg-slate-50 transition-colors focus-visible:outline-none focus-visible:bg-slate-50"
-            >
-              <span className="flex items-center gap-3 min-w-0">
-                <Building2 className="h-4 w-4 text-slate-500 shrink-0" aria-hidden="true" />
-                <span className="min-w-0">
-                  <span className="block text-xs font-medium text-slate-900">
-                    Update Business Profile
-                  </span>
-                  <span className="block text-[11px] text-slate-500 truncate">
-                    Edit name, currency, country, or contact info
-                  </span>
-                </span>
-              </span>
-              <ArrowRight className="h-3.5 w-3.5 text-slate-400 shrink-0" aria-hidden="true" />
-            </button>
-
-            <button
-              type="button"
-              onClick={() => onSelectModule('settings', 'members_roles')}
-              className="w-full px-5 py-3.5 text-left flex items-center justify-between gap-3 hover:bg-slate-50 transition-colors focus-visible:outline-none focus-visible:bg-slate-50"
-            >
-              <span className="flex items-center gap-3 min-w-0">
-                <Users className="h-4 w-4 text-slate-500 shrink-0" aria-hidden="true" />
-                <span className="min-w-0">
-                  <span className="block text-xs font-medium text-slate-900">
-                    Team Members &amp; Roles
-                  </span>
-                  <span className="block text-[11px] text-slate-500 truncate">
-                    Review Owner, Admin, Manager &amp; Staff permissions
-                  </span>
-                </span>
-              </span>
-              <ArrowRight className="h-3.5 w-3.5 text-slate-400 shrink-0" aria-hidden="true" />
-            </button>
-
-            {activeRole === 'owner' && (
-              <button
-                type="button"
-                onClick={() => onSelectModule('settings', 'auth_orgs')}
-                className="w-full px-5 py-3.5 text-left flex items-center justify-between gap-3 hover:bg-slate-50 transition-colors focus-visible:outline-none focus-visible:bg-slate-50"
-              >
-                <span className="flex items-center gap-3 min-w-0">
-                  <Settings className="h-4 w-4 text-slate-500 shrink-0" aria-hidden="true" />
-                  <span className="min-w-0">
-                    <span className="block text-xs font-medium text-slate-900">
-                      Create Another Business Workspace
-                    </span>
-                    <span className="block text-[11px] text-slate-500 truncate">
-                      Add a separate store, branch, or wholesale entity
-                    </span>
-                  </span>
-                </span>
-                <ArrowRight className="h-3.5 w-3.5 text-slate-400 shrink-0" aria-hidden="true" />
-              </button>
-            )}
-
-            <button
-              type="button"
-              onClick={() => onSelectModule('inventory')}
-              className="w-full px-5 py-3.5 text-left flex items-center justify-between gap-3 hover:bg-slate-50 transition-colors focus-visible:outline-none focus-visible:bg-slate-50"
-            >
-              <span className="flex items-center gap-3 min-w-0">
-                <ModuleIcon moduleId="inventory" className="h-4 w-4 text-slate-500 shrink-0" />
-                <span className="min-w-0">
-                  <span className="block text-xs font-medium text-slate-900">
-                    Preview Planned Modules
-                  </span>
-                  <span className="block text-[11px] text-slate-500 truncate">
-                    Inventory, Sales, Customers, Purchases &amp; Finance
-                  </span>
-                </span>
-              </span>
-              <ArrowRight className="h-3.5 w-3.5 text-slate-400 shrink-0" aria-hidden="true" />
-            </button>
-          </div>
-        </section>
-      </div>
-
-      {/* Section 4: Recent Transactions & Organisation Activity */}
-      <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
-        {/* Recent Transactions Section (7 columns) */}
-        <section
-          aria-labelledby="recent-transactions-heading"
-          className="xl:col-span-7 bg-white border border-slate-200 rounded-lg overflow-hidden"
-        >
-          <div className="px-5 py-4 border-b border-slate-200 flex items-center justify-between gap-4">
-            <div>
-              <h2 id="recent-transactions-heading" className="text-sm font-semibold text-slate-900">
-                Recent Transactions
-              </h2>
-              <p className="text-xs text-slate-500 mt-0.5">
-                Sales invoices, purchase bills, and customer payments for {activeOrganisation?.name}.
-              </p>
             </div>
-            <span className="text-xs font-mono text-slate-400 whitespace-nowrap">
-              {metricsLoading ? 'Loading' : `${recentSales.length} latest`}
-            </span>
           </div>
-
-          <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse">
-              <thead>
-                <tr className="border-b border-slate-200 bg-slate-50/70 text-[11px] font-medium text-slate-500">
-                  <th className="py-2.5 px-4 whitespace-nowrap">Reference</th>
-                  <th className="py-2.5 px-4 whitespace-nowrap">Type</th>
-                  <th className="py-2.5 px-4 whitespace-nowrap">Counterparty</th>
-                  <th className="py-2.5 px-4 whitespace-nowrap">Date</th>
-                  <th className="py-2.5 px-4 text-right whitespace-nowrap">Amount</th>
-                </tr>
-              </thead>
-              <tbody>
-                {recentSales.length === 0 ? (
-                  <tr>
-                    <td colSpan={5} className="px-5 py-10 text-center space-y-1.5">
-                      <div className="text-xs font-semibold text-slate-900">
-                        {metricsLoading ? 'Loading recent transactions…' : 'No sales recorded yet'}
-                      </div>
-                      <p className="text-xs text-slate-500 max-w-md mx-auto leading-relaxed">
-                        {metricsError ?? 'Completed and pending sales for this workspace will appear here.'}
-                      </p>
-                    </td>
-                  </tr>
-                ) : recentSales.map((sale) => (
-                  <tr key={sale.id} className="border-b border-slate-100 last:border-0 text-xs">
-                    <td className="py-3 px-4 font-mono text-slate-800">{sale.sale_number || sale.id.slice(0, 8)}</td>
-                    <td className="py-3 px-4 capitalize text-slate-600">{sale.payment_status || 'Sale'}</td>
-                    <td className="py-3 px-4 text-slate-700">{sale.customer_name || 'Walk-in customer'}</td>
-                    <td className="py-3 px-4 whitespace-nowrap text-slate-500">{sale.sold_at ? formatTimestamp(sale.sold_at) : '—'}</td>
-                    <td className="py-3 px-4 text-right font-mono text-slate-800 whitespace-nowrap">{formatMetricCurrency(Number(sale.total_amount) || 0, metrics.currency)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+          <div className="p-3 sm:p-5">
+            {metricsLoading ? <div className="flex min-h-[260px] items-center justify-center text-xs text-slate-400">Loading your sales data…</div>
+            : metricsError ? <div className="flex min-h-[260px] items-center justify-center text-center text-xs text-amber-700">The chart is unavailable until business data can be loaded.</div>
+            : metrics.orders === 0 ? <div className="flex min-h-[260px] flex-col items-center justify-center text-center"><div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-blue-50 text-blue-700"><BarChart3 className="h-6 w-6" /></div><p className="mt-3 text-sm font-semibold text-slate-800">Your sales chart is ready</p><p className="mt-1 max-w-xs text-xs leading-5 text-slate-500">Record your first sale and your real revenue trend will appear here. No sample figures are used.</p><button type="button" onClick={() => onSelectModule('sales')} className="mt-3 text-xs font-semibold text-blue-700 hover:text-blue-800">Record a sale <ArrowRight className="ml-1 inline h-3 w-3" /></button></div>
+            : <div className="min-w-0">
+              <div className="mb-2 flex items-center justify-between text-[10px] text-slate-400"><span>{formatMetricCurrency(chartMax, metrics.currency)}</span><span>Revenue</span></div>
+              <svg viewBox="0 0 800 230" role="img" aria-label={`${chartStyle} sales revenue chart for ${CHART_WINDOW_LABELS[chartWindow]}`} className="h-[210px] w-full overflow-visible sm:h-[250px]">
+                <defs><linearGradient id="veltro-sales-fill" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stopColor="#2563eb" stopOpacity="0.22" /><stop offset="100%" stopColor="#2563eb" stopOpacity="0.015" /></linearGradient></defs>
+                {[32, 84, 136, 188].map((y) => <line key={y} x1="24" x2="776" y1={y} y2={y} stroke="#e9eef5" strokeDasharray="3 6" />)}
+                {chartStyle === 'bar' ? chartPoints.map((point, index) => <rect key={index} x={point.x - Math.min(22, 250 / chartPoints.length)} y={point.y} width={Math.min(44, 500 / chartPoints.length)} height={188 - point.y} rx="7" fill="#2563eb" opacity="0.86"><title>{point.label}: {formatMetricCurrency(point.total, metrics.currency)}</title></rect>)
+                : <><polyline points={chartPolyline} fill="none" stroke="#2563eb" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />{chartStyle === 'area' && <polygon points={`24,188 ${chartPolyline} 776,188`} fill="url(#veltro-sales-fill)" />}{chartStyle === 'area' && <polyline points={chartPolyline} fill="none" stroke="#2563eb" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" />}{chartPoints.map((point, index) => <g key={index}><circle cx={point.x} cy={point.y} r="4.5" fill="#fff" stroke="#2563eb" strokeWidth="2.5" /><title>{point.label}: {formatMetricCurrency(point.total, metrics.currency)}</title></g>)}</>}
+              </svg>
+              <div className="mt-1 grid gap-1 text-center text-[10px] text-slate-500" style={{ gridTemplateColumns: 'repeat(' + salesChart.length + ', minmax(0, 1fr))' }}>{salesChart.map((point, index) => <span key={index} className="truncate">{point.label}</span>)}</div>
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3"><span className="text-[11px] text-slate-500">{CHART_WINDOW_LABELS[chartWindow]} recorded revenue</span><strong className="font-display text-sm font-bold text-slate-950">{formatMetricCurrency(salesChart.reduce((sum, point) => sum + point.total, 0), metrics.currency)}</strong></div>
+            </div>}
           </div>
-        </section>
+        </article>
 
-        {/* Organisation Audit Trail (5 columns) */}
-        <section
-          aria-labelledby="audit-section-heading"
-          className="xl:col-span-5 bg-white border border-slate-200 rounded-lg overflow-hidden"
-        >
-          <div className="px-5 py-4 border-b border-slate-200 flex items-center justify-between gap-4">
-            <div>
-              <h2 id="audit-section-heading" className="text-sm font-semibold text-slate-900">
-                Workspace Activity
-              </h2>
-              <p className="text-xs text-slate-500 mt-0.5">
-                Verified organisation events from <span className="font-mono">public.organization_audit_log</span>.
-              </p>
-            </div>
-            {activeOrganisation && canViewWorkspaceActivity && (
-              <button
-                type="button"
-                onClick={() => void loadLogs(activeOrganisation.id)}
-                disabled={auditLoading}
-                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md border border-slate-200 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50 whitespace-nowrap shrink-0"
-              >
-                <RefreshCw className={`h-3.5 w-3.5 ${auditLoading ? 'animate-spin' : ''}`} aria-hidden="true" />
-                <span>Refresh</span>
-              </button>
-            )}
+        <article aria-labelledby="quick-actions-heading" className="overflow-hidden rounded-2xl bg-gradient-to-br from-[#10223c] via-[#173b69] to-[#1d4ed8] p-4 text-white shadow-lg shadow-blue-950/10 sm:p-5 2xl:col-span-4">
+          <div className="flex items-center gap-3"><span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-white/10"><Plus className="h-5 w-5" /></span><div><h2 id="quick-actions-heading" className="text-sm font-bold">Quick actions</h2><p className="mt-0.5 text-xs text-blue-100/80">Your everyday tasks, one tap away</p></div></div>
+          <div className="mt-5 grid grid-cols-2 gap-2.5">
+            {quickActions.map((action) => { const Icon = action.icon; return <button key={action.label} type="button" onClick={() => onSelectModule(action.target)} className="group rounded-2xl border border-white/10 bg-white/10 p-3 text-left transition hover:border-white/25 hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"><span className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/10 text-white"><Icon className="h-5 w-5" /></span><span className="mt-3 block text-xs font-semibold">{action.label}</span><span className="mt-1 block text-[10px] leading-4 text-blue-100/75">{action.detail}</span></button>; })}
           </div>
+          <button type="button" onClick={() => onSelectModule('business_intelligence')} className="mt-4 flex w-full items-center justify-between rounded-xl border border-white/15 px-3 py-2.5 text-xs font-semibold text-white transition hover:bg-white/10">Explore business intelligence <ArrowRight className="h-4 w-4" /></button>
+        </article>
+      </section>
 
-          {!canViewWorkspaceActivity ? (
-            <div className="p-6 text-xs text-slate-500 text-center">
-              Workspace activity is restricted to Owners and Admins.
-            </div>
-          ) : auditLoading ? (
-            <div className="p-5 space-y-2.5" aria-busy="true">
-              <div className="h-9 bg-slate-100 rounded animate-pulse" />
-              <div className="h-9 bg-slate-100 rounded animate-pulse" />
-              <div className="h-9 bg-slate-100 rounded animate-pulse" />
-            </div>
-          ) : auditError ? (
-            auditErrorKind === 'missing_table' ? (
-              <div className="p-6 text-xs text-slate-500 text-center space-y-1">
-                <div className="font-medium text-slate-700">
-                  Activity log not yet configured
-                </div>
-                <p>
-                  <span className="font-mono">public.organization_audit_log</span> is not present in this Supabase project yet.
-                </p>
-              </div>
-            ) : (
-              <div className="p-5 text-xs text-amber-800 bg-amber-50/70 border-t border-amber-100 leading-relaxed">
-                <span className="font-semibold block mb-1">
-                  {auditErrorKind === 'permission_denied'
-                    ? 'Workspace activity denied by Row Level Security'
-                    : 'Workspace activity unavailable'}
-                </span>
-                <span>{auditError}</span>
-              </div>
-            )
-          ) : auditLogs.length === 0 ? (
-            <div className="p-6 text-xs text-slate-500 text-center">
-              No workspace activity logged for <span className="font-medium text-slate-700">{activeOrganisation?.name}</span> yet.
-            </div>
-          ) : (
-            <ul className="divide-y divide-slate-200 text-xs">
-              {auditLogs.map((entry) => (
-                <li key={entry.id} className="px-5 py-3 flex items-center justify-between gap-3">
-                  <div className="min-w-0">
-                    <div className="font-mono text-slate-900 truncate">{entry.action}</div>
-                    <div className="text-slate-500 capitalize">
-                      {entry.module}
-                      <span aria-hidden="true"> · </span>
-                      <span>{entry.entity_type}</span>
-                    </div>
-                  </div>
-                  <div className="font-mono text-[11px] text-slate-500 tabular-nums whitespace-nowrap shrink-0">
-                    {formatTimestamp(entry.created_at)}
-                  </div>
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
-      </div>
+      <section className="grid grid-cols-1 gap-4 2xl:grid-cols-12">
+        <article aria-labelledby="recent-transactions-heading" className="min-w-0 overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-[0_2px_12px_rgba(15,23,42,0.035)] 2xl:col-span-7">
+          <div className="flex items-center justify-between gap-3 border-b border-slate-100 px-4 py-4 sm:px-5"><div><h2 id="recent-transactions-heading" className="text-sm font-bold text-slate-950">Recent transactions</h2><p className="mt-1 text-xs text-slate-500">Latest recorded sales in this workspace</p></div><button type="button" onClick={() => onSelectModule('sales')} className="shrink-0 text-xs font-semibold text-blue-700 hover:text-blue-800">View all <ArrowRight className="ml-1 inline h-3 w-3" /></button></div>
+          <div className="divide-y divide-slate-100">
+            {recentSales.length === 0 ? <div className="px-5 py-10 text-center"><p className="text-xs font-semibold text-slate-700">{metricsLoading ? 'Loading transactions…' : 'No transactions yet'}</p><p className="mt-1 text-xs text-slate-400">{metricsError ?? 'Your real sales activity will appear here.'}</p></div>
+            : recentSales.map((sale) => <div key={sale.id} className="flex items-center gap-3 px-4 py-3.5 sm:px-5"><span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-700"><ShoppingCart className="h-4 w-4" /></span><div className="min-w-0 flex-1"><p className="truncate text-xs font-semibold text-slate-800">{sale.customer_name || 'Walk-in customer'}</p><p className="mt-0.5 truncate text-[10px] text-slate-400">{sale.sale_number || sale.id.slice(0, 8)} · {sale.sold_at ? formatTimestamp(sale.sold_at) : 'Date unavailable'}</p></div><div className="shrink-0 text-right"><p className="text-xs font-bold text-slate-900">{formatMetricCurrency(Number(sale.total_amount) || 0, metrics.currency)}</p><span className="mt-1 inline-flex rounded-full bg-emerald-50 px-2 py-0.5 text-[9px] font-semibold capitalize text-emerald-700">{sale.payment_status || 'Recorded'}</span></div></div>)}
+          </div>
+        </article>
+
+        <article aria-labelledby="workspace-activity-heading" className="min-w-0 overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-[0_2px_12px_rgba(15,23,42,0.035)] 2xl:col-span-5">
+          <div className="flex items-center justify-between gap-3 border-b border-slate-100 px-4 py-4 sm:px-5"><div><h2 id="workspace-activity-heading" className="text-sm font-bold text-slate-950">Workspace activity</h2><p className="mt-1 text-xs text-slate-500">Recent changes and actions</p></div>{canViewWorkspaceActivity && <button type="button" onClick={() => activeOrganisation && void loadLogs(activeOrganisation.id)} disabled={auditLoading} aria-label="Refresh workspace activity" className="rounded-lg border border-slate-200 p-2 text-slate-500 hover:bg-slate-50 disabled:opacity-50"><RefreshCw className={`h-3.5 w-3.5 ${auditLoading ? 'animate-spin' : ''}`} /></button>}</div>
+          {!canViewWorkspaceActivity ? <div className="px-5 py-10 text-center text-xs text-slate-500">Workspace activity is available to Owners and Admins.</div>
+          : auditLoading ? <div className="space-y-3 p-5"><div className="h-8 animate-pulse rounded-lg bg-slate-100" /><div className="h-8 animate-pulse rounded-lg bg-slate-100" /><div className="h-8 animate-pulse rounded-lg bg-slate-100" /></div>
+          : auditError ? <div className="p-5 text-xs text-amber-700">{auditErrorKind === 'missing_table' ? 'Activity history is not configured yet.' : auditError}</div>
+          : auditLogs.length === 0 ? <div className="px-5 py-10 text-center text-xs text-slate-500">No activity has been recorded yet.</div>
+          : <ul className="divide-y divide-slate-100">{auditLogs.slice(0, 6).map((entry) => <li key={entry.id} className="flex items-center justify-between gap-3 px-4 py-3.5 sm:px-5"><div className="min-w-0"><p className="truncate text-xs font-semibold text-slate-800">{entry.action.replace(/_/g, ' ')}</p><p className="mt-0.5 truncate text-[10px] capitalize text-slate-400">{entry.module} · {entry.entity_type}</p></div><time className="shrink-0 text-[10px] text-slate-400">{formatTimestamp(entry.created_at)}</time></li>)}</ul>}
+        </article>
+      </section>
     </div>
   );
 }
