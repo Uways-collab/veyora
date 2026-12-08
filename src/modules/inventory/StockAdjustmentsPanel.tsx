@@ -9,9 +9,11 @@ import {
   Loader2,
   RefreshCw,
   Search,
+  ScanLine,
   X,
 } from 'lucide-react';
 import { useAuth } from '../../core/auth/AuthContext';
+import { BarcodeScanner } from '../shared/BarcodeScanner';
 import {
   STOCK_MOVEMENT_TYPE_OPTIONS,
   adjustInventoryStock,
@@ -130,6 +132,8 @@ export function StockAdjustmentsPanel({
 
   // Form state (rendered only for owner, admin, manager)
   const [selectedProductId, setSelectedProductId] = useState('');
+  const [barcodeScannerOpen, setBarcodeScannerOpen] = useState(false);
+  const [stockCountMode, setStockCountMode] = useState(false);
   const [selectedVariantId, setSelectedVariantId] = useState('');
   const [selectedLocationId, setSelectedLocationId] = useState('');
   const [movementType, setMovementType] = useState<StockMovementTypeValue>('opening_stock');
@@ -155,6 +159,8 @@ export function StockAdjustmentsPanel({
 
   useEffect(() => {
     setSelectedProductId('');
+    setBarcodeScannerOpen(false);
+    setStockCountMode(false);
     setSelectedVariantId('');
     setSelectedLocationId('');
     setMovementType('opening_stock');
@@ -312,16 +318,26 @@ export function StockAdjustmentsPanel({
       return;
     }
 
-    const numericQty = Number(quantityInput);
+    const enteredQty = Number(quantityInput);
+    const countedDelta = stockCountMode ? enteredQty - (currentBalance?.quantity ?? 0) : null;
+    const numericQty = stockCountMode ? Math.abs(countedDelta ?? NaN) : enteredQty;
     if (quantityInput.trim() === '' || !Number.isFinite(numericQty) || numericQty <= 0) {
       setFormError('Quantity must be greater than zero.');
       return;
     }
 
+    if (stockCountMode && countedDelta === 0) {
+      setFormError('Count matches the recorded balance. No adjustment is needed.');
+      return;
+    }
+    const effectiveMovementType: StockMovementTypeValue = stockCountMode ? 'adjustment' : movementType;
+    const effectiveDirection: AdjustmentDirection = stockCountMode
+      ? (countedDelta! > 0 ? 'increase' : 'decrease')
+      : adjustmentDirection;
     const signedChange = computeSignedQuantityChange(
-      movementType,
+      effectiveMovementType,
       numericQty,
-      adjustmentDirection
+      effectiveDirection
     );
     if (signedChange === null || signedChange === 0) {
       setFormError('Quantity must be greater than zero.');
@@ -349,10 +365,10 @@ export function StockAdjustmentsPanel({
       locationId: selectedLocation.id,
       locationName: selectedLocation.name,
       locationType: selectedLocation.locationType,
-      movementType,
-      movementTypeLabel: formatStockMovementTypeLabel(movementType),
+      movementType: effectiveMovementType,
+      movementTypeLabel: stockCountMode ? 'Stock Count Adjustment' : formatStockMovementTypeLabel(movementType),
       positiveQuantity: numericQty,
-      adjustmentDirection,
+      adjustmentDirection: effectiveDirection,
       signedQuantityChange: signedChange,
       reference: trimmedReference || null,
       notes: trimmedNotes || null,
@@ -531,6 +547,11 @@ export function StockAdjustmentsPanel({
             </div>
           ) : (
             <form onSubmit={handleReviewOperation} className="p-5 space-y-5">
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-blue-100 bg-blue-50/60 p-3">
+                <div><p className="text-xs font-semibold text-slate-800">Barcode stock operations</p><p className="text-[11px] text-slate-600">Scan a product to select its variant. Count mode compares physical quantity with recorded stock.</p></div>
+                <div className="flex gap-2"><button type="button" onClick={() => { setStockCountMode(v => !v); setQuantityInput(''); }} className={`rounded-md border px-3 py-2 text-xs font-medium ${stockCountMode ? 'border-blue-700 bg-blue-700 text-white' : 'border-slate-200 bg-white text-slate-700'}`}>{stockCountMode ? 'Count mode on' : 'Count stock'}</button><button type="button" onClick={() => setBarcodeScannerOpen(true)} className="inline-flex items-center gap-1.5 rounded-md bg-blue-700 px-3 py-2 text-xs font-semibold text-white"><ScanLine className="h-4 w-4"/>Scan</button></div>
+              </div>
+              {barcodeScannerOpen && <BarcodeScanner onClose={() => setBarcodeScannerOpen(false)} onDetected={(value) => { const code = value.trim().toLowerCase(); const match = variants.find((v) => v.organizationId === activeOrgId && v.isActive && ((v.barcode ?? '').trim().toLowerCase() === code || v.sku.trim().toLowerCase() === code)); setBarcodeScannerOpen(false); if (!match) { setFormError('No active product variant matches this barcode.'); return; } setSelectedProductId(match.productId); setSelectedVariantId(match.id); if (stockCountMode) setQuantityInput((previous) => selectedVariantId === match.id && previous.trim() ? String(Number(previous) + 1) : '1'); setFormError(null); }} title="Scan inventory item"/>}
               <fieldset disabled={submitting} className="space-y-4">
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                   {/* Product */}
@@ -691,18 +712,18 @@ export function StockAdjustmentsPanel({
                       id="stock-op-quantity"
                       type="number"
                       required
-                      min="0.0001"
+                      min={stockCountMode ? '0' : '0.0001'}
                       step="any"
                       value={quantityInput}
                       onChange={(e) => {
                         setQuantityInput(e.target.value);
                         setFormError(null);
                       }}
-                      placeholder="Enter positive quantity (e.g. 25)"
+                      placeholder={stockCountMode ? 'Enter actual quantity counted' : 'Enter positive quantity (e.g. 25)'}
                       className="w-full h-9 px-3 rounded-md border border-slate-300 font-mono text-xs text-slate-900 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
                     />
                     <p className="text-[11px] text-slate-500">
-                      Enter a positive quantity; sign is applied automatically for the selected operation.
+                      {stockCountMode ? `Current balance: ${currentBalance?.quantity ?? 0}. Enter the quantity physically counted.` : 'Enter a positive quantity; sign is applied automatically for the selected operation.'}
                     </p>
                   </div>
 

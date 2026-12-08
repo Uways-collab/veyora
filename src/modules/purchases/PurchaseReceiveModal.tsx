@@ -6,11 +6,13 @@ import {
   Loader2,
   MapPin,
   PackageCheck,
+  ScanLine,
   Plus,
   Trash2,
   X,
 } from 'lucide-react';
 import type { InventoryLocationRecord } from '../inventory/inventoryService';
+import { BarcodeScanner } from '../shared/BarcodeScanner';
 import {
   buildReceivePayloadSignature,
   clearPendingReceiveSubmission,
@@ -135,6 +137,7 @@ export function PurchaseReceiveModal({
   const [submitting, setSubmitting] = useState(false);
   const [pendingSubmission, setPendingSubmission] =
     useState<PersistedPendingReceiveSubmission | null>(null);
+  const [barcodeScannerOpen, setBarcodeScannerOpen] = useState(false);
 
   const submitLockRef = useRef(false);
   const pendingSubmissionRef = useRef<PersistedPendingReceiveSubmission | null>(null);
@@ -304,6 +307,48 @@ export function PurchaseReceiveModal({
             : nextValue
           : prev.acceptedQuantity,
       };
+    });
+  };
+
+  const handleScannedReceivingBarcode = (rawValue: string) => {
+    const code = rawValue.trim().toLowerCase();
+    const catalogItem = catalogVariants.find((variant) =>
+      (variant.barcode ?? '').trim().toLowerCase() === code || variant.sku.trim().toLowerCase() === code
+    );
+    const purchaseItem = catalogItem ? purchase.items.find((item) => item.variantId === catalogItem.variantId) : null;
+    setBarcodeScannerOpen(false);
+    if (!purchaseItem) {
+      setFormError('This barcode is not part of the current purchase order. No stock was changed.');
+      return;
+    }
+    const remaining = Math.max(0, roundFourDecimals(purchaseItem.orderedQuantity - purchaseItem.receivedQuantity));
+    if (remaining <= 0) {
+      setFormError('This purchase item has already been fully received.');
+      return;
+    }
+    clearPendingState(false);
+    setFormError(null);
+    setLines((previous) => {
+      const existing = previous.find((line) => line.purchaseItemId === purchaseItem.id);
+      if (existing) {
+        const current = Number(existing.receivedQuantity || '0');
+        if (current >= remaining) {
+          setFormError('The ordered quantity for this item has already been allocated for receiving.');
+          return previous;
+        }
+        const increment = Math.min(1, roundFourDecimals(remaining - current));
+        return previous.map((line) => line.rowKey === existing.rowKey ? {
+          ...line,
+          receivedQuantity: String(roundFourDecimals(current + increment)),
+          acceptedQuantity: String(roundFourDecimals(Number(line.acceptedQuantity || '0') + increment)),
+        } : line);
+      }
+      const firstScanQuantity = Math.min(1, remaining);
+      return [...previous, {
+        ...createReceiveLine(purchaseItem.id, defaultLocationId, previous.length),
+        receivedQuantity: String(firstScanQuantity),
+        acceptedQuantity: String(firstScanQuantity),
+      }];
     });
   };
 
@@ -876,6 +921,11 @@ export function PurchaseReceiveModal({
                 </div>
               </div>
 
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-blue-100 bg-blue-50/60 p-3">
+                <div><p className="text-xs font-semibold text-slate-800">Scan received items</p><p className="text-[11px] text-slate-600">Each scan adds one received and accepted unit to this purchase order.</p></div>
+                <button type="button" onClick={() => setBarcodeScannerOpen(true)} className="inline-flex items-center gap-1.5 rounded-md bg-blue-700 px-3 py-2 text-xs font-semibold text-white"><ScanLine className="h-4 w-4"/>Scan item</button>
+              </div>
+              {barcodeScannerOpen && <BarcodeScanner onClose={() => setBarcodeScannerOpen(false)} onDetected={handleScannedReceivingBarcode} title="Scan goods received"/>}
               {/* Purchase Items */}
               <div className="space-y-3">
                 {purchase.items.map((item) => {

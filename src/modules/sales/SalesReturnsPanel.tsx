@@ -6,10 +6,12 @@ import {
   Eye,
   RotateCcw,
   Search,
+  ScanLine,
   Wallet,
   X,
 } from 'lucide-react';
 import type { OrganisationRole } from '../../core/types/domain';
+import { BarcodeScanner } from '../shared/BarcodeScanner';
 import {
   formatMoneyAmount,
   formatUnitOfMeasureLabel,
@@ -134,6 +136,7 @@ export function SalesReturnsPanel({
 
   // --- Initiate Return State ---
   const [returnSaleId, setReturnSaleId] = useState('');
+  const [returnScannerOpen, setReturnScannerOpen] = useState(false);
   const [returnReason, setReturnReason] = useState('');
   const [returnDrafts, setReturnDrafts] = useState<Record<string, ReturnDraftLine>>({});
   const [showReturnConfirm, setShowReturnConfirm] = useState(false);
@@ -190,6 +193,38 @@ export function SalesReturnsPanel({
     returnIdempotencyRef.current = null;
   }, [selectedReturnSale, activeLocations]);
 
+  const handleScannedReturnBarcode = (rawValue: string) => {
+    const code = rawValue.trim().toLowerCase();
+    setReturnScannerOpen(false);
+    if (!selectedReturnSale) {
+      setFeedback({ type: 'error', message: 'Select the original sale before scanning returned items.' });
+      return;
+    }
+    const item = selectedReturnSale.items.find((line) => (line.barcode ?? '').trim().toLowerCase() === code || line.sku.trim().toLowerCase() === code);
+    if (!item) {
+      setFeedback({ type: 'error', message: 'This barcode is not on the selected sale. No return was recorded.' });
+      return;
+    }
+    if (item.remainingReturnableQuantity <= 0) {
+      setFeedback({ type: 'error', message: 'This sale item has no remaining returnable quantity.' });
+      return;
+    }
+    setReturnDrafts((previous) => {
+      const current = previous[item.id];
+      return {
+        ...previous,
+        [item.id]: {
+          selected: true,
+          quantity: current?.quantity || String(roundQuantity(item.remainingReturnableQuantity)),
+          restockQuantity: current?.restockQuantity || (item.productType === 'service' ? '0' : String(roundQuantity(item.remainingReturnableQuantity))),
+          restockLocationId: current?.restockLocationId || activeLocations[0]?.id || '',
+          conditionNotes: current?.conditionNotes || '',
+        },
+      };
+    });
+    setFeedback({ type: 'success', message: `${item.productName} selected for return. Review the quantity and restock details before confirming.` });
+  };
+
   const selectedRefundSale = useMemo(
     () => refundEligibleSales.find((s) => s.id === refundSaleId) ?? null,
     [refundEligibleSales, refundSaleId]
@@ -235,6 +270,13 @@ export function SalesReturnsPanel({
   );
 
   // Return items payload & live preview
+  const returnScannerControl = selectedReturnSale ? (
+    <div className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-blue-100 bg-blue-50/60 p-3">
+      <div><p className="text-xs font-semibold text-slate-800">Scan returned products</p><p className="text-[11px] text-slate-600">Scanning selects the matching item from this sale. Review quantities before saving.</p></div>
+      <button type="button" onClick={() => setReturnScannerOpen(true)} className="inline-flex items-center gap-1.5 rounded-md bg-blue-700 px-3 py-2 text-xs font-semibold text-white"><ScanLine className="h-4 w-4"/>Scan item</button>
+    </div>
+  ) : null;
+
   const returnPreview = useMemo(() => {
     if (!selectedReturnSale) {
       return {
@@ -756,6 +798,8 @@ export function SalesReturnsPanel({
 
             {selectedReturnSale && (
               <>
+                {returnScannerControl}
+                {returnScannerOpen && <BarcodeScanner onClose={() => setReturnScannerOpen(false)} onDetected={handleScannedReturnBarcode} title="Scan returned product"/>}
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                   <div className="p-3 rounded-md border border-slate-200 bg-slate-50/60">
                     <div className="text-[11px] text-slate-500">Sale Total</div>
