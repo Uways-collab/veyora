@@ -28,8 +28,8 @@ export function BarcodeLabelPrintButton({ value, productName, variantName }: Bar
     const popup = window.open('', '_blank', 'width=600,height=700');
     if (!popup) return;
     const labels = Array.from({ length: count }, () => `<article class="label"><strong>${escapeHtml(productName)}</strong><span>${escapeHtml(variantName)}</span>${svgRef.current!.outerHTML}</article>`).join('');
-    popup.document.write(`<!doctype html><html><head><title>Barcode labels</title><style>@page{size:auto;margin:8mm}body{font-family:Arial,sans-serif;margin:0}.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8mm}.label{border:1px dashed #bbb;padding:5mm;text-align:center;break-inside:avoid}.label strong,.label span{display:block;font-size:11px;margin-bottom:3px}.label svg{max-width:100%;height:auto}@media print{.label{border:0}}</style></head><body><main class="grid">${labels}</main><script>window.onload=()=>{window.print();window.onafterprint=()=>window.close()}</script></body></html>`);
-    popup.document.close();
+    popup.document.write(`<!doctype html><html><head><title>Barcode labels</title><style>@page{size:auto;margin:8mm}body{font-family:Arial,sans-serif;margin:0}.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8mm}.label{border:1px dashed #bbb;padding:5mm;text-align:center;break-inside:avoid}.label strong,.label span{display:block;font-size:11px;margin-bottom:3px}.label svg{max-width:100%;height:auto}@media print{.label{border:0}}</style></head><body><main class="grid">${labels}</main></body></html>`);
+    popup.document.close();\n    popup.focus();\n    popup.onafterprint = () => popup.close();\n    popup.print();
   };
 
   if (!value) return <span className="text-[11px] text-slate-400">Add barcode first</span>;
