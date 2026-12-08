@@ -64,7 +64,6 @@ function createAttributeDrafts(attributes: Record<string, string>): AttributeDra
 export function ProductVariantsPanel({
   organisationId,
   product,
-  barcodeEnabled,
   allProducts,
   variants,
   currencyCode,
@@ -381,7 +380,7 @@ export function ProductVariantsPanel({
 
   return (
     <div className="space-y-4">
-      {barcodeEnabled && barcodeCameraOpen && <BarcodeCameraScanner onDetected={handleBarcodeDetected} onClose={() => setBarcodeCameraOpen(false)} />}
+      {barcodeCameraOpen && <BarcodeCameraScanner onDetected={handleBarcodeDetected} onClose={() => setBarcodeCameraOpen(false)} />}
       {!canManage && (
         <div className="bg-slate-100/80 border border-slate-200 rounded-lg px-4 py-3 text-xs text-slate-700">
           Read-only access: your current workspace role can view product variants, while only Owners, Admins, and Managers can create, edit, archive, or restore variants.
