@@ -25,6 +25,8 @@ begin
   select pg_get_functiondef('private.enforce_membership_plan_limit()'::regprocedure) into v_member_fn;
   if position('count(distinct m.user_id)' in lower(v_member_fn))=0
      or position('business_owner.user_id = v_owner_id' in v_member_fn)=0
+     or position('v_pending_invites' in lower(v_member_fn))=0
+     or position('v_email_has_reserved_invitation' in lower(v_member_fn))=0
      or position('for update' in lower(v_member_fn))=0 then
     raise exception 'FAIL: membership seat enforcement must count unique users across owner businesses and serialize changes'; end if;
 
