@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { ArrowRight, BookOpen, CheckCircle2, Circle, Search, ShieldAlert } from 'lucide-react';
+import { ArrowRight, BookOpen, CheckCircle2, Circle, Play, Search, ShieldAlert } from 'lucide-react';
 import { useAuth } from '../../core/auth/AuthContext';
 import type { ModuleId } from '../../core/types/domain';
 import { getSupabaseClient } from '../../core/supabase/client';
@@ -123,10 +123,8 @@ export function GuidedTour({ onSelectModule }: { onSelectModule: (moduleId: Modu
     const target = document.querySelector<HTMLElement>(`[data-tour="module-${lessons[step].module}"]`);
     if (!target) return;
     target.classList.add('ring-2', 'ring-blue-500', 'ring-offset-2', 'relative', 'z-[75]');
-    target.setAttribute('aria-describedby', 'veltro-tour-target-label');
     return () => {
       target.classList.remove('ring-2', 'ring-blue-500', 'ring-offset-2', 'relative', 'z-[75]');
-      target.removeAttribute('aria-describedby');
     };
   }, [open, step, lessons]);
 
@@ -180,16 +178,6 @@ export function GuidedTour({ onSelectModule }: { onSelectModule: (moduleId: Modu
     const nextStatus: TourStatus = nextCompleted.length === lessons.length ? 'completed' : 'in_progress';
     setStatus(nextStatus);
     void persist(nextStatus, nextStep, nextCompleted);
-  };
-
-  const pause = () => {
-    setOpen(false);
-    setDismissed(true);
-    try { if (dismissedKey) window.localStorage.setItem(dismissedKey, '1'); } catch { /* storage is optional */ }
-    setShowContents(false);
-    const nextStatus: TourStatus = completed.length === lessons.length ? 'completed' : completed.length ? 'in_progress' : 'not_started';
-    setStatus(nextStatus);
-    void persist(nextStatus, step, completed);
   };
 
   const skip = () => {
