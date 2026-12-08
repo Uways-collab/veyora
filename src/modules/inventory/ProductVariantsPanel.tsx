@@ -29,6 +29,7 @@ import {
 interface ProductVariantsPanelProps {
   organisationId: string;
   product: InventoryProductRecord;
+  barcodeEnabled: boolean;
   allProducts: InventoryProductRecord[];
   variants: InventoryVariantRecord[];
   currencyCode: string;
@@ -63,6 +64,7 @@ function createAttributeDrafts(attributes: Record<string, string>): AttributeDra
 export function ProductVariantsPanel({
   organisationId,
   product,
+  barcodeEnabled,
   allProducts,
   variants,
   currencyCode,
@@ -379,7 +381,7 @@ export function ProductVariantsPanel({
 
   return (
     <div className="space-y-4">
-      {barcodeCameraOpen && <BarcodeCameraScanner onDetected={handleBarcodeDetected} onClose={() => setBarcodeCameraOpen(false)} />}
+      {barcodeEnabled && barcodeCameraOpen && <BarcodeCameraScanner onDetected={handleBarcodeDetected} onClose={() => setBarcodeCameraOpen(false)} />}
       {!canManage && (
         <div className="bg-slate-100/80 border border-slate-200 rounded-lg px-4 py-3 text-xs text-slate-700">
           Read-only access: your current workspace role can view product variants, while only Owners, Admins, and Managers can create, edit, archive, or restore variants.
@@ -823,9 +825,9 @@ export function ProductVariantsPanel({
                         placeholder="Scan or enter barcode"
                         className="min-w-0 flex-1 h-9 px-3 rounded-md border border-slate-300 font-mono text-xs text-slate-900 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
                       />
-                      <button type="button" onClick={() => setBarcodeCameraOpen(true)} className="inline-flex shrink-0 items-center gap-1.5 rounded-md border border-slate-300 px-3 text-xs font-medium text-slate-700 hover:bg-slate-50">
+                      {barcodeEnabled && <button type="button" onClick={() => setBarcodeCameraOpen(true)} className="inline-flex shrink-0 items-center gap-1.5 rounded-md border border-slate-300 px-3 text-xs font-medium text-slate-700 hover:bg-slate-50">
                         <Camera className="h-3.5 w-3.5" /> Scan
-                      </button>
+                      </button>}
                     </div>
                     <p className="text-[11px] text-slate-500">
                       Unique per organisation when provided.
