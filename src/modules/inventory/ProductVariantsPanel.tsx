@@ -9,6 +9,7 @@ import {
   Plus,
   RotateCcw,
   Search,
+  ScanLine,
   Trash2,
   X,
 } from 'lucide-react';
@@ -79,6 +80,7 @@ export function ProductVariantsPanel({
   const [formVariantName, setFormVariantName] = useState('');
   const [formSku, setFormSku] = useState('');
   const [formBarcode, setFormBarcode] = useState('');
+  const [barcodeScannerOpen, setBarcodeScannerOpen] = useState(false);
   const [formUnit, setFormUnit] = useState('piece');
   const [formCostPrice, setFormCostPrice] = useState('0.00');
   const [formSellingPrice, setFormSellingPrice] = useState('0.00');
@@ -619,7 +621,7 @@ export function ProductVariantsPanel({
                         {variant.sku}
                       </td>
                       <td className="py-3 px-4 font-mono text-[11px] text-slate-500 whitespace-nowrap">
-                        {variant.barcode ?? '—'}
+                        <div className="flex items-center gap-2">{variant.barcode ?? '—'}<BarcodeLabelPrintButton value={variant.barcode} productName={product.name} variantName={variant.variantName}/></div>
                       </td>
                       <td className="py-3 px-4 text-slate-700 whitespace-nowrap">
                         {formatUnitOfMeasureLabel(variant.unitOfMeasure)}
@@ -722,6 +724,8 @@ export function ProductVariantsPanel({
       </section>
 
       {/* Create / Edit Variant Modal */}
+      {barcodeScannerOpen && <BarcodeScanner onClose={() => setBarcodeScannerOpen(false)} onDetected={(value) => { setFormBarcode(value); setBarcodeScannerOpen(false); }} />}
+
       {modalOpen && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center p-4"
@@ -804,15 +808,15 @@ export function ProductVariantsPanel({
                     <label htmlFor="variant-barcode" className="block text-xs font-medium text-slate-700">
                       Barcode (Optional)
                     </label>
-                    <input
+                    <div className="flex gap-2"><input
                       id="variant-barcode"
                       type="text"
                       maxLength={80}
                       value={formBarcode}
                       onChange={(e) => setFormBarcode(e.target.value)}
-                      placeholder="Leave blank if none"
-                      className="w-full h-9 px-3 rounded-md border border-slate-300 font-mono text-xs text-slate-900 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
-                    />
+                      placeholder="Scan or enter barcode"
+                      className="min-w-0 flex-1 h-9 px-3 rounded-md border border-slate-300 font-mono text-xs text-slate-900 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
+                    /><button type="button" onClick={() => setBarcodeScannerOpen(true)} className="inline-flex items-center gap-1 rounded-md border border-slate-200 px-2 text-xs text-slate-700"><ScanLine className="h-4 w-4"/>Scan</button></div>
                     <p className="text-[11px] text-slate-500">
                       Unique per organisation when provided.
                     </p>
