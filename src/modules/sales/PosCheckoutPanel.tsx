@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
   CheckCircle2,
+  Camera,
   CreditCard,
   Loader2,
   MapPin,
@@ -87,6 +88,7 @@ export function PosCheckoutPanel({
 
   const [selectedLocationId, setSelectedLocationId] = useState<string>('');
   const [searchQuery, setSearchQuery] = useState('');
+  const [barcodeCameraOpen, setBarcodeCameraOpen] = useState(false);
   const [categoryFilter, setCategoryFilter] = useState<string>('all');
   const [typeFilter, setTypeFilter] = useState<'all' | 'physical' | 'service'>('all');
 
@@ -434,6 +436,18 @@ export function PosCheckoutPanel({
     });
   };
 
+  const handleBarcodeDetected = useCallback((value: string) => {
+    const normalized = value.trim().toLowerCase();
+    const match = catalogItems.find((item) => (item.barcode ?? '').trim().toLowerCase() === normalized || item.sku.trim().toLowerCase() === normalized);
+    setBarcodeCameraOpen(false);
+    if (!match) {
+      setFormError(`No product matches barcode "${value}". Add the barcode to the product variant first.`);
+      return;
+    }
+    handleAddToCart(match);
+    setSearchQuery('');
+  }, [catalogItems, handleAddToCart]);
+
   const handleUpdateCartQty = (variantId: string, rawQty: number) => {
     setFormError(null);
     if (!Number.isFinite(rawQty) || rawQty <= 0) {
@@ -713,6 +727,7 @@ export function PosCheckoutPanel({
 
   return (
     <div className="space-y-6">
+      {barcodeCameraOpen && <BarcodeCameraScanner onDetected={handleBarcodeDetected} onClose={() => setBarcodeCameraOpen(false)} />}
       {successMessage && (
         <section
           role="status"
@@ -851,6 +866,9 @@ export function PosCheckoutPanel({
                 aria-label="Search catalog by name, SKU, or barcode"
                 className="w-full pl-8 pr-3 py-1.5 rounded-md border border-slate-200 bg-white text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-600"
               />
+              <button type="button" onClick={() => setBarcodeCameraOpen(true)} className="mt-2 inline-flex items-center gap-1.5 rounded-md border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50">
+                <Camera className="h-3.5 w-3.5" /> Scan with camera
+              </button>
             </div>
 
             <div className="sm:col-span-3">
