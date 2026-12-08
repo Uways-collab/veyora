@@ -219,7 +219,7 @@ export function DashboardView({ onSelectModule, subscriptionLocked = false }: Da
         for (const item of validItems) {
           const quantity = Number(item.quantity) || 0;
           const unitPrice = Number(item.unit_price) || 0;
-          const unitCost = Number(item.unit_cost);
+          const unitCost = item.unit_cost == null ? Number.NaN : Number(item.unit_cost);
           productsSold += quantity;
           if (Number.isFinite(unitCost)) totalProfit += (unitPrice - unitCost) * quantity;
           const name = String(item.product_name ?? 'Product');
