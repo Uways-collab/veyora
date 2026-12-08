@@ -115,27 +115,17 @@ export function OperationalReportsPanel({ domain, canExport = false }: { domain:
   const filteredFinance = useMemo(() => financeLines.filter(line => dateInRange(line.finance_journal_entries.entry_date, from, to)), [financeLines, from, to]);
   const filteredExpenses = useMemo(() => expenses.filter(item => dateInRange(item.expenseDate, from, to)), [expenses, from, to]);
 
-  const saleTotals = useMemo(() => {
-    const gross = filteredSales.reduce((sum, s) => sum + s.totalAmount, 0);
-    const returns = filteredSales.reduce((sum, s) => sum + s.returnedAmount, 0);
-    const paid = filteredSales.reduce((sum, s) => sum + s.paidAmount, 0);
-    const outstanding = filteredSales.reduce((sum, s) => sum + s.outstandingAmount, 0);
-    const cost = filteredSales.reduce((sum, s) => sum + s.items.reduce((n, item) => n + Math.max(0, item.quantity - item.returnedQuantity) * item.unitCost, 0), 0);
-    return { gross, returns, net: gross - returns, paid, outstanding, margin: gross - returns - cost, cost };
-  }, [filteredSales]);
-
   const salesByDate = useMemo(() => trendByCurrency(filteredSales, s => s.soldAt, s => s.totalAmount - s.returnedAmount, s => s.currency || currency, 'Net sales'), [filteredSales, currency]);
   const purchaseByDate = useMemo(() => trendByCurrency(filteredPurchases, p => p.orderDate ?? p.createdAt, p => p.totalAmount, p => p.currencyCode || currency, 'Purchase value'), [filteredPurchases, currency]);
   const financeByDate = useMemo(() => { const revenue = new Map<string, number>(), expenses = new Map<string, number>(); for (const line of filteredFinance) { const day = line.finance_journal_entries.entry_date; const debit = Number(line.debit)||0, credit = Number(line.credit)||0; const movement = line.finance_ledger_accounts.normal_balance === 'credit' ? credit-debit : debit-credit; const target = line.finance_ledger_accounts.account_type === 'revenue' ? revenue : line.finance_ledger_accounts.account_type === 'expense' ? expenses : null; if (target) target.set(day,(target.get(day)??0)+movement); } return [{label:'Revenue',points:[...revenue].map(([date,value])=>({date,value})),barClass:'bg-blue-600'},{label:'Expenses',points:[...expenses].map(([date,value])=>({date,value})),barClass:'bg-amber-500'}]; }, [filteredFinance]);
 
   const purchaseTotals = useMemo(() => ({
-    spend: filteredPurchases.reduce((sum, p) => sum + p.totalAmount, 0),
     orders: filteredPurchases.length,
     received: filteredPurchases.filter(p => p.status === 'received').length,
     open: filteredPurchases.filter(p => p.status === 'ordered' || p.status === 'partially_received').length,
   }), [filteredPurchases]);
 
-  const expenseTotals = useMemo(() => { const recorded = filteredExpenses.filter(item => item.status === 'recorded'); const byCategory = new Map<string, { name: string; currency: string; amount: number }>(); recorded.forEach(item => { const currencyCode = item.currencyCode || 'NGN'; const key = item.categoryNameSnapshot + '::' + currencyCode; const current = byCategory.get(key); byCategory.set(key, { name: item.categoryNameSnapshot, currency: currencyCode, amount: (current?.amount ?? 0) + item.amount }); }); return { recorded, total: recorded.reduce((sum,item)=>sum+item.amount,0), voided: filteredExpenses.filter(item=>item.status==='voided').length, byCategory: [...byCategory.values()].sort((a,b)=>b.amount-a.amount) }; }, [filteredExpenses]);
+  const expenseTotals = useMemo(() => { const recorded = filteredExpenses.filter(item => item.status === 'recorded'); const byCategory = new Map<string, { name: string; currency: string; amount: number }>(); recorded.forEach(item => { const currencyCode = item.currencyCode || 'NGN'; const key = item.categoryNameSnapshot + '::' + currencyCode; const current = byCategory.get(key); byCategory.set(key, { name: item.categoryNameSnapshot, currency: currencyCode, amount: (current?.amount ?? 0) + item.amount }); }); return { recorded, voided: filteredExpenses.filter(item=>item.status==='voided').length, byCategory: [...byCategory.values()].sort((a,b)=>b.amount-a.amount) }; }, [filteredExpenses]);
   const expensesByDate = useMemo(() => trendByCurrency(expenseTotals.recorded, item => item.expenseDate, item => item.amount, item => item.currencyCode || currency, 'Expenses'), [expenseTotals.recorded, currency]);
 
   const financeTotals = useMemo(() => {
