@@ -45,7 +45,6 @@ import {
 
 interface PosCheckoutPanelProps {
   organisationId: string;
-  barcodeEnabled: boolean;
   currencyCode: string;
   activeRole: OrganisationRole | null;
   data: SalesModuleData;
@@ -65,7 +64,6 @@ function pickDefaultPaymentMethod(methods: PaymentMethodRecord[]): PaymentMethod
 
 export function PosCheckoutPanel({
   organisationId,
-  barcodeEnabled,
   currencyCode,
   activeRole,
   data,
@@ -384,7 +382,7 @@ export function PosCheckoutPanel({
     return data.sales.find((s) => s.id === lastCompletedSaleId) ?? null;
   }, [data.sales, lastCompletedSaleId]);
 
-  const handleAddToCart = (item: PosCatalogItem) => {
+  const handleAddToCart = useCallback((item: PosCatalogItem) => {
     setFormError(null);
     setSuccessMessage(null);
     setLastCompletedSaleId(null);
@@ -437,7 +435,7 @@ export function PosCheckoutPanel({
         i === idx ? { ...line, quantity: roundQuantity(line.quantity + 1) } : line
       );
     });
-  };
+  }, [selectedLocationId, stockByVariantId, cartQtyByVariant]);
 
   const handleBarcodeDetected = useCallback((value: string) => {
     const normalized = value.trim().toLowerCase();
@@ -730,7 +728,7 @@ export function PosCheckoutPanel({
 
   return (
     <div className="space-y-6">
-      {barcodeEnabled && barcodeCameraOpen && <BarcodeCameraScanner onDetected={handleBarcodeDetected} onClose={() => setBarcodeCameraOpen(false)} />}
+      {barcodeCameraOpen && <BarcodeCameraScanner onDetected={handleBarcodeDetected} onClose={() => setBarcodeCameraOpen(false)} />}
       {successMessage && (
         <section
           role="status"
@@ -869,9 +867,20 @@ export function PosCheckoutPanel({
                 aria-label="Search catalog by name, SKU, or barcode"
                 className="w-full pl-8 pr-3 py-1.5 rounded-md border border-slate-200 bg-white text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-600"
               />
-              {barcodeEnabled && <button type="button" onClick={() => setBarcodeCameraOpen(true)} className="mt-2 inline-flex items-center gap-1.5 rounded-md border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50">
-                <Camera className="h-3.5 w-3.5" /> Scan with camera
-              </button>}
+              <div className="mt-2 flex flex-col items-start gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => setBarcodeCameraOpen(true)}
+                  className="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-2 text-sm font-semibold text-blue-800 shadow-sm transition-colors hover:bg-blue-100 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:ring-offset-2"
+                  aria-label="Open camera to scan a product barcode"
+                >
+                  <Camera className="h-4 w-4" aria-hidden="true" />
+                  Scan barcode
+                </button>
+                <p className="text-[11px] text-slate-500">
+                  Use your camera, or connect a USB/Bluetooth scanner and scan into the search field. Press Enter to add the matching item.
+                </p>
+              </div>
             </div>
 
             <div className="sm:col-span-3">
