@@ -5,12 +5,13 @@ import {
   Landmark,
   ShoppingBag,
   ShoppingCart,
+  ReceiptText,
 } from 'lucide-react';
 import { useAuth } from '../../core/auth/AuthContext';
 import { InventoryReportsPanel } from './InventoryReportsPanel';
 import { OperationalReportsPanel } from './OperationalReportsPanel';
 
-type ReportDomainId = 'inventory' | 'sales' | 'purchases' | 'finance';
+type ReportDomainId = 'inventory' | 'sales' | 'purchases' | 'expenses' | 'finance';
 
 interface ReportDomainDefinition {
   id: ReportDomainId;
@@ -42,6 +43,12 @@ const REPORT_DOMAINS: ReportDomainDefinition[] = [
       'Live purchase-order, supplier-spend, order-status, and receiving summaries from recorded purchase records.',
   },
   {
+    id: 'expenses',
+    label: 'Expenses Reports',
+    status: 'active',
+    description: 'Live recorded and voided expenses, category and payment-method breakdowns, and spending trends.',
+  },
+  {
     id: 'finance',
     label: 'Finance Reports',
     status: 'active',
@@ -58,6 +65,8 @@ function getDomainIcon(id: ReportDomainId) {
       return ShoppingBag;
     case 'purchases':
       return ShoppingCart;
+    case 'expenses':
+      return ReceiptText;
     case 'finance':
       return Landmark;
   }
@@ -104,7 +113,7 @@ export function ReportsView({ canExport = false }: { canExport?: boolean }) {
       </section>
 
       {/* Report Domain Selector */}
-      <section aria-label="Report domains" className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+      <section aria-label="Report domains" className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
         {REPORT_DOMAINS.map((domain) => {
           const Icon = getDomainIcon(domain.id);
           const isSelected = selectedDomain === domain.id;
