@@ -36,8 +36,8 @@ const formatNaira = (value: number) => '₦' + value.toLocaleString('en-NG');
 
 function Brand() {
   return (
-    <a href="/" className="inline-flex items-center" aria-label="Veltro home">
-      <img src="https://res.cloudinary.com/mmhrp33c/image/upload/v1795765615/2a0b9d10-ea30-11f1-9c24-171f5719750a.png" alt="" className="h-10 w-10 shrink-0 object-contain" /><span className="ml-2 font-display text-lg font-bold tracking-tight text-[#10223c]">Veltro</span>
+    <a href="/" className="inline-flex items-center" aria-label="Veltro Biz home">
+      <img src="https://res.cloudinary.com/mmhrp33c/image/upload/v1795765615/2a0b9d10-ea30-11f1-9c24-171f5719750a.png" alt="" className="h-10 w-10 shrink-0 object-contain" /><span className="ml-2 font-display text-lg font-bold tracking-tight text-[#10223c]">Veltro Biz</span>
     </a>
   );
 }
