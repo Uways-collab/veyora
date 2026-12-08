@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { ArrowRight, BookOpen, CheckCircle2, Circle, HelpCircle, Play, Search, ShieldAlert } from 'lucide-react';
+import { ArrowRight, BookOpen, CheckCircle2, Circle, Search, ShieldAlert } from 'lucide-react';
 import { useAuth } from '../../core/auth/AuthContext';
 import type { ModuleId } from '../../core/types/domain';
 import { getSupabaseClient } from '../../core/supabase/client';
@@ -119,21 +119,20 @@ export function GuidedTour({ onSelectModule }: { onSelectModule: (moduleId: Modu
   }, [user?.id, activeOrganisation?.id, lessons.length, loadProgress]);
 
   useEffect(() => {
+    const openTraining = () => start(false);
+    window.addEventListener('veltro:open-training', openTraining);
+    return () => window.removeEventListener('veltro:open-training', openTraining);
+  }, [start]);
+
+  useEffect(() => {
     if (!open || !lessons[step]) return;
     const target = document.querySelector<HTMLElement>(`[data-tour="module-${lessons[step].module}"]`);
     if (!target) return;
     target.classList.add('ring-2', 'ring-blue-500', 'ring-offset-2', 'relative', 'z-[75]');
     target.setAttribute('aria-describedby', 'veltro-tour-target-label');
-    const marker = document.createElement('span');
-    marker.id = 'veltro-tour-target-label';
-    marker.textContent = '← THIS IS THE SECTION';
-    marker.setAttribute('role', 'note');
-    marker.className = 'absolute left-full top-1/2 z-[76] ml-3 -translate-y-1/2 whitespace-nowrap rounded-md bg-blue-700 px-2.5 py-1.5 text-[10px] font-bold tracking-wide text-white shadow-lg';
-    target.appendChild(marker);
     return () => {
       target.classList.remove('ring-2', 'ring-blue-500', 'ring-offset-2', 'relative', 'z-[75]');
       target.removeAttribute('aria-describedby');
-      marker.remove();
     };
   }, [open, step, lessons]);
 
@@ -211,13 +210,10 @@ export function GuidedTour({ onSelectModule }: { onSelectModule: (moduleId: Modu
 
   return (
     <>
-      <button type="button" onClick={() => start(false)} className="fixed bottom-5 right-5 z-40 inline-flex items-center gap-2 rounded-full bg-[#10223c] px-4 py-3 text-xs font-semibold text-white shadow-xl shadow-slate-950/20 hover:bg-[#1b3557] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500" aria-label="Open Veltro Training Centre">
-        <HelpCircle className="h-4 w-4" /> Help &amp; Training
-      </button>
       {open && current && (
         <>
-        <div className="fixed inset-0 z-[70] bg-slate-950/60" aria-hidden="true" />
-        <section role="dialog" aria-modal="true" aria-labelledby="veltro-training-title" className="fixed bottom-20 right-3 z-[80] flex max-h-[min(82vh,760px)] w-[min(31rem,calc(100vw-1.5rem))] flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl sm:bottom-24 sm:right-5">
+        <div className="fixed inset-0 z-[70] bg-slate-950/30" aria-hidden="true" />
+        <section role="dialog" aria-modal="true" aria-labelledby="veltro-training-title" className="fixed bottom-3 right-2 z-[80] flex max-h-[min(58vh,480px)] w-[min(24rem,calc(100vw-1rem))] flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl sm:bottom-5 sm:right-5">
           <header className="flex items-center justify-between gap-3 border-b border-slate-200 px-4 py-3">
             <div className="flex min-w-0 items-center gap-2 text-xs font-semibold text-slate-700"><BookOpen className="h-4 w-4 shrink-0 text-blue-700" /><span className="truncate">Veltro Training Centre · {activeOrganisation.business_type.replaceAll('_', ' ')}</span></div>
             <button type="button" onClick={skip} className="rounded-md border border-slate-300 px-3 py-1.5 text-[11px] font-semibold text-slate-700 hover:bg-slate-100">Skip tour</button>
@@ -245,32 +241,32 @@ export function GuidedTour({ onSelectModule }: { onSelectModule: (moduleId: Modu
               </div>
             </div>
           ) : (
-            <div className="min-h-0 flex-1 overflow-y-auto px-4 py-5">
+            <div className="min-h-0 flex-1 overflow-y-auto px-3 py-3">
               <div className="mb-3 flex items-center justify-between text-[11px] font-medium text-slate-500"><span>Lesson {step + 1} of {lessons.length}</span><span>{getModuleTitle(current.module)}</span></div>
               <div className="mb-2 inline-flex rounded-full bg-blue-50 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide text-blue-800">{current.section}</div>
-              <div className="mb-3 flex items-start gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2.5">
+              <div className="mb-2 flex items-start gap-2 rounded-lg border border-blue-200 bg-blue-50 px-2.5 py-2">
                 <span className="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-blue-700 text-[11px] font-bold text-white">1</span>
                 <p className="text-xs leading-5 text-blue-950"><strong>Look at the highlighted item:</strong> <strong>{getModuleTitle(current.module)}</strong> in your workspace menu. This lesson is explaining this section and what you should do inside it.</p>
               </div>
-              <h2 id="veltro-training-title" className="font-display text-xl font-bold tracking-tight text-[#10223c]">{current.title}</h2>
-              <p className="mt-2 text-sm leading-6 text-slate-600">{current.why}</p>
-              <div className="mt-4 rounded-xl border border-slate-200 bg-slate-50 p-3">
+              <h2 id="veltro-training-title" className="font-display text-base font-bold tracking-tight text-[#10223c]">{current.title}</h2>
+              <p className="mt-1 text-xs leading-5 text-slate-600">{current.why}</p>
+              <div className="mt-2 rounded-lg border border-slate-200 bg-slate-50 p-2.5">
                 <p className="text-xs font-semibold text-slate-800">Follow these steps</p>
                 <ol className="mt-2 list-decimal space-y-2 pl-5 text-xs leading-5 text-slate-600">{current.instructions.map((instruction, index) => <li key={index}>{instruction}</li>)}</ol>
               </div>
-              <div className="mt-3 rounded-xl border border-blue-100 bg-blue-50/70 p-3">
+              <div className="mt-2 rounded-lg border border-blue-100 bg-blue-50/70 p-2.5">
                 <p className="text-xs font-semibold text-blue-900">Your task</p>
                 <p className="mt-1 text-xs leading-5 text-blue-900">{current.practice}</p>
               </div>
-              {current.safety && <div className="mt-3 flex gap-2 rounded-xl border border-amber-200 bg-amber-50 p-3"><ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" /><p className="text-xs leading-5 text-amber-900">{current.safety}</p></div>}
-              <div className="mt-4 flex items-start gap-2 rounded-lg border border-slate-200 p-3">
+              {current.safety && <div className="mt-2 flex gap-2 rounded-lg border border-amber-200 bg-amber-50 p-2.5"><ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" /><p className="text-xs leading-5 text-amber-900">{current.safety}</p></div>}
+              <div className="mt-2 flex items-start gap-2 rounded-lg border border-slate-200 p-2.5">
                 <input id="training-confirm" type="checkbox" checked={isCurrentDone} onChange={markComplete} disabled={isCurrentDone} className="mt-0.5 h-4 w-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500" />
                 <label htmlFor="training-confirm" className="text-xs leading-5 text-slate-700">I have carried out this task or reviewed the full workflow as instructed. Mark this lesson complete.</label>
               </div>
               <p className="mt-2 text-[10px] leading-4 text-slate-400">Progress is recorded for this user in this workspace. Some actions require a permitted role, a paid feature or a real business transaction; follow the safety notes and never create false records.</p>
             </div>
           )}
-          <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 bg-slate-50 px-4 py-3">
+          <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 bg-slate-50 px-3 py-2">
             <span className="text-[10px] text-slate-400">Follow the highlighted step to continue</span>
             <div className="flex items-center gap-2">
               {step < lessons.length - 1
