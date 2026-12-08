@@ -1,9 +1,10 @@
 import {
   ArrowRight, BarChart3, Barcode, Boxes, Building2, Check, ChevronRight,
   ClipboardList, FileText, Hotel, PackageCheck, ScanLine, ShieldCheck,
-  ShoppingBag, Sparkles, Truck, Users, Wallet, Utensils, CarFront,
+  ShoppingBag, Sparkles, Truck, Users, Wallet, Utensils, CarFront, Moon, Sun,
 } from 'lucide-react';
 import { useState } from 'react';
+import { useTheme } from '../../core/theme/ThemeProvider';
 
 const plans = [
   {
@@ -68,6 +69,7 @@ const industries = [
 
 export function LandingPage() {
   const [annual, setAnnual] = useState(false);
+  const { isDark, toggleTheme } = useTheme();
 
   return (
     <div className="min-h-screen overflow-hidden bg-white text-slate-900">
@@ -82,6 +84,10 @@ export function LandingPage() {
           </div>
           <div className="flex items-center gap-2 sm:gap-3">
             <a href="/login" className="rounded-xl px-3 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-100">Log in</a>
+            <button type="button" onClick={toggleTheme} aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'} title={isDark ? 'Switch to light mode' : 'Switch to dark mode'} className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 transition hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600">
+              {isDark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+            </button>
+
             <a href="/signup" className="inline-flex items-center gap-2 rounded-xl bg-[#10223c] px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-slate-950/10 transition hover:-translate-y-0.5 hover:bg-[#1b3557]">
               Get started <ArrowRight className="h-4 w-4" />
             </a>
@@ -111,6 +117,7 @@ export function LandingPage() {
                   Explore the platform <ChevronRight className="h-4 w-4" />
                 </a>
               </div>
+              <p className="mt-4 text-xs font-medium text-slate-500">Start with a 7-day free trial · No credit card required</p>
               <div className="mt-7 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs font-medium text-slate-500">
                 <span className="inline-flex items-center gap-2"><ShieldCheck className="h-4 w-4 text-teal-700" /> Organisation-based access</span>
                 <span className="inline-flex items-center gap-2"><Check className="h-4 w-4 text-teal-700" /> Built for teams and growing businesses</span>
@@ -248,6 +255,7 @@ export function LandingPage() {
               <p className="text-xs font-bold uppercase tracking-[0.2em] text-blue-700">Straightforward plans</p>
               <h2 className="mt-4 font-display text-3xl font-bold tracking-tight text-[#10223c] sm:text-5xl">Choose the room you need to grow.</h2>
               <p className="mt-5 text-sm leading-7 text-slate-600 sm:text-base">Select a plan based on your team size and the level of operational visibility you need.</p>
+              <p className="mt-2 text-xs font-semibold text-teal-700">Every plan starts with a 7-day free trial. No credit card required.</p>
               <div className="mt-7 inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-white p-1 shadow-sm">
                 <button type="button" onClick={() => setAnnual(false)} className={`rounded-lg px-4 py-2 text-xs font-semibold transition ${!annual ? 'bg-[#10223c] text-white' : 'text-slate-600 hover:bg-slate-100'}`}>Monthly</button>
                 <button type="button" onClick={() => setAnnual(true)} className={`rounded-lg px-4 py-2 text-xs font-semibold transition ${annual ? 'bg-[#10223c] text-white' : 'text-slate-600 hover:bg-slate-100'}`}>Yearly <span className="ml-1 text-teal-600">2 months free</span></button>
@@ -275,6 +283,34 @@ export function LandingPage() {
           </div>
         </section>
 
+
+        <section className="bg-white py-20 sm:py-24">
+          <div className="mx-auto grid max-w-7xl gap-12 px-5 sm:px-8 lg:grid-cols-[0.8fr_1.2fr]">
+            <div>
+              <p className="text-xs font-bold uppercase tracking-[0.2em] text-blue-700">Good to know</p>
+              <h2 className="mt-4 font-display text-3xl font-bold tracking-tight text-[#10223c] sm:text-4xl">A few things you may be wondering.</h2>
+              <p className="mt-5 max-w-md text-sm leading-7 text-slate-600">A clear picture of what getting started with Veltro looks like.</p>
+            </div>
+            <div className="divide-y divide-slate-200 border-y border-slate-200">
+              <details className="group py-5" open>
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-bold text-[#10223c]">Can I use Veltro on my phone? <ChevronRight className="h-4 w-4 shrink-0 transition group-open:rotate-90" /></summary>
+                <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-600">Yes. Veltro is designed to work across desktop and mobile browsers, so you can access your business workspace on the go.</p>
+              </details>
+              <details className="group py-5">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-bold text-[#10223c]">Can I give my team different levels of access? <ChevronRight className="h-4 w-4 shrink-0 transition group-open:rotate-90" /></summary>
+                <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-600">Yes. Veltro supports owner, manager and staff roles, with access shaped around each role's responsibilities.</p>
+              </details>
+              <details className="group py-5">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-bold text-[#10223c]">Which types of businesses can use Veltro? <ChevronRight className="h-4 w-4 shrink-0 transition group-open:rotate-90" /></summary>
+                <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-600">Veltro offers workspaces for retail and general businesses, car dealerships, restaurants, hotels, and logistics and distribution teams.</p>
+              </details>
+              <details className="group py-5">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-bold text-[#10223c]">Do I need a card to start? <ChevronRight className="h-4 w-4 shrink-0 transition group-open:rotate-90" /></summary>
+                <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-600">No. You can begin with the 7-day free trial without entering card details.</p>
+              </details>
+            </div>
+          </div>
+        </section>
         <section className="bg-white py-20 sm:py-24">
           <div className="mx-auto max-w-5xl rounded-3xl bg-[#10223c] px-6 py-12 text-center text-white shadow-xl shadow-slate-900/10 sm:px-12 sm:py-16">
             <p className="text-xs font-bold uppercase tracking-[0.2em] text-blue-300">Make the next move</p>
