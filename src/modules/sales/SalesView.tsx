@@ -660,7 +660,6 @@ export function SalesView({ onSelectModule }: SalesViewProps) {
       {activeTab === 'pos' && activeOrgId && (
         <PosCheckoutPanel
           organisationId={activeOrgId}
-          barcodeEnabled={['business', 'retail', 'wholesale', 'distribution', 'logistics', 'manufacturing'].includes(activeOrganisation?.business_type ?? '')}
           currencyCode={currencyCode}
           activeRole={activeRole}
           data={data}
