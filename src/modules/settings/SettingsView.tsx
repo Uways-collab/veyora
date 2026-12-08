@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
-import { CheckCircle2, Loader2, LogOut, RefreshCw, Users } from 'lucide-react';
+import { BookOpen, CheckCircle2, Loader2, LogOut, RefreshCw, Users } from 'lucide-react';
 import { useAuth } from '../../core/auth/AuthContext';
 import {
   BUSINESS_TYPE_OPTIONS,
@@ -361,6 +361,14 @@ export function SettingsView({ requestedTab }: SettingsViewProps) {
           <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
           <span>Sign Out</span>
         </button>
+      </section>
+
+      <section className="flex flex-col gap-2 rounded-lg border border-blue-100 bg-blue-50/60 p-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex items-start gap-3">
+          <BookOpen className="mt-0.5 h-4 w-4 shrink-0 text-blue-700" aria-hidden="true" />
+          <div><h2 className="text-sm font-semibold text-slate-900">Workspace Training Guide</h2><p className="mt-0.5 text-xs text-slate-600">Open the step-by-step guide for this business workspace whenever you need help learning a feature.</p></div>
+        </div>
+        <button type="button" onClick={() => window.dispatchEvent(new CustomEvent('veltro:open-training'))} className="inline-flex shrink-0 items-center justify-center gap-2 rounded-md bg-[#10223c] px-3 py-2 text-xs font-semibold text-white hover:bg-[#1b3557] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"><BookOpen className="h-3.5 w-3.5" /> Open training guide</button>
       </section>
 
       {/* Sub-navigation Tabs */}
