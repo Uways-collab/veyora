@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { ArrowRight, BookOpen, CheckCircle2, Circle, Play, Search, ShieldAlert } from 'lucide-react';
+import { ArrowRight, BookOpen, CheckCircle2, Circle, Search, ShieldAlert } from 'lucide-react';
 import { useAuth } from '../../core/auth/AuthContext';
 import type { ModuleId } from '../../core/types/domain';
 import { getSupabaseClient } from '../../core/supabase/client';
@@ -122,13 +122,13 @@ export function GuidedTour({ onSelectModule }: { onSelectModule: (moduleId: Modu
   useEffect(() => {
     if (!open || !lessons[step]) return;
     const moduleTarget = document.querySelector<HTMLElement>(`[data-tour="module-${lessons[step].module}"]`);
-    const target = moduleTarget ?? document.querySelector<HTMLElement>('[aria-label="Open navigation menu"]');
-    setMobileMenuStep(!moduleTarget && Boolean(target));
+    const visibleModuleTarget = moduleTarget && moduleTarget.getClientRects().length > 0 ? moduleTarget : null;
+    const target = visibleModuleTarget ?? document.querySelector<HTMLElement>('[aria-label="Open navigation menu"]');
+    setMobileMenuStep(!visibleModuleTarget && Boolean(target));
     if (!target) return;
     target.classList.add('ring-2', 'ring-blue-500', 'ring-offset-2', 'relative', 'z-[75]');
     return () => {
       target.classList.remove('ring-2', 'ring-blue-500', 'ring-offset-2', 'relative', 'z-[75]');
-      setMobileMenuStep(false);
     };
   }, [open, step, lessons]);
 
@@ -283,9 +283,6 @@ export function GuidedTour({ onSelectModule }: { onSelectModule: (moduleId: Modu
           </footer>
         </section>
         </>
-      )}
-      {!open && status !== 'completed' && !dismissed && (
-        <button type="button" onClick={() => start(false)} className="fixed bottom-20 right-5 z-40 inline-flex items-center gap-2 rounded-full border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 shadow-lg hover:bg-slate-50"><Play className="h-3.5 w-3.5" /> Resume training · {doneCount}/{lessons.length}</button>
       )}
     </>
   );
