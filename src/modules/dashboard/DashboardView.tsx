@@ -4,6 +4,8 @@ import {
   ArrowUpRight,
   BarChart3,
   CalendarDays,
+  CircleDollarSign,
+  ReceiptText,
   CheckCircle2,
   RefreshCw,
   Settings,
@@ -47,6 +49,8 @@ interface ChartSale { sold_at: string | null; total_amount: number | string; }
 interface DashboardMetrics {
   totalSales: number;
   orders: number;
+  productsSold: number;
+  todayProfit: number;
   inventoryItems: number;
   customers: number;
   currency: string;
@@ -55,6 +59,8 @@ interface DashboardMetrics {
 const EMPTY_METRICS: DashboardMetrics = {
   totalSales: 0,
   orders: 0,
+  productsSold: 0,
+  todayProfit: 0,
   inventoryItems: 0,
   customers: 0,
   currency: 'USD',
@@ -144,6 +150,8 @@ export function DashboardView({ onSelectModule, subscriptionLocked = false }: Da
   const [metricsError, setMetricsError] = useState<string | null>(null);
   const [recentSales, setRecentSales] = useState<RecentSale[]>([]);
   const [chartSales, setChartSales] = useState<ChartSale[]>([]);
+  const [topProducts, setTopProducts] = useState<Array<{ name: string; quantity: number }>>([]);
+  const [ongoingSale, setOngoingSale] = useState<RecentSale | null>(null);
   const [auditLogs, setAuditLogs] = useState<AuditLogEntry[]>([]);
   const [auditLoading, setAuditLoading] = useState(false);
   const [auditError, setAuditError] = useState<string | null>(null);
@@ -191,53 +199,52 @@ export function DashboardView({ onSelectModule, subscriptionLocked = false }: Da
       setMetricsLoading(true);
       setMetricsError(null);
       try {
-        const [salesResult, recentSalesResult, productsResult, customersResult] = await Promise.all([
-          supabase
-            .from('sales')
-            .select('total_amount, status, sold_at')
-            .eq('organization_id', organisationId)
-            .neq('status', 'cancelled'),
-          supabase
-            .from('sales')
-            .select('id, sale_number, customer_name, sold_at, total_amount, payment_status')
-            .eq('organization_id', organisationId)
-            .neq('status', 'cancelled')
-            .order('sold_at', { ascending: false })
-            .limit(5),
-          supabase
-            .from('products')
-            .select('id', { count: 'exact', head: true })
-            .eq('organization_id', organisationId)
-            .eq('is_active', true),
-          supabase
-            .from('customers')
-            .select('id', { count: 'exact', head: true })
-            .eq('organization_id', organisationId)
-            .eq('is_active', true),
+        const [salesResult, recentSalesResult, saleItemsResult, openSalesResult, productsResult, customersResult] = await Promise.all([
+          supabase.from('sales').select('id, total_amount, status, sold_at').eq('organization_id', organisationId).neq('status', 'cancelled'),
+          supabase.from('sales').select('id, sale_number, customer_name, sold_at, total_amount, payment_status, status').eq('organization_id', organisationId).neq('status', 'cancelled').order('sold_at', { ascending: false }).limit(5),
+          supabase.from('sale_items').select('sale_id, product_name_snapshot, product_name, quantity, unit_price, unit_cost_snapshot, unit_cost, cost_price').eq('organization_id', organisationId),
+          supabase.from('sales').select('id, sale_number, customer_name, sold_at, total_amount, payment_status, status').eq('organization_id', organisationId).in('status', ['draft', 'pending', 'open', 'in_progress']).order('sold_at', { ascending: false }).limit(1),
+          supabase.from('products').select('id', { count: 'exact', head: true }).eq('organization_id', organisationId).eq('is_active', true),
+          supabase.from('customers').select('id', { count: 'exact', head: true }).eq('organization_id', organisationId).eq('is_active', true),
         ]);
-        const failure = salesResult.error ?? recentSalesResult.error ?? productsResult.error ?? customersResult.error;
+        const failure = salesResult.error ?? recentSalesResult.error ?? saleItemsResult.error ?? openSalesResult.error ?? productsResult.error ?? customersResult.error;
         if (failure) throw failure;
         const salesRows = salesResult.data ?? [];
-        const totalSales = salesRows.reduce((sum, row) => {
-          const amount = Number(row.total_amount);
-          return sum + (Number.isFinite(amount) ? amount : 0);
-        }, 0);
+        const itemRows = saleItemsResult.data ?? [];
+        const today = new Date(); today.setHours(0, 0, 0, 0);
+        const todaySales = salesRows.filter((row) => row.sold_at && new Date(row.sold_at) >= today);
+        const todaySaleIds = new Set(todaySales.map((row) => row.id));
+        const todaysItems = itemRows.filter((row) => todaySaleIds.has(row.sale_id));
+        const productsByName = new Map<string, number>();
+        let productsSold = 0;
+        let todayProfit = 0;
+        for (const item of todaysItems) {
+          const quantity = Number(item.quantity) || 0;
+          const unitPrice = Number(item.unit_price) || 0;
+          const unitCost = Number(item.unit_cost_snapshot ?? item.unit_cost ?? item.cost_price) || 0;
+          productsSold += quantity;
+          todayProfit += (unitPrice - unitCost) * quantity;
+        }
+        for (const item of itemRows) {
+          const name = String(item.product_name_snapshot ?? item.product_name ?? 'Product');
+          productsByName.set(name, (productsByName.get(name) ?? 0) + (Number(item.quantity) || 0));
+        }
+        const bestSellers = [...productsByName.entries()].map(([name, quantity]) => ({ name, quantity })).sort((a, b) => b.quantity - a.quantity).slice(0, 5);
+        const totalSales = todaySales.reduce((sum, row) => sum + (Number(row.total_amount) || 0), 0);
         if (!cancelled) {
           setRecentSales((recentSalesResult.data ?? []) as RecentSale[]);
           setChartSales(salesRows as ChartSale[]);
-          setMetrics({
-            totalSales,
-            orders: salesRows.length,
-            inventoryItems: productsResult.count ?? 0,
-            customers: customersResult.count ?? 0,
-            currency: activeOrganisation?.base_currency ?? 'USD',
-          });
+          setTopProducts(bestSellers);
+          setOngoingSale((openSalesResult.data?.[0] as RecentSale | undefined) ?? null);
+          setMetrics({ totalSales, orders: todaySales.length, productsSold, todayProfit, inventoryItems: productsResult.count ?? 0, customers: customersResult.count ?? 0, currency: activeOrganisation?.base_currency ?? 'USD' });
         }
       } catch (error) {
         if (!cancelled) {
           setMetrics(EMPTY_METRICS);
           setRecentSales([]);
           setChartSales([]);
+          setTopProducts([]);
+          setOngoingSale(null);
           setMetricsError(error instanceof Error ? error.message : 'Unable to load workspace metrics.');
         }
       } finally {
@@ -249,6 +256,8 @@ export function DashboardView({ onSelectModule, subscriptionLocked = false }: Da
       setMetrics(EMPTY_METRICS);
       setRecentSales([]);
       setChartSales([]);
+      setTopProducts([]);
+      setOngoingSale(null);
       setMetricsLoading(false);
       setMetricsError(null);
       return () => { cancelled = true; };
@@ -258,11 +267,15 @@ export function DashboardView({ onSelectModule, subscriptionLocked = false }: Da
       setMetrics(EMPTY_METRICS);
       setRecentSales([]);
       setChartSales([]);
+      setTopProducts([]);
+      setOngoingSale(null);
       void loadMetrics(activeOrganisation.id);
     } else {
       setMetrics(EMPTY_METRICS);
       setRecentSales([]);
       setChartSales([]);
+      setTopProducts([]);
+      setOngoingSale(null);
       setMetricsError(null);
     }
     return () => { cancelled = true; };
@@ -343,10 +356,10 @@ export function DashboardView({ onSelectModule, subscriptionLocked = false }: Da
   }
 
   const metricCards = [
-    { id: 'total_sales', label: 'Total sales', value: formatMetricCurrency(metrics.totalSales, metrics.currency), hint: metrics.totalSales > 0 ? 'Recorded sales value' : 'No sales recorded yet', icon: Wallet, tone: 'bg-blue-50 text-blue-700', target: 'sales' as ModuleId },
-    { id: 'orders', label: 'Orders', value: metrics.orders.toLocaleString(), hint: metrics.orders > 0 ? 'Recorded transactions' : 'Orders will appear here', icon: ShoppingCart, tone: 'bg-cyan-50 text-cyan-700', target: 'sales' as ModuleId },
-    { id: 'inventory', label: 'Active products', value: metrics.inventoryItems.toLocaleString(), hint: metrics.inventoryItems > 0 ? 'Products in your catalogue' : 'Add your first product', icon: Package, tone: 'bg-violet-50 text-violet-700', target: 'inventory' as ModuleId },
-    { id: 'customers', label: 'Customers', value: metrics.customers.toLocaleString(), hint: metrics.customers > 0 ? 'Active customer records' : 'Build your customer list', icon: Users, tone: 'bg-emerald-50 text-emerald-700', target: 'customers' as ModuleId },
+    { id: 'total_sales', label: "Today's Sales", value: formatMetricCurrency(metrics.totalSales, metrics.currency), hint: 'Revenue recorded today', icon: ShoppingCart, tone: 'bg-blue-50 text-blue-700', target: 'sales' as ModuleId },
+    { id: 'orders', label: "Today's Orders", value: metrics.orders.toLocaleString(), hint: 'Completed sales today', icon: ReceiptText, tone: 'bg-cyan-50 text-cyan-700', target: 'sales' as ModuleId },
+    { id: 'products_sold', label: 'Products Sold', value: metrics.productsSold.toLocaleString(), hint: 'Units sold today', icon: Package, tone: 'bg-violet-50 text-violet-700', target: 'sales' as ModuleId },
+    { id: 'profit', label: "Today's Profit", value: formatMetricCurrency(metrics.todayProfit, metrics.currency), hint: 'Based on recorded item costs', icon: CircleDollarSign, tone: 'bg-emerald-50 text-emerald-700', target: 'finance' as ModuleId },
   ];
   const quickActions = [
     { label: 'New sale', detail: 'Record a customer sale', icon: ShoppingCart, target: 'sales' as ModuleId },
@@ -433,22 +446,20 @@ export function DashboardView({ onSelectModule, subscriptionLocked = false }: Da
         </article>
       </section>
 
-      <section className="grid grid-cols-1 gap-4 2xl:grid-cols-12">
-        <article aria-labelledby="recent-transactions-heading" className="min-w-0 overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-[0_2px_12px_rgba(15,23,42,0.035)] 2xl:col-span-7">
-          <div className="flex items-center justify-between gap-3 border-b border-slate-100 px-4 py-4 sm:px-5"><div><h2 id="recent-transactions-heading" className="text-sm font-bold text-slate-950">Recent transactions</h2><p className="mt-1 text-xs text-slate-500">Latest recorded sales in this workspace</p></div><button type="button" onClick={() => onSelectModule('sales')} className="shrink-0 text-xs font-semibold text-blue-700 hover:text-blue-800">View all <ArrowRight className="ml-1 inline h-3 w-3" /></button></div>
+      <section className="grid grid-cols-1 gap-4 xl:grid-cols-12">
+        <article aria-labelledby="recent-transactions-heading" className="min-w-0 overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-[0_2px_12px_rgba(15,23,42,0.035)] xl:col-span-4">
+          <div className="flex items-center justify-between gap-3 border-b border-slate-100 px-4 py-4 sm:px-5"><div><h2 id="recent-transactions-heading" className="text-sm font-bold text-slate-950">Recent Transactions</h2><p className="mt-1 text-xs text-slate-500">Latest recorded sales</p></div><button type="button" onClick={() => onSelectModule('sales')} className="shrink-0 text-xs font-semibold text-blue-700">View all <ArrowRight className="ml-1 inline h-3 w-3" /></button></div>
           <div className="divide-y divide-slate-100">
-            {recentSales.length === 0 ? <div className="px-5 py-10 text-center"><p className="text-xs font-semibold text-slate-700">{metricsLoading ? 'Loading transactions…' : 'No transactions yet'}</p><p className="mt-1 text-xs text-slate-400">{metricsError ?? 'Your real sales activity will appear here.'}</p></div>
-            : recentSales.map((sale) => <div key={sale.id} className="flex items-center gap-3 px-4 py-3.5 sm:px-5"><span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-700"><ShoppingCart className="h-4 w-4" /></span><div className="min-w-0 flex-1"><p className="truncate text-xs font-semibold text-slate-800">{sale.customer_name || 'Walk-in customer'}</p><p className="mt-0.5 truncate text-[10px] text-slate-400">{sale.sale_number || sale.id.slice(0, 8)} · {sale.sold_at ? formatTimestamp(sale.sold_at) : 'Date unavailable'}</p></div><div className="shrink-0 text-right"><p className="text-xs font-bold text-slate-900">{formatMetricCurrency(Number(sale.total_amount) || 0, metrics.currency)}</p><span className="mt-1 inline-flex rounded-full bg-emerald-50 px-2 py-0.5 text-[9px] font-semibold capitalize text-emerald-700">{sale.payment_status || 'Recorded'}</span></div></div>)}
+            {recentSales.length === 0 ? <div className="px-5 py-10 text-center text-xs text-slate-500">{metricsLoading ? 'Loading transactions…' : 'No transactions yet'}</div> : recentSales.slice(0, 5).map((sale) => <div key={sale.id} className="flex items-center gap-3 px-4 py-3 sm:px-5"><span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-700"><ShoppingCart className="h-4 w-4" /></span><div className="min-w-0 flex-1"><p className="truncate text-xs font-semibold text-slate-800">{sale.customer_name || 'Walk-in customer'}</p><p className="mt-0.5 truncate text-[10px] text-slate-400">{sale.sale_number || sale.id.slice(0, 8)} · {sale.sold_at ? formatTimestamp(sale.sold_at) : 'Date unavailable'}</p></div><div className="shrink-0 text-right"><p className="text-xs font-bold text-slate-900">{formatMetricCurrency(Number(sale.total_amount) || 0, metrics.currency)}</p><span className="mt-1 inline-flex rounded-full bg-emerald-50 px-2 py-0.5 text-[9px] font-semibold capitalize text-emerald-700">{sale.payment_status || 'Recorded'}</span></div></div>)}
           </div>
         </article>
-
-        <article aria-labelledby="workspace-activity-heading" className="min-w-0 overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-[0_2px_12px_rgba(15,23,42,0.035)] 2xl:col-span-5">
-          <div className="flex items-center justify-between gap-3 border-b border-slate-100 px-4 py-4 sm:px-5"><div><h2 id="workspace-activity-heading" className="text-sm font-bold text-slate-950">Workspace activity</h2><p className="mt-1 text-xs text-slate-500">Recent changes and actions</p></div>{canViewWorkspaceActivity && <button type="button" onClick={() => activeOrganisation && void loadLogs(activeOrganisation.id)} disabled={auditLoading} aria-label="Refresh workspace activity" className="rounded-lg border border-slate-200 p-2 text-slate-500 hover:bg-slate-50 disabled:opacity-50"><RefreshCw className={`h-3.5 w-3.5 ${auditLoading ? 'animate-spin' : ''}`} /></button>}</div>
-          {!canViewWorkspaceActivity ? <div className="px-5 py-10 text-center text-xs text-slate-500">Workspace activity is available to Owners and Admins.</div>
-          : auditLoading ? <div className="space-y-3 p-5"><div className="h-8 animate-pulse rounded-lg bg-slate-100" /><div className="h-8 animate-pulse rounded-lg bg-slate-100" /><div className="h-8 animate-pulse rounded-lg bg-slate-100" /></div>
-          : auditError ? <div className="p-5 text-xs text-amber-700">{auditErrorKind === 'missing_table' ? 'Activity history is not configured yet.' : auditError}</div>
-          : auditLogs.length === 0 ? <div className="px-5 py-10 text-center text-xs text-slate-500">No activity has been recorded yet.</div>
-          : <ul className="divide-y divide-slate-100">{auditLogs.slice(0, 6).map((entry) => <li key={entry.id} className="flex items-center justify-between gap-3 px-4 py-3.5 sm:px-5"><div className="min-w-0"><p className="truncate text-xs font-semibold text-slate-800">{entry.action.replace(/_/g, ' ')}</p><p className="mt-0.5 truncate text-[10px] capitalize text-slate-400">{entry.module} · {entry.entity_type}</p></div><time className="shrink-0 text-[10px] text-slate-400">{formatTimestamp(entry.created_at)}</time></li>)}</ul>}
+        <article aria-labelledby="top-products-heading" className="min-w-0 overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-[0_2px_12px_rgba(15,23,42,0.035)] xl:col-span-4">
+          <div className="border-b border-slate-100 px-4 py-4 sm:px-5"><h2 id="top-products-heading" className="text-sm font-bold text-slate-950">Top Products</h2><p className="mt-1 text-xs text-slate-500">Best sellers by units sold</p></div>
+          <div className="space-y-4 p-4 sm:p-5">{topProducts.length ? topProducts.map((product, index) => <div key={product.name} className="flex items-center gap-3"><span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-xs font-bold text-slate-600">{index + 1}</span><div className="min-w-0 flex-1"><div className="flex items-center justify-between gap-2"><p className="truncate text-xs font-semibold text-slate-800">{product.name}</p><span className="shrink-0 text-[10px] text-slate-500">{product.quantity} sold</span></div><div className="mt-2 h-1.5 overflow-hidden rounded-full bg-slate-100"><div className="h-full rounded-full bg-blue-600" style={{ width: (product.quantity / Math.max(1, topProducts[0].quantity) * 100) + '%' }} /></div></div></div>) : <div className="py-10 text-center text-xs text-slate-500">{metricsLoading ? 'Loading products…' : 'Product sales will appear here once you record sales.'}</div>}</div>
+        </article>
+        <article aria-labelledby="ongoing-sale-heading" className="min-w-0 overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-[0_2px_12px_rgba(15,23,42,0.035)] xl:col-span-4">
+          <div className="flex items-center justify-between border-b border-slate-100 px-4 py-4 sm:px-5"><div className="flex items-center gap-2"><span className={`h-2.5 w-2.5 rounded-full ${ongoingSale ? 'bg-emerald-500' : 'bg-slate-300'}`} /><h2 id="ongoing-sale-heading" className="text-sm font-bold text-slate-950">Ongoing Sale</h2></div><span className="text-[10px] text-slate-500">{ongoingSale ? 'In progress' : 'No active sale'}</span></div>
+          {ongoingSale ? <div className="p-4 sm:p-5"><p className="text-xs font-semibold text-slate-800">{ongoingSale.customer_name || 'Walk-in customer'}</p><p className="mt-1 text-[10px] text-slate-500">{ongoingSale.sale_number || ongoingSale.id.slice(0, 8)}</p><p className="mt-5 text-xl font-bold text-slate-950">{formatMetricCurrency(Number(ongoingSale.total_amount) || 0, metrics.currency)}</p><button type="button" onClick={() => onSelectModule('sales')} className="mt-4 w-full rounded-xl bg-blue-700 px-4 py-3 text-xs font-semibold text-white hover:bg-blue-800">Continue in Sales</button></div> : <div className="p-4 sm:p-5"><div className="flex min-h-[130px] flex-col items-center justify-center text-center"><ShoppingCart className="h-8 w-8 text-slate-300" /><p className="mt-3 text-xs font-semibold text-slate-700">No sale in progress</p><p className="mt-1 text-[10px] text-slate-500">Start a checkout whenever you're ready.</p></div><button type="button" onClick={() => onSelectModule('sales')} className="w-full rounded-xl bg-blue-700 px-4 py-3 text-xs font-semibold text-white hover:bg-blue-800">Start New Sale</button></div>}
         </article>
       </section>
     </div>
