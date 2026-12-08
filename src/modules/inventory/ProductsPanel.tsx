@@ -25,6 +25,7 @@ import {
 
 interface ProductsPanelProps {
   organisationId: string;
+  barcodeEnabled: boolean;
   products: InventoryProductRecord[];
   categories: InventoryCategoryRecord[];
   variants: InventoryVariantRecord[];
@@ -88,6 +89,7 @@ function buildCategorySelectOptions(
 
 export function ProductsPanel({
   organisationId,
+  barcodeEnabled,
   products,
   categories,
   variants,
@@ -325,6 +327,7 @@ export function ProductsPanel({
       <ProductVariantsPanel
         organisationId={organisationId}
         product={selectedProduct}
+        barcodeEnabled={barcodeEnabled}
         allProducts={products}
         variants={variants}
         currencyCode={currencyCode}
