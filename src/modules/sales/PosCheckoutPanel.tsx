@@ -11,12 +11,14 @@ import {
   Receipt,
   Search,
   ShoppingCart,
+  ScanLine,
   Trash2,
   User,
   UserCheck,
   X,
 } from 'lucide-react';
 import type { OrganisationRole } from '../../core/types/domain';
+import { BarcodeScanner } from '../shared/BarcodeScanner';
 import { searchCustomers } from '../customers/customersService';
 import type { CustomerRecord } from '../customers/customersTypes';
 import {
@@ -87,6 +89,7 @@ export function PosCheckoutPanel({
 
   const [selectedLocationId, setSelectedLocationId] = useState<string>('');
   const [searchQuery, setSearchQuery] = useState('');
+  const [barcodeScannerOpen, setBarcodeScannerOpen] = useState(false);
   const [categoryFilter, setCategoryFilter] = useState<string>('all');
   const [typeFilter, setTypeFilter] = useState<'all' | 'physical' | 'service'>('all');
 
@@ -823,7 +826,8 @@ export function PosCheckoutPanel({
 
           {/* Search & Filters */}
           <div className="px-5 py-3.5 border-b border-slate-200 bg-slate-50/70 grid grid-cols-1 sm:grid-cols-12 gap-3">
-            <div className="sm:col-span-6 relative">
+            <div className="sm:col-span-6 flex gap-2">
+              <div className="relative min-w-0 flex-1">
               <Search
                 className="h-3.5 w-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
                 aria-hidden="true"
@@ -851,6 +855,8 @@ export function PosCheckoutPanel({
                 aria-label="Search catalog by name, SKU, or barcode"
                 className="w-full pl-8 pr-3 py-1.5 rounded-md border border-slate-200 bg-white text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-600"
               />
+              </div>
+              <button type="button" onClick={() => setBarcodeScannerOpen(true)} className="inline-flex shrink-0 items-center gap-1.5 rounded-md border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50" aria-label="Open camera barcode scanner"><ScanLine className="h-4 w-4"/>Scan</button>
             </div>
 
             <div className="sm:col-span-3">
@@ -892,7 +898,15 @@ export function PosCheckoutPanel({
             </div>
           </div>
 
-          {/* Catalog Items */}
+          {barcodeScannerOpen && <BarcodeScanner onClose={() => setBarcodeScannerOpen(false)} onDetected={(value) => {
+        const normalized = value.trim().toLowerCase();
+        const match = catalogItems.find((item) => (item.barcode ?? '').trim().toLowerCase() === normalized || item.sku.trim().toLowerCase() === normalized);
+        setBarcodeScannerOpen(false);
+        if (match) handleAddToCart(match);
+        else setFormError(`No product matches barcode "${value}". Add this barcode to a product variant first.`);
+      }} />}
+
+      {/* Catalog Items */}
           {loading ? (
             <div className="p-5 grid grid-cols-1 sm:grid-cols-2 gap-3" aria-busy="true">
               {Array.from({ length: 6 }).map((_, idx) => (
