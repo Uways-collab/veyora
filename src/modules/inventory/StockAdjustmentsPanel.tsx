@@ -319,9 +319,7 @@ export function StockAdjustmentsPanel({
     }
 
     const enteredQty = Number(quantityInput);
-    const countedDelta = stockCountMode && currentBalance
-      ? enteredQty - currentBalance.quantity
-      : null;
+    const countedDelta = stockCountMode ? enteredQty - (currentBalance?.quantity ?? 0) : null;
     const numericQty = stockCountMode ? Math.abs(countedDelta ?? NaN) : enteredQty;
     if (quantityInput.trim() === '' || !Number.isFinite(numericQty) || numericQty <= 0) {
       setFormError('Quantity must be greater than zero.');
