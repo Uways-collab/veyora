@@ -739,7 +739,7 @@ export function ProductsPanel({
       {/* Create / Edit Product Modal */}
       {modalOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4"
           role="dialog"
           aria-modal="true"
           aria-labelledby="product-modal-title"
@@ -752,8 +752,8 @@ export function ProductsPanel({
             aria-hidden="true"
           />
 
-          <div className="relative z-10 w-full max-w-lg rounded-lg border border-slate-200 bg-white shadow-xl overflow-hidden">
-            <div className="px-6 py-4 border-b border-slate-200 flex items-center justify-between gap-4">
+          <div className="relative z-10 flex max-h-[calc(100dvh-1rem)] w-full max-w-lg flex-col overflow-hidden rounded-lg border border-slate-200 bg-white shadow-xl sm:max-h-[calc(100dvh-2rem)]">
+            <div className="px-4 py-3 sm:px-6 sm:py-4 border-b border-slate-200 flex shrink-0 items-center justify-between gap-4">
               <div>
                 <h3 id="product-modal-title" className="text-sm font-semibold text-slate-900">
                   {editingProduct ? 'Edit Product' : pendingCreatedProductId ? 'Finish Product Setup' : 'Create Product'}
@@ -773,7 +773,7 @@ export function ProductsPanel({
               </button>
             </div>
 
-            <form onSubmit={(e) => void handleSaveProduct(e)} className="p-6 space-y-4">
+            <form onSubmit={(e) => void handleSaveProduct(e)} className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-4 space-y-4 sm:p-6">
               <fieldset disabled={submitting} className="space-y-4">
                 <div className="space-y-1">
                   <label htmlFor="product-name" className="block text-xs font-medium text-slate-700">
