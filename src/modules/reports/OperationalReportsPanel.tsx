@@ -119,7 +119,7 @@ export function OperationalReportsPanel({ domain, canExport = false }: { domain:
   const filteredExpenses = useMemo(() => expenses.filter(item => dateInRange(item.expenseDate, from, to)), [expenses, from, to]);
 
   const salesByDate = useMemo(() => trendByCurrency(filteredSales, s => s.soldAt, s => s.totalAmount - s.returnedAmount, s => s.currency || currency, 'Net sales'), [filteredSales, currency]);
-  const purchaseByDate = useMemo(() => trendByCurrency(filteredPurchases, p => p.orderDate ?? p.createdAt, p => p.totalAmount, p => p.currencyCode || currency, 'Purchase value'), [filteredPurchases, currency]);
+  const purchaseByDate = useMemo(() => trendByCurrency(filteredPurchases, p => p.orderDate ?? p.createdAt ?? '', p => p.totalAmount, p => p.currencyCode || currency, 'Purchase value'), [filteredPurchases, currency]);
   const financeByDate = useMemo(() => { const revenue = new Map<string, number>(), expenses = new Map<string, number>(); for (const line of filteredFinance) { const day = line.finance_journal_entries.entry_date; const debit = Number(line.debit)||0, credit = Number(line.credit)||0; const movement = line.finance_ledger_accounts.normal_balance === 'credit' ? credit-debit : debit-credit; const target = line.finance_ledger_accounts.account_type === 'revenue' ? revenue : line.finance_ledger_accounts.account_type === 'expense' ? expenses : null; if (target) target.set(day,(target.get(day)??0)+movement); } return [{label:'Revenue',points:[...revenue].map(([date,value])=>({date,value})),barClass:'bg-blue-600'},{label:'Expenses',points:[...expenses].map(([date,value])=>({date,value})),barClass:'bg-amber-500'}]; }, [filteredFinance]);
 
   const purchaseTotals = useMemo(() => ({
