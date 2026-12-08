@@ -119,12 +119,6 @@ export function GuidedTour({ onSelectModule }: { onSelectModule: (moduleId: Modu
   }, [user?.id, activeOrganisation?.id, lessons.length, loadProgress]);
 
   useEffect(() => {
-    const openTraining = () => start(false);
-    window.addEventListener('veltro:open-training', openTraining);
-    return () => window.removeEventListener('veltro:open-training', openTraining);
-  }, [start]);
-
-  useEffect(() => {
     if (!open || !lessons[step]) return;
     const target = document.querySelector<HTMLElement>(`[data-tour="module-${lessons[step].module}"]`);
     if (!target) return;
@@ -206,6 +200,12 @@ export function GuidedTour({ onSelectModule }: { onSelectModule: (moduleId: Modu
     void persist('in_progress', step, completed);
   };
 
+  useEffect(() => {
+    const openTraining = () => start(false);
+    window.addEventListener('veltro:open-training', openTraining);
+    return () => window.removeEventListener('veltro:open-training', openTraining);
+  }, [start]);
+
   if (!ready || !user || !activeOrganisation || lessons.length === 0) return null;
 
   return (
@@ -213,7 +213,7 @@ export function GuidedTour({ onSelectModule }: { onSelectModule: (moduleId: Modu
       {open && current && (
         <>
         <div className="fixed inset-0 z-[70] bg-slate-950/30" aria-hidden="true" />
-        <section role="dialog" aria-modal="true" aria-labelledby="veltro-training-title" className="fixed bottom-3 right-2 z-[80] flex max-h-[min(58vh,480px)] w-[min(24rem,calc(100vw-1rem))] flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl sm:bottom-5 sm:right-5">
+        <section role="dialog" aria-modal="true" aria-labelledby="veltro-training-title" className="fixed bottom-3 right-2 z-[80] flex max-h-[min(46vh,360px)] sm:max-h-[min(58vh,480px)] w-[min(24rem,calc(100vw-1rem))] flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl sm:bottom-5 sm:right-5">
           <header className="flex items-center justify-between gap-3 border-b border-slate-200 px-4 py-3">
             <div className="flex min-w-0 items-center gap-2 text-xs font-semibold text-slate-700"><BookOpen className="h-4 w-4 shrink-0 text-blue-700" /><span className="truncate">Veltro Training Centre · {activeOrganisation.business_type.replaceAll('_', ' ')}</span></div>
             <button type="button" onClick={skip} className="rounded-md border border-slate-300 px-3 py-1.5 text-[11px] font-semibold text-slate-700 hover:bg-slate-100">Skip tour</button>
