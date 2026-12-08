@@ -59,3 +59,19 @@ Use the test-mode webhook signing secret first. The handler verifies Paystack's 
 ## Important
 
 A successful browser callback is not proof of payment. Veltro uses signed Paystack webhooks and server-side transaction verification as the source of truth. No card details or authorization codes are stored in Veltro's database.
+
+
+## Shared account quotas
+
+Monthly and annual plans use the same account-wide quotas:
+
+| Plan | Businesses | Shared users | Locations |
+|---|---:|---:|---:|
+| Starter | 1 | 2 | 1 |
+| Standard | 3 | 5 | 3 |
+| Premium | 10 | 15 | 10 |
+| Enterprise | Custom | Custom | Custom |
+
+The Owner account is the quota boundary. A user who belongs to multiple businesses owned by the same account consumes one shared user seat, not one seat per membership. Active locations are counted across all active businesses. Pending invitations reserve one seat per unique email across the account until they expire, are revoked, or are converted into a membership. A verified membership insertion remains guarded by the database trigger.
+
+The Subscription & Billing screen displays active business usage, allocated shared users (including pending invitations), and active locations. The database enforces the same quotas for direct membership/location writes and reactivation, so client-side checks are only informational.
