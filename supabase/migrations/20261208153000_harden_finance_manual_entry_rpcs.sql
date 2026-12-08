@@ -30,7 +30,7 @@ begin
     raise exception 'Not authorised for Finance in this organisation' using errcode = '42501';
   end if;
 
-  if p_amount is null or p_amount <= 0 or p_movement not in ('deposit', 'withdrawal') then
+  if p_amount is null or p_amount <= 0 or p_movement is null or p_movement not in ('deposit', 'withdrawal') then
     raise exception 'Invalid cash movement';
   end if;
 
@@ -178,21 +178,28 @@ begin
     raise exception 'Transfer requires two different accounts and a positive amount';
   end if;
 
+  -- Lock both accounts in a stable order to avoid opposite-direction transfer deadlocks.
+  perform 1
+  from public.finance_accounts
+  where organization_id = p_organization_id
+    and id in (p_from_account_id, p_to_account_id)
+    and is_active
+  order by id
+  for update;
+
   select *
   into v_from
   from public.finance_accounts
   where organization_id = p_organization_id
     and id = p_from_account_id
-    and is_active
-  for update;
+    and is_active;
 
   select *
   into v_to
   from public.finance_accounts
   where organization_id = p_organization_id
     and id = p_to_account_id
-    and is_active
-  for update;
+    and is_active;
 
   if v_from.id is null or v_to.id is null then
     raise exception 'Both financial accounts must be active';
