@@ -7,6 +7,8 @@ import {
   ChevronRight,
   LogOut,
   Menu,
+  Moon,
+  Sun,
   Settings,
   UserCircle2,
   Users,
@@ -18,6 +20,7 @@ import { formatCurrencyDisplay } from '../../core/constants/businessOptions';
 import { getModuleById } from '../../core/modules/registry';
 import type { ModuleId } from '../../core/types/domain';
 import type { SettingsTab } from '../../modules/settings/SettingsView';
+import { useTheme } from '../../core/theme/ThemeProvider';
 
 interface TopBarProps {
   activeModule: ModuleId;
@@ -54,6 +57,7 @@ export function TopBar({
   } = useAuth();
 
   const currentModule = getModuleById(activeModule);
+  const { isDark, toggleTheme } = useTheme();
   const [switcherOpen, setSwitcherOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
@@ -253,6 +257,16 @@ export function TopBar({
             )}
           </div>
         )}
+
+        <button
+          type="button"
+          onClick={toggleTheme}
+          aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+          title={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+          className="flex h-8 w-8 items-center justify-center rounded-md border border-slate-200 bg-white text-slate-600 transition-colors hover:bg-slate-50 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+        >
+          {isDark ? <Sun className="h-4 w-4" aria-hidden="true" /> : <Moon className="h-4 w-4" aria-hidden="true" />}
+        </button>
 
         {/* Notifications Menu */}
         <div className="relative" ref={notifRef}>
