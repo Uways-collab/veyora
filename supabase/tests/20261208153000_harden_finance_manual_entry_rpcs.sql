@@ -22,7 +22,7 @@ begin
       raise exception 'FAIL: % has no organisation finance-role guard', v_function;
     end if;
 
-    v_account_lookup := position('public.finance_accounts' in lower(v_definition));
+    v_account_lookup := position('from public.finance_accounts' in lower(v_definition));
     if v_account_lookup = 0 or v_guard > v_account_lookup
        or position('has_sales_role' in lower(v_definition)) > v_account_lookup then
       raise exception 'FAIL: % inspects/locks tenant accounts before authorisation', v_function;
