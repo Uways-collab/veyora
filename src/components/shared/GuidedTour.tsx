@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { ArrowLeft, ArrowRight, BookOpen, CheckCircle2, Circle, HelpCircle, Pause, Play, Search, ShieldAlert } from 'lucide-react';
+import { ArrowRight, BookOpen, CheckCircle2, Circle, HelpCircle, Play, Search, ShieldAlert } from 'lucide-react';
 import { useAuth } from '../../core/auth/AuthContext';
 import type { ModuleId } from '../../core/types/domain';
 import { getSupabaseClient } from '../../core/supabase/client';
@@ -25,6 +25,8 @@ export function GuidedTour({ onSelectModule }: { onSelectModule: (moduleId: Modu
   const [ready, setReady] = useState(false);
   const [search, setSearch] = useState('');
   const [showContents, setShowContents] = useState(false);
+  const [dismissed, setDismissed] = useState(false);
+  const dismissedKey = user && activeOrganisation ? `veltro-training-dismissed:${user.id}:${activeOrganisation.id}` : '';
 
   const loadProgress = useCallback(async (): Promise<SavedProgress | null> => {
     if (!user || !activeOrganisation) return null;
@@ -85,6 +87,9 @@ export function GuidedTour({ onSelectModule }: { onSelectModule: (moduleId: Modu
         local = raw ? JSON.parse(raw) as SavedProgress : null;
       } catch { local = null; }
       const hasCurrentVersion = local?.tour_version === TRAINING_VERSION;
+      let wasDismissed = false;
+      try { wasDismissed = window.localStorage.getItem(`veltro-training-dismissed:${user.id}:${activeOrganisation.id}`) === '1'; } catch { /* storage is optional */ }
+      setDismissed(wasDismissed);
       const dbHasCurrentVersion = (saved?.current_step ?? 0) >= TRAINING_STEP_OFFSET;
       const dbCompletedCount = dbHasCurrentVersion
         ? Math.min(Math.max((saved?.current_step ?? TRAINING_STEP_OFFSET) - TRAINING_STEP_OFFSET, 0), lessons.length)
@@ -104,7 +109,9 @@ export function GuidedTour({ onSelectModule }: { onSelectModule: (moduleId: Modu
       setCompleted(nextCompleted);
       setStatus(allDone ? 'completed' : nextCompleted.length > 0 ? 'in_progress' : 'not_started');
       setStep(resumeIndex);
-      setOpen(!allDone);
+      // Auto-open only once for a genuinely new user/workspace. A paused or skipped tour
+      // must never interrupt later logins; users can reopen it from Help & Training.
+      setOpen(!allDone && !wasDismissed && !saved && !local);
       setReady(true);
     }
     void load();
@@ -114,8 +121,8 @@ export function GuidedTour({ onSelectModule }: { onSelectModule: (moduleId: Modu
   useEffect(() => {
     if (!open || !lessons[step]) return;
     const target = document.querySelector<HTMLElement>(`[data-tour="module-${lessons[step].module}"]`);
-    target?.classList.add('ring-2', 'ring-blue-500', 'ring-offset-2', 'relative', 'z-40');
-    return () => target?.classList.remove('ring-2', 'ring-blue-500', 'ring-offset-2', 'relative', 'z-40');
+    target?.classList.add('ring-2', 'ring-blue-500', 'ring-offset-2', 'relative', 'z-[75]');
+    return () => target?.classList.remove('ring-2', 'ring-blue-500', 'ring-offset-2', 'relative', 'z-[75]');
   }, [open, step, lessons]);
 
   const current = lessons[step];
@@ -159,6 +166,8 @@ export function GuidedTour({ onSelectModule }: { onSelectModule: (moduleId: Modu
     }
     setStep(nextStep);
     setOpen(true);
+    setDismissed(false);
+    try { if (dismissedKey) window.localStorage.removeItem(dismissedKey); } catch { /* storage is optional */ }
     setShowContents(false);
     const module = lessons[nextStep]?.module;
     if (module) onSelectModule(module);
@@ -170,10 +179,20 @@ export function GuidedTour({ onSelectModule }: { onSelectModule: (moduleId: Modu
 
   const pause = () => {
     setOpen(false);
+    setDismissed(true);
+    try { if (dismissedKey) window.localStorage.setItem(dismissedKey, '1'); } catch { /* storage is optional */ }
     setShowContents(false);
     const nextStatus: TourStatus = completed.length === lessons.length ? 'completed' : completed.length ? 'in_progress' : 'not_started';
     setStatus(nextStatus);
     void persist(nextStatus, step, completed);
+  };
+
+  const skip = () => {
+    setOpen(false);
+    setDismissed(true);
+    setShowContents(false);
+    try { if (dismissedKey) window.localStorage.setItem(dismissedKey, '1'); } catch { /* storage is optional */ }
+    void persist('in_progress', step, completed);
   };
 
   if (!ready || !user || !activeOrganisation || lessons.length === 0) return null;
@@ -184,10 +203,12 @@ export function GuidedTour({ onSelectModule }: { onSelectModule: (moduleId: Modu
         <HelpCircle className="h-4 w-4" /> Help &amp; Training
       </button>
       {open && current && (
-        <section role="dialog" aria-modal="false" aria-labelledby="veltro-training-title" className="fixed bottom-20 right-3 z-[80] flex max-h-[min(82vh,760px)] w-[min(31rem,calc(100vw-1.5rem))] flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl sm:bottom-24 sm:right-5">
+        <>
+        <div className="fixed inset-0 z-[70] bg-slate-950/60" aria-hidden="true" />
+        <section role="dialog" aria-modal="true" aria-labelledby="veltro-training-title" className="fixed bottom-20 right-3 z-[80] flex max-h-[min(82vh,760px)] w-[min(31rem,calc(100vw-1.5rem))] flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl sm:bottom-24 sm:right-5">
           <header className="flex items-center justify-between gap-3 border-b border-slate-200 px-4 py-3">
             <div className="flex min-w-0 items-center gap-2 text-xs font-semibold text-slate-700"><BookOpen className="h-4 w-4 shrink-0 text-blue-700" /><span className="truncate">Veltro Training Centre · {activeOrganisation.business_type.replaceAll('_', ' ')}</span></div>
-            <button type="button" onClick={pause} className="rounded-md p-1.5 text-slate-500 hover:bg-slate-100" aria-label="Pause training"><Pause className="h-4 w-4" /></button>
+            <button type="button" onClick={skip} className="rounded-md border border-slate-300 px-3 py-1.5 text-[11px] font-semibold text-slate-700 hover:bg-slate-100">Skip tour</button>
           </header>
           <div className="flex items-center justify-between gap-3 border-b border-slate-100 px-4 py-3">
             <div className="min-w-0 flex-1">
@@ -234,17 +255,17 @@ export function GuidedTour({ onSelectModule }: { onSelectModule: (moduleId: Modu
             </div>
           )}
           <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 bg-slate-50 px-4 py-3">
-            <button type="button" onClick={() => start(true)} className="text-[11px] font-semibold text-slate-500 hover:text-slate-900">Restart training</button>
+            <span className="text-[10px] text-slate-400">Follow the highlighted step to continue</span>
             <div className="flex items-center gap-2">
-              {step > 0 && <button type="button" onClick={() => goTo(step - 1)} className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700"><ArrowLeft className="h-3.5 w-3.5" /> Back</button>}
               {step < lessons.length - 1
                 ? <button type="button" disabled={!isCurrentDone} onClick={() => goTo(step + 1)} className="inline-flex items-center gap-1 rounded-lg bg-blue-700 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-40">Next lesson <ArrowRight className="h-3.5 w-3.5" /></button>
                 : <button type="button" disabled={doneCount !== lessons.length} onClick={() => { setStatus('completed'); setOpen(false); void persist('completed', step, completed); }} className="inline-flex items-center gap-1 rounded-lg bg-emerald-700 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-40"><CheckCircle2 className="h-3.5 w-3.5" /> Complete training</button>}
             </div>
           </footer>
         </section>
+        </>
       )}
-      {!open && status !== 'completed' && (
+      {!open && status !== 'completed' && !dismissed && (
         <button type="button" onClick={() => start(false)} className="fixed bottom-20 right-5 z-40 inline-flex items-center gap-2 rounded-full border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 shadow-lg hover:bg-slate-50"><Play className="h-3.5 w-3.5" /> Resume training · {doneCount}/{lessons.length}</button>
       )}
     </>
