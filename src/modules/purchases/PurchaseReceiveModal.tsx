@@ -137,6 +137,7 @@ export function PurchaseReceiveModal({
   const [submitting, setSubmitting] = useState(false);
   const [pendingSubmission, setPendingSubmission] =
     useState<PersistedPendingReceiveSubmission | null>(null);
+  const [barcodeScannerOpen, setBarcodeScannerOpen] = useState(false);
 
   const submitLockRef = useRef(false);
   const pendingSubmissionRef = useRef<PersistedPendingReceiveSubmission | null>(null);
