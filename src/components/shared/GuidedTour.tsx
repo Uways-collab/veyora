@@ -121,8 +121,20 @@ export function GuidedTour({ onSelectModule }: { onSelectModule: (moduleId: Modu
   useEffect(() => {
     if (!open || !lessons[step]) return;
     const target = document.querySelector<HTMLElement>(`[data-tour="module-${lessons[step].module}"]`);
-    target?.classList.add('ring-2', 'ring-blue-500', 'ring-offset-2', 'relative', 'z-[75]');
-    return () => target?.classList.remove('ring-2', 'ring-blue-500', 'ring-offset-2', 'relative', 'z-[75]');
+    if (!target) return;
+    target.classList.add('ring-2', 'ring-blue-500', 'ring-offset-2', 'relative', 'z-[75]');
+    target.setAttribute('aria-describedby', 'veltro-tour-target-label');
+    const marker = document.createElement('span');
+    marker.id = 'veltro-tour-target-label';
+    marker.textContent = '← THIS IS THE SECTION';
+    marker.setAttribute('role', 'note');
+    marker.className = 'absolute left-full top-1/2 z-[76] ml-3 -translate-y-1/2 whitespace-nowrap rounded-md bg-blue-700 px-2.5 py-1.5 text-[10px] font-bold tracking-wide text-white shadow-lg';
+    target.appendChild(marker);
+    return () => {
+      target.classList.remove('ring-2', 'ring-blue-500', 'ring-offset-2', 'relative', 'z-[75]');
+      target.removeAttribute('aria-describedby');
+      marker.remove();
+    };
   }, [open, step, lessons]);
 
   const current = lessons[step];
@@ -236,6 +248,10 @@ export function GuidedTour({ onSelectModule }: { onSelectModule: (moduleId: Modu
             <div className="min-h-0 flex-1 overflow-y-auto px-4 py-5">
               <div className="mb-3 flex items-center justify-between text-[11px] font-medium text-slate-500"><span>Lesson {step + 1} of {lessons.length}</span><span>{getModuleTitle(current.module)}</span></div>
               <div className="mb-2 inline-flex rounded-full bg-blue-50 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide text-blue-800">{current.section}</div>
+              <div className="mb-3 flex items-start gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2.5">
+                <span className="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-blue-700 text-[11px] font-bold text-white">1</span>
+                <p className="text-xs leading-5 text-blue-950"><strong>Look at the highlighted item:</strong> <strong>{getModuleTitle(current.module)}</strong> in your workspace menu. This lesson is explaining this section and what you should do inside it.</p>
+              </div>
               <h2 id="veltro-training-title" className="font-display text-xl font-bold tracking-tight text-[#10223c]">{current.title}</h2>
               <p className="mt-2 text-sm leading-6 text-slate-600">{current.why}</p>
               <div className="mt-4 rounded-xl border border-slate-200 bg-slate-50 p-3">
