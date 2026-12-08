@@ -108,7 +108,7 @@ export function ReportsView({ canExport = false }: { canExport?: boolean }) {
 
         <div className="flex items-center gap-2 text-xs text-slate-600 bg-slate-100 border border-slate-200 rounded-md px-3 py-1.5 shrink-0 self-start sm:self-auto">
           <BarChart3 className="h-3.5 w-3.5 text-slate-500 shrink-0" aria-hidden="true" />
-          <span>Sales, Purchases, Finance &amp; Inventory reports active</span>
+          <span>Sales, Purchases, Expenses, Finance &amp; Inventory reports active</span>
         </div>
       </section>
 
