@@ -72,7 +72,7 @@ begin
 
   -- A first Owner membership is allowed so the first business can be created
   -- and its seven-day trial can be provisioned in the same transaction.
-  if new.role = 'owner' and not exists (
+  if tg_op = 'INSERT' and new.role = 'owner' and not exists (
     select 1 from public.organization_memberships m
     where m.user_id = v_owner_id and m.role = 'owner' and m.is_active = true
       and m.organization_id <> new.organization_id
