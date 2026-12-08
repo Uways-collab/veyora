@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import {
   Archive,
+  Camera,
   CheckCircle2,
   Layers,
   Loader2,
@@ -162,6 +163,9 @@ export function ProductsPanel({
 
   useEffect(() => {
     setSelectedProductId(null);
+    setModalOpen(false);
+    setPendingCreatedProductId(null);
+    setBarcodeCameraOpen(false);
   }, [organisationId]);
 
   useEffect(() => {
@@ -267,7 +271,7 @@ export function ProductsPanel({
       return;
     }
 
-    const isCreatingPhysicalProduct = !editingProduct && formType === 'physical';
+    const isCreatingPhysicalProduct = !editingProduct && (formType === 'physical' || Boolean(pendingCreatedProductId));
     const variantCost = Number(formCostPrice);
     const variantSelling = Number(formSellingPrice);
     if (isCreatingPhysicalProduct) {
@@ -329,6 +333,13 @@ export function ProductsPanel({
         }
 
         if (isCreatingPhysicalProduct) {
+          if (pendingCreatedProductId) {
+            const { error: retryUpdateError } = await updateProduct(organisationId, productId, payload);
+            if (retryUpdateError) {
+              setFormError(`The product exists, but its details could not be updated before finishing setup: ${retryUpdateError}`);
+              return;
+            }
+          }
           const { error: variantErr } = await createProductVariant(organisationId, {
             productId,
             variantName: formVariantName.trim(),
@@ -788,6 +799,7 @@ export function ProductsPanel({
                     </label>
                     <select
                       id="product-type"
+                      disabled={Boolean(pendingCreatedProductId)}
                       value={formType}
                       onChange={(e) => setFormType(e.target.value as ProductTypeValue)}
                       className="w-full h-9 px-2.5 rounded-md border border-slate-300 bg-white text-xs text-slate-900 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
