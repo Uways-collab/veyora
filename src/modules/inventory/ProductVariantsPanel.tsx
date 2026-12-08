@@ -29,7 +29,6 @@ import {
 interface ProductVariantsPanelProps {
   organisationId: string;
   product: InventoryProductRecord;
-  barcodeEnabled: boolean;
   allProducts: InventoryProductRecord[];
   variants: InventoryVariantRecord[];
   currencyCode: string;
