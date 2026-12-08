@@ -29,13 +29,12 @@ type TrendPoint = { date: string; value: number };
 type TrendSeries = { label: string; points: TrendPoint[]; barClass: string };
 function ReportTrend({ title, series }: { title: string; series: TrendSeries[] }) {
   const dates = Array.from(new Set(series.flatMap(item => item.points.map(point => point.date)))).sort().slice(-14);
-  const max = Math.max(1, ...series.flatMap(item => item.points.filter(point => dates.includes(point.date)).map(point => point.value)));
   return <section className="rounded-lg border border-slate-200 bg-white p-4" aria-label={title}>
     <div className="mb-4 flex flex-wrap items-center justify-between gap-2"><h3 className="text-sm font-semibold text-slate-900">{title}</h3><div className="flex flex-wrap gap-3">{series.map(item => <span key={item.label} className="inline-flex items-center gap-1.5 text-[11px] text-slate-500"><span className={`h-2 w-2 rounded-sm ${item.barClass}`}/>{item.label}</span>)}</div></div>
     {dates.length === 0 ? <p className="py-8 text-center text-xs text-slate-500">No data in this reporting period yet.</p> : <div className="flex h-36 items-end gap-1.5 sm:gap-2" role="img" aria-label={title + ' chart'}>
       {dates.map(date => <div key={date} className="flex h-full min-w-0 flex-1 flex-col justify-end">
         <div className="flex h-[112px] items-end justify-center gap-0.5 border-b border-slate-100">
-          {series.map(item => { const value = item.points.find(point => point.date === date)?.value ?? 0; return <div key={item.label} title={item.label + ': ' + value.toLocaleString()} className={`w-full max-w-5 rounded-t-sm ${item.barClass}`} style={{ height: Math.max(2, value / max * 100) + '%' }} />; })}
+          {series.map(item => { const value = item.points.find(point => point.date === date)?.value ?? 0; const seriesMax = Math.max(1, ...item.points.filter(point => dates.includes(point.date)).map(point => point.value)); return <div key={item.label} title={item.label + ': ' + value.toLocaleString()} className={`w-full max-w-5 rounded-t-sm ${item.barClass}`} style={{ height: Math.max(2, value / seriesMax * 100) + '%' }} />; })}
         </div><span className="mt-1 truncate text-center text-[9px] text-slate-400">{date.slice(5)}</span>
       </div>)}
     </div>}
