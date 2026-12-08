@@ -1,67 +1,3 @@
-  } catch {
-    return iso;
-  }
-}
-
-export function DashboardView({ onSelectModule, subscriptionLocked = false }: DashboardViewProps) {
-  const {
-    status,
-    activeOrganisation,
-    activeRole,
-    user,
-    profile,
-    recentlyCreatedOrgName,
-    clearRecentlyCreatedNotice,
-  } = useAuth();
-
-  const [chartWindow, setChartWindow] = useState<ChartWindow>('30D');
-  const [chartStyle, setChartStyle] = useState<ChartStyle>('area');
-  const [metrics, setMetrics] = useState<DashboardMetrics>(EMPTY_METRICS);
-  const [metricsLoading, setMetricsLoading] = useState(false);
-  const [metricsError, setMetricsError] = useState<string | null>(null);
-  const [recentSales, setRecentSales] = useState<RecentSale[]>([]);
-  const [chartSales, setChartSales] = useState<ChartSale[]>([]);
-  const [topProducts, setTopProducts] = useState<Array<{ name: string; quantity: number }>>([]);
-  const [ongoingSale, setOngoingSale] = useState<RecentSale | null>(null);
-  const [auditLogs, setAuditLogs] = useState<AuditLogEntry[]>([]);
-  const [auditLoading, setAuditLoading] = useState(false);
-  const [auditError, setAuditError] = useState<string | null>(null);
-  const [auditErrorKind, setAuditErrorKind] = useState<AuditFetchErrorKind | null>(null);
-
-  const loadLogs = async (orgId: string) => {
-    setAuditLoading(true);
-    setAuditError(null);
-    setAuditErrorKind(null);
-    try {
-      const result = await fetchOrganisationAuditLogs(orgId, 8);
-      setAuditLogs(result.logs);
-      setAuditError(result.error);
-      setAuditErrorKind(result.errorKind);
-    } catch (error) {
-      setAuditLogs([]);
-      setAuditError(error instanceof Error ? error.message : 'Unable to load workspace activity.');
-      setAuditErrorKind('other');
-    } finally {
-      setAuditLoading(false);
-    }
-  };
-
-  const canViewWorkspaceActivity = activeRole === 'owner' || activeRole === 'admin';
-
-  useEffect(() => {
-    if (!subscriptionLocked && status === 'authenticated' && activeOrganisation && canViewWorkspaceActivity) {
-      void loadLogs(activeOrganisation.id);
-    } else {
-      setAuditLogs([]);
-      setAuditError(null);
-      setAuditErrorKind(null);
-      setAuditLoading(false);
-    }
-  }, [status, activeOrganisation, canViewWorkspaceActivity, subscriptionLocked]);
-
-  useEffect(() => {
-    let cancelled = false;
-    const loadMetrics = async (organisationId: string) => {
       const supabase = getSupabaseClient();
       if (!supabase) {
         if (!cancelled) setMetricsError('Supabase client is not configured.');
@@ -73,7 +9,7 @@ export function DashboardView({ onSelectModule, subscriptionLocked = false }: Da
         const [salesResult, recentSalesResult, saleItemsResult, openSalesResult, productsResult, customersResult] = await Promise.all([
           supabase.from('sales').select('id, total_amount, status, sold_at').eq('organization_id', organisationId).neq('status', 'cancelled'),
           supabase.from('sales').select('id, sale_number, customer_name, sold_at, total_amount, payment_status, status').eq('organization_id', organisationId).neq('status', 'cancelled').order('sold_at', { ascending: false }).limit(5),
-          supabase.from('sale_items').select('sale_id, product_name, quantity, unit_price, unit_cost').eq('organization_id', organisationId),
+          supabase.from('sale_items').select('*').eq('organization_id', organisationId),
           supabase.from('sales').select('id, sale_number, customer_name, sold_at, total_amount, payment_status, status').eq('organization_id', organisationId).in('status', ['draft', 'pending', 'open', 'in_progress']).order('sold_at', { ascending: false }).limit(1),
           supabase.from('products').select('id', { count: 'exact', head: true }).eq('organization_id', organisationId).eq('is_active', true),
           supabase.from('customers').select('id', { count: 'exact', head: true }).eq('organization_id', organisationId).eq('is_active', true),
@@ -123,29 +59,3 @@ export function DashboardView({ onSelectModule, subscriptionLocked = false }: Da
         if (!cancelled) setMetricsLoading(false);
       }
     };
-
-  if (subscriptionLocked) {
-      setMetrics(EMPTY_METRICS);
-      setRecentSales([]);
-      setChartSales([]);
-      setTopProducts([]);
-      setOngoingSale(null);
-      setMetricsLoading(false);
-      setMetricsError(null);
-      return () => { cancelled = true; };
-    }
-
-    if (status === 'authenticated' && activeOrganisation) {
-      setMetrics(EMPTY_METRICS);
-      setRecentSales([]);
-      setChartSales([]);
-      setTopProducts([]);
-      setOngoingSale(null);
-      void loadMetrics(activeOrganisation.id);
-    } else {
-      setMetrics(EMPTY_METRICS);
-      setRecentSales([]);
-      setChartSales([]);
-      setTopProducts([]);
-      setOngoingSale(null);
-      setMetricsError(null);
