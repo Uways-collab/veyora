@@ -4,7 +4,6 @@ import {
   ArrowUpRight,
   BarChart3,
   CalendarDays,
-  Building2,
   CheckCircle2,
   RefreshCw,
   Settings,
@@ -25,7 +24,6 @@ import {
 } from '../../core/supabase/audit';
 import type { AuditLogEntry, ModuleId } from '../../core/types/domain';
 import type { SettingsTab } from '../settings/SettingsView';
-import { ModuleIcon } from '../../components/shared/ModuleIcon';
 import { getSupabaseClient } from '../../core/supabase/client';
 
 interface DashboardViewProps {
@@ -62,45 +60,6 @@ const EMPTY_METRICS: DashboardMetrics = {
   currency: 'USD',
 };
 
-
-interface OverviewCardSpec {
-  id: string;
-  label: string;
-  targetModule: ModuleId;
-  emptyHeadline: string;
-  moduleContext: string;
-}
-
-const OVERVIEW_CARDS: OverviewCardSpec[] = [
-  {
-    id: 'total_sales',
-    label: 'Total Sales',
-    targetModule: 'sales',
-    emptyHeadline: 'No sales recorded yet',
-    moduleContext: 'Open sales and transaction history',
-  },
-  {
-    id: 'orders',
-    label: 'Orders',
-    targetModule: 'sales',
-    emptyHeadline: 'No orders placed yet',
-    moduleContext: 'View recorded sales orders',
-  },
-  {
-    id: 'inventory_items',
-    label: 'Inventory Items',
-    targetModule: 'inventory',
-    emptyHeadline: 'Your inventory will appear here',
-    moduleContext: 'View active products & locations',
-  },
-  {
-    id: 'customers',
-    label: 'Customers',
-    targetModule: 'customers',
-    emptyHeadline: 'No customers added yet',
-    moduleContext: 'Manage customer records',
-  },
-];
 
 const CHART_WINDOW_LABELS: Record<ChartWindow, string> = {
   '7D': 'Last 7 days',
