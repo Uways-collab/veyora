@@ -23,7 +23,7 @@ export function BarcodeScanner({ onDetected, onClose, title = 'Scan a barcode' }
     const start = async () => {
       try {
         if (!navigator.mediaDevices?.getUserMedia) throw new Error('Camera access is unavailable. Use manual entry or a USB/Bluetooth scanner.');
-        controls = await reader.decodeFromVideoDevice(undefined, videoRef.current!, (result) => {
+        controls = await reader.decodeFromConstraints({ video: { facingMode: { ideal: 'environment' } } }, videoRef.current!, (result) => {
           if (result && !cancelled) {
             const value = result.getText().trim();
             if (value) {
