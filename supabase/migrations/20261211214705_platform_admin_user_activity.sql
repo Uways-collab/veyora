@@ -99,11 +99,14 @@ begin
       case when a.last_active_at is null then null
         else floor(extract(epoch from (pg_catalog.now()-a.last_active_at))/86400)::integer
       end as days_since_last_app_active,
+      (select count(*)::integer from public.platform_user_activity_days d
+       where d.user_id=u.id) as active_days,
       (select count(*)::integer from public.organization_memberships m
        where m.user_id=u.id and m.is_active=true) as active_memberships
     from auth.users u
     left join public.platform_user_activity a on a.user_id=u.id
-    where v_search is null or u.email ilike '%' || v_search || '%'
+    where u.deleted_at is null
+      and (v_search is null or u.email ilike '%' || v_search || '%')
     order by u.created_at desc
     limit v_limit offset v_offset
   ) page;
@@ -197,7 +200,8 @@ begin
         'last_sign_in_at', last_sign_in_at,
         'banned', banned_until is not null and banned_until > pg_catalog.now()
       ) order by created_at desc)
-      from (select id,email,created_at,last_sign_in_at,banned_until from auth.users order by created_at desc limit 8) recent
+      from (select id,email,created_at,last_sign_in_at,banned_until from auth.users
+            where deleted_at is null order by created_at desc limit 8) recent
     ), '[]'::jsonb),
     'recent_workspaces', coalesce((
       select jsonb_agg(jsonb_build_object(
@@ -226,3 +230,5 @@ $function$;
 
 revoke all on function public.platform_admin_overview() from public, anon;
 grant execute on function public.platform_admin_overview() to authenticated;
+
+notify pgrst, 'reload schema';
