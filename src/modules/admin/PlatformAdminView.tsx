@@ -53,7 +53,8 @@ type AdminUser = {
   account_age_days: number;
   last_sign_in_at: string | null;
   last_app_active_at: string | null;
-  days_since_last_app_active: number | null;\n  active_days: number;
+  days_since_last_app_active: number | null;
+  active_days: number;
   is_confirmed: boolean;
   is_banned: boolean;
   active_memberships: number;
@@ -83,7 +84,11 @@ export function PlatformAdminView({ onOpenBusiness }: { onOpenBusiness: () => vo
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [supportInviteState, setSupportInviteState] = useState<'idle' | 'sending' | 'success' | 'error'>('idle');
-  const [supportInviteMessage, setSupportInviteMessage] = useState<string | null>(null);\n  const [userDirectory, setUserDirectory] = useState<AdminUserDirectory | null>(null);\n  const [userDirectoryLoading, setUserDirectoryLoading] = useState(true);\n  const [userSearch, setUserSearch] = useState('');\n  const [userPage, setUserPage] = useState(0);
+  const [supportInviteMessage, setSupportInviteMessage] = useState<string | null>(null);
+  const [userDirectory, setUserDirectory] = useState<AdminUserDirectory | null>(null);
+  const [userDirectoryLoading, setUserDirectoryLoading] = useState(true);
+  const [userSearch, setUserSearch] = useState('');
+  const [userPage, setUserPage] = useState(0);
 
   const load = useCallback(async () => {
     const db = getSupabaseClient() as any;
@@ -198,7 +203,10 @@ export function PlatformAdminView({ onOpenBusiness }: { onOpenBusiness: () => vo
         ) : overview && <>
           <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
             <Metric label="Registered users" value={overview.users_total} detail={`+${numberFormat.format(overview.users_last_30_days)} in the last 30 days`} icon={Users} />
-            <Metric label="Users with business access" value={overview.users_with_active_membership} detail="Distinct accounts with an active business membership" icon={Users} />\n            <Metric label="Signed in · 30 days" value={overview.users_signed_in_last_30_days} detail="Authentication sign-ins, not page activity" icon={Activity} />\n            <Metric label="Active in app · 30 days" value={overview.users_active_in_app_last_30_days} detail="Tracked in-app activity since this feature was enabled" icon={Activity} />\n            <Metric label="Business workspaces" value={overview.workspaces_total} detail={`${numberFormat.format(overview.owner_accounts_total)} Owner accounts`} icon={Building2} />
+            <Metric label="Users with business access" value={overview.users_with_active_membership} detail="Distinct accounts with an active business membership" icon={Users} />
+            <Metric label="Signed in · 30 days" value={overview.users_signed_in_last_30_days} detail="Authentication sign-ins, not page activity" icon={Activity} />
+            <Metric label="Active in app · 30 days" value={overview.users_active_in_app_last_30_days} detail="Tracked in-app activity since this feature was enabled" icon={Activity} />
+            <Metric label="Business workspaces" value={overview.workspaces_total} detail={`${numberFormat.format(overview.owner_accounts_total)} Owner accounts`} icon={Building2} />
             <Metric label="Paid accounts" value={overview.paid_accounts} detail="Currently within a paid billing period" icon={CreditCard} />
             <Metric label="Active free trials" value={overview.trial_accounts} detail="Accounts currently within their trial" icon={CalendarClock} />
             <Metric label="New users · 7 days" value={overview.users_last_7_days} detail={`${numberFormat.format(overview.users_last_30_days)} new users in 30 days`} icon={Activity} />
