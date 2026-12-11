@@ -3,6 +3,7 @@ import { MODULE_GROUP_LABELS, MODULE_REGISTRY } from '../../core/modules/registr
 import type { ModuleGroup, ModuleId } from '../../core/types/domain';
 import { useAuth } from '../../core/auth/AuthContext';
 import { ModuleIcon } from '../shared/ModuleIcon';
+import { SUBSCRIPTION_TEST_MODE } from '../../core/config/featureFlags';
 
 interface SidebarProps {
   activeModule: ModuleId;
@@ -29,6 +30,7 @@ export function Sidebar({ activeModule, onSelectModule, mobileOpen, onCloseMobil
   // Generic workspaces must not inherit every specialist module in the registry.
   const standardModules: ModuleId[] = ['dashboard','inventory','sales','customers','purchases','suppliers','expenses','finance','reports','business_intelligence','ai_assistant','support','billing','settings'];
   const visibleModules = specialist?.modules ?? standardModules;
+  const modulesForCurrentMode = SUBSCRIPTION_TEST_MODE ? visibleModules.filter((moduleId) => moduleId !== 'billing') : visibleModules;
   const handleSelect = (moduleId: ModuleId) => { onSelectModule(moduleId); onCloseMobile(); };
   const navContent = (
     <div className="flex h-full flex-col border-r border-slate-200 bg-white">
@@ -41,7 +43,7 @@ export function Sidebar({ activeModule, onSelectModule, mobileOpen, onCloseMobil
       </div>
       <nav aria-label="Main Navigation" className="flex-1 space-y-6 overflow-y-auto px-3 py-4">
         {GROUP_ORDER.map((group) => {
-          const items = MODULE_REGISTRY.filter((module) => module.group === group && !(module.id === 'billing' && activeRole !== 'owner') && visibleModules.includes(module.id));
+          const items = MODULE_REGISTRY.filter((module) => module.group === group && !(module.id === 'billing' && activeRole !== 'owner') && modulesForCurrentMode.includes(module.id));
           if (!items.length) return null;
           const groupLabel = group === 'overview' && specialist ? specialist.operationsLabel : MODULE_GROUP_LABELS[group];
           return <div key={group}>
