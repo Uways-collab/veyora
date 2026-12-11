@@ -53,7 +53,7 @@ type AdminUser = {
   account_age_days: number;
   last_sign_in_at: string | null;
   last_app_active_at: string | null;
-  days_since_last_app_active: number | null;
+  days_since_last_app_active: number | null;\n  active_days: number;
   is_confirmed: boolean;
   is_banned: boolean;
   active_memberships: number;
@@ -215,7 +215,7 @@ export function PlatformAdminView({ onOpenBusiness }: { onOpenBusiness: () => vo
             <div className="overflow-x-auto">
               <table className="min-w-[980px] w-full text-left text-xs">
                 <thead className="bg-slate-50 text-[10px] uppercase tracking-wide text-slate-500"><tr>
-                  <th className="px-5 py-3 font-semibold">User</th><th className="px-4 py-3 font-semibold">Joined</th><th className="px-4 py-3 font-semibold">Account age</th><th className="px-4 py-3 font-semibold">Last active in app</th><th className="px-4 py-3 font-semibold">Last sign-in</th><th className="px-4 py-3 font-semibold">Business access</th><th className="px-4 py-3 font-semibold">Account status</th>
+                  <th className="px-5 py-3 font-semibold">User</th><th className="px-4 py-3 font-semibold">Joined</th><th className="px-4 py-3 font-semibold">Account age</th><th className="px-4 py-3 font-semibold">Days used</th><th className="px-4 py-3 font-semibold">Last active in app</th><th className="px-4 py-3 font-semibold">Last sign-in</th><th className="px-4 py-3 font-semibold">Business access</th><th className="px-4 py-3 font-semibold">Account status</th>
                 </tr></thead>
                 <tbody className="divide-y divide-slate-100">
                   {userDirectory?.users.map((item) => <tr key={item.id} className="align-top hover:bg-slate-50/70">
@@ -236,7 +236,7 @@ export function PlatformAdminView({ onOpenBusiness }: { onOpenBusiness: () => vo
               <p className="text-[11px] text-slate-500">{userDirectory?.total ? `Showing ${(userPage * 25) + 1}–${Math.min((userPage + 1) * 25, userDirectory.total)} of ${userDirectory.total} accounts` : 'No accounts to display'}</p>
               <div className="flex items-center gap-2"><button type="button" onClick={() => setUserPage((page) => Math.max(0, page - 1))} disabled={userPage === 0 || userDirectoryLoading} className="rounded-lg border border-slate-300 px-3 py-2 text-[11px] font-semibold disabled:opacity-40">Previous</button><span className="text-[11px] text-slate-500">Page {userPage + 1} of {Math.max(1, Math.ceil((userDirectory?.total ?? 0) / 25))}</span><button type="button" onClick={() => setUserPage((page) => page + 1)} disabled={userDirectoryLoading || (userDirectory ? (userPage + 1) * 25 >= userDirectory.total : true)} className="rounded-lg border border-slate-300 px-3 py-2 text-[11px] font-semibold disabled:opacity-40">Next</button></div>
             </div>
-            <p className="border-t border-slate-100 px-5 py-3 text-[10px] leading-5 text-slate-400">Last active in app is tracked from visible app use (taps, clicks, typing or returning to the app). Last sign-in is a separate authentication timestamp. Existing accounts will show app activity after their next visit; historic in-app activity was not previously recorded.</p>
+            <p className="border-t border-slate-100 px-5 py-3 text-[10px] leading-5 text-slate-400">Days used counts distinct calendar days with visible app activity since tracking was enabled. Last active in app is updated from taps, clicks, typing or returning to the app. Last sign-in is a separate authentication timestamp. Existing accounts start accumulating app activity after their next visit; historical active days cannot be reconstructed.</p>
           </section>
 
           <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
