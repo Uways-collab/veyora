@@ -59,6 +59,38 @@ function ProtectedWorkspaceRouter() {
   } = useAuth();
 
   const [activeModule, setActiveModule] = useState<ModuleId>(() => readModuleFromHash());
+  // Record genuine in-app activity for the secure Platform Admin user directory.
+  // Browser interaction is throttled client-side; the RPC also caps database writes
+  // to one update every five minutes per account.
+  useEffect(() => {
+    if (status !== 'authenticated' || !user?.id) return;
+    const db = getSupabaseClient() as any;
+    if (!db) return;
+    let lastAttemptAt = 0;
+    const recordActivity = () => {
+      if (document.visibilityState !== 'visible') return;
+      const now = Date.now();
+      if (now - lastAttemptAt < 60_000) return;
+      lastAttemptAt = now;
+      void db.rpc('record_platform_user_activity').then(({ error }: { error: unknown }) => {
+        if (error) console.warn('Veltro activity timestamp could not be updated.');
+      }).catch(() => {
+        // Activity analytics must never interrupt normal workspace usage.
+      });
+    };
+    recordActivity();
+    const events: Array<keyof WindowEventMap> = ['pointerdown', 'keydown', 'touchstart'];
+    events.forEach((eventName) => window.addEventListener(eventName, recordActivity, { passive: true }));
+    const onVisible = () => recordActivity();
+    document.addEventListener('visibilitychange', onVisible);
+    window.addEventListener('focus', recordActivity);
+    return () => {
+      events.forEach((eventName) => window.removeEventListener(eventName, recordActivity));
+      document.removeEventListener('visibilitychange', onVisible);
+      window.removeEventListener('focus', recordActivity);
+    };
+  }, [status, user?.id]);
+
   const [platformAdminAccess, setPlatformAdminAccess] = useState<'checking' | 'granted' | 'denied'>('checking');
   const [supportAgentAccess, setSupportAgentAccess] = useState<'checking' | 'granted' | 'denied'>('checking');
   const [platformAdminMode, setPlatformAdminMode] = useState(true);
