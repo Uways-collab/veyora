@@ -20,7 +20,8 @@ begin
      or position('auth.users' in v_users_fn)=0
      or position('last_app_active_at' in v_users_fn)=0
      or position('account_age_days' in v_users_fn)=0
-     or position('active_memberships' in v_users_fn)=0\n     or position('active_days' in v_users_fn)=0 then
+     or position('active_memberships' in v_users_fn)=0
+     or position('active_days' in v_users_fn)=0 then
     raise exception 'FAIL: complete user directory must be platform-admin-only and include account/activity data';
   end if;
 
