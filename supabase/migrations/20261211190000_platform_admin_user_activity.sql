@@ -10,6 +10,16 @@ create table if not exists public.platform_user_activity (
 alter table public.platform_user_activity enable row level security;
 revoke all on table public.platform_user_activity from public, anon, authenticated;
 
+create table if not exists public.platform_user_activity_days (
+  user_id uuid not null references auth.users(id) on delete cascade,
+  activity_date date not null default pg_catalog.current_date,
+  created_at timestamptz not null default pg_catalog.now(),
+  primary key (user_id,activity_date)
+);
+
+alter table public.platform_user_activity_days enable row level security;
+revoke all on table public.platform_user_activity_days from public, anon, authenticated;
+
 create or replace function public.record_platform_user_activity()
 returns void
 language plpgsql
@@ -23,7 +33,7 @@ begin
     raise exception 'Authentication is required to record activity.' using errcode = '42501';
   end if;
 
-  insert into public.platform_user_activity(user_id,last_active_at,updated_at)
+  insert into public.platform_user_activity_days(user_id,activity_date)\n  values(v_user_id,pg_catalog.current_date)\n  on conflict (user_id,activity_date) do nothing;\n\n  insert into public.platform_user_activity(user_id,last_active_at,updated_at)
   values(v_user_id,pg_catalog.now(),pg_catalog.now())
   on conflict (user_id) do update
     set last_active_at = excluded.last_active_at,
@@ -69,7 +79,7 @@ begin
       'account_age_days', page.account_age_days,
       'last_sign_in_at', page.last_sign_in_at,
       'last_app_active_at', page.last_app_active_at,
-      'days_since_last_app_active', page.days_since_last_app_active,
+      'days_since_last_app_active', page.days_since_last_app_active,\n      'active_days', page.active_days,
       'is_confirmed', page.confirmed_at is not null,
       'is_banned', page.banned_until is not null and page.banned_until > pg_catalog.now(),
       'active_memberships', page.active_memberships
