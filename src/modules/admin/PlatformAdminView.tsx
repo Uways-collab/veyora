@@ -12,6 +12,9 @@ type AdminOverview = {
   users_total: number;
   users_last_30_days: number;
   users_last_7_days: number;
+  users_with_active_membership: number;
+  users_signed_in_last_30_days: number;
+  users_active_in_app_last_30_days: number;
   banned_users: number;
   workspaces_total: number;
   owner_accounts_total: number;
@@ -39,6 +42,24 @@ function formatRevenue(amountMinorUnits: number, currency: string) {
 const dateFormat = (value: string | null) => value
   ? new Date(value).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })
   : 'Never';
+const dateTimeFormat = (value: string | null) => value
+  ? new Date(value).toLocaleString(undefined, { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' })
+  : 'Never';
+
+type AdminUser = {
+  id: string;
+  email: string | null;
+  created_at: string;
+  account_age_days: number;
+  last_sign_in_at: string | null;
+  last_app_active_at: string | null;
+  days_since_last_app_active: number | null;
+  active_days: number;
+  is_confirmed: boolean;
+  is_banned: boolean;
+  active_memberships: number;
+};
+type AdminUserDirectory = { total: number; limit: number; offset: number; users: AdminUser[] };
 
 function Metric({ label, value, detail, icon: Icon }: {
   label: string; value: number | string; detail: string; icon: LucideIcon;
@@ -64,6 +85,10 @@ export function PlatformAdminView({ onOpenBusiness }: { onOpenBusiness: () => vo
   const [error, setError] = useState<string | null>(null);
   const [supportInviteState, setSupportInviteState] = useState<'idle' | 'sending' | 'success' | 'error'>('idle');
   const [supportInviteMessage, setSupportInviteMessage] = useState<string | null>(null);
+  const [userDirectory, setUserDirectory] = useState<AdminUserDirectory | null>(null);
+  const [userDirectoryLoading, setUserDirectoryLoading] = useState(true);
+  const [userSearch, setUserSearch] = useState('');
+  const [userPage, setUserPage] = useState(0);
 
   const load = useCallback(async () => {
     const db = getSupabaseClient() as any;
@@ -84,7 +109,32 @@ export function PlatformAdminView({ onOpenBusiness }: { onOpenBusiness: () => vo
     setLoading(false);
   }, []);
 
+  const loadUsers = useCallback(async () => {
+    const db = getSupabaseClient() as any;
+    if (!db) {
+      setUserDirectoryLoading(false);
+      return;
+    }
+    setUserDirectoryLoading(true);
+    const { data, error: requestError } = await db.rpc('platform_admin_users', {
+      p_search: userSearch.trim() || null,
+      p_limit: 25,
+      p_offset: userPage * 25,
+    });
+    if (requestError) {
+      setError(requestError.message || 'Could not load the registered-user directory.');
+      setUserDirectory(null);
+    } else {
+      setUserDirectory(data as AdminUserDirectory);
+    }
+    setUserDirectoryLoading(false);
+  }, [userSearch, userPage]);
+
   useEffect(() => { void load(); }, [load]);
+  useEffect(() => {
+    const timeout = window.setTimeout(() => { void loadUsers(); }, 250);
+    return () => window.clearTimeout(timeout);
+  }, [loadUsers]);
 
   const inviteSupportAgent = async () => {
     const db = getSupabaseClient() as any;
@@ -122,7 +172,7 @@ export function PlatformAdminView({ onOpenBusiness }: { onOpenBusiness: () => vo
             <button onClick={onOpenBusiness} className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold hover:bg-slate-50">
               Open business workspace
             </button>
-            <button onClick={() => void load()} disabled={loading} aria-label="Refresh platform metrics" className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold hover:bg-slate-50 disabled:opacity-50">
+            <button onClick={() => { void load(); void loadUsers(); }} disabled={loading || userDirectoryLoading} aria-label="Refresh platform metrics" className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold hover:bg-slate-50 disabled:opacity-50">
               <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} /> Refresh
             </button>
             <button onClick={() => void signOut()} className="inline-flex items-center gap-2 rounded-lg bg-slate-950 px-3 py-2 text-xs font-semibold text-white hover:bg-slate-800">
@@ -153,6 +203,9 @@ export function PlatformAdminView({ onOpenBusiness }: { onOpenBusiness: () => vo
         ) : overview && <>
           <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
             <Metric label="Registered users" value={overview.users_total} detail={`+${numberFormat.format(overview.users_last_30_days)} in the last 30 days`} icon={Users} />
+            <Metric label="Users with business access" value={overview.users_with_active_membership} detail="Distinct accounts with an active business membership" icon={Users} />
+            <Metric label="Signed in · 30 days" value={overview.users_signed_in_last_30_days} detail="Authentication sign-ins, not page activity" icon={Activity} />
+            <Metric label="Active in app · 30 days" value={overview.users_active_in_app_last_30_days} detail="Tracked in-app activity since this feature was enabled" icon={Activity} />
             <Metric label="Business workspaces" value={overview.workspaces_total} detail={`${numberFormat.format(overview.owner_accounts_total)} Owner accounts`} icon={Building2} />
             <Metric label="Paid accounts" value={overview.paid_accounts} detail="Currently within a paid billing period" icon={CreditCard} />
             <Metric label="Active free trials" value={overview.trial_accounts} detail="Accounts currently within their trial" icon={CalendarClock} />
@@ -162,28 +215,48 @@ export function PlatformAdminView({ onOpenBusiness }: { onOpenBusiness: () => vo
             <Metric label="Failed payments" value={overview.failed_payments} detail="Failed or abandoned subscription checkouts" icon={Activity} />
           </section>
 
-          <section className="grid gap-4 lg:grid-cols-2">
-            <article className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
-              <div className="border-b border-slate-100 px-5 py-4"><h2 className="text-sm font-semibold">Latest registered users</h2><p className="mt-1 text-xs text-slate-500">Most recent Veltro accounts</p></div>
-              <div className="divide-y divide-slate-100">
-                {overview.recent_users.map((item) => <div key={item.id} className="flex items-center justify-between gap-3 px-5 py-3">
-                  <div className="min-w-0"><p className="truncate text-xs font-semibold text-slate-800">{item.email || 'Email unavailable'}</p><p className="mt-1 text-[11px] text-slate-500">Joined {dateFormat(item.created_at)} · Last login {dateFormat(item.last_sign_in_at)}</p></div>
-                  <span className={`shrink-0 rounded-full px-2 py-1 text-[10px] font-semibold ${item.banned ? 'bg-rose-50 text-rose-700' : 'bg-emerald-50 text-emerald-700'}`}>{item.banned ? 'Suspended' : 'Active'}</span>
-                </div>)}
-                {!overview.recent_users.length && <p className="px-5 py-8 text-center text-xs text-slate-500">No registered users yet.</p>}
-              </div>
-            </article>
+          <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
+            <div className="flex flex-col gap-3 border-b border-slate-100 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+              <div><h2 className="text-sm font-semibold">All registered users</h2><p className="mt-1 text-xs text-slate-500">{numberFormat.format(userDirectory?.total ?? overview.users_total)} authentication accounts · includes customers, platform admins and support-only accounts.</p></div>
+              <label className="block w-full sm:max-w-xs"><span className="sr-only">Search users by email</span><input value={userSearch} onChange={(event) => { setUserSearch(event.target.value); setUserPage(0); }} placeholder="Search email address…" type="search" className="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100" /></label>
+            </div>
+            <div className="overflow-x-auto">
+              <table className="min-w-[980px] w-full text-left text-xs">
+                <thead className="bg-slate-50 text-[10px] uppercase tracking-wide text-slate-500"><tr>
+                  <th className="px-5 py-3 font-semibold">User</th><th className="px-4 py-3 font-semibold">Joined</th><th className="px-4 py-3 font-semibold">Account age</th><th className="px-4 py-3 font-semibold">Days used</th><th className="px-4 py-3 font-semibold">Last active in app</th><th className="px-4 py-3 font-semibold">Last sign-in</th><th className="px-4 py-3 font-semibold">Business access</th><th className="px-4 py-3 font-semibold">Account status</th>
+                </tr></thead>
+                <tbody className="divide-y divide-slate-100">
+                  {userDirectory?.users.map((item) => <tr key={item.id} className="align-top hover:bg-slate-50/70">
+                    <td className="px-5 py-3"><p className="font-semibold text-slate-800">{item.email || 'Email unavailable'}</p><p className="mt-1 font-mono text-[10px] text-slate-400">{item.id.slice(0, 8)}…</p></td>
+                    <td className="px-4 py-3 whitespace-nowrap text-slate-600">{dateFormat(item.created_at)}</td>
+                    <td className="px-4 py-3 whitespace-nowrap font-medium text-slate-800">{item.account_age_days} {item.account_age_days === 1 ? 'day' : 'days'}</td>
+                    <td className="px-4 py-3 whitespace-nowrap font-medium text-slate-800">{item.active_days} {item.active_days === 1 ? 'day' : 'days'}</td>
+                    <td className="px-4 py-3 whitespace-nowrap">{item.last_app_active_at ? <><p className="font-medium text-slate-800">{dateTimeFormat(item.last_app_active_at)}</p><p className="mt-1 text-[10px] text-slate-500">{item.days_since_last_app_active === 0 ? 'Today' : `${item.days_since_last_app_active} days ago`}</p></> : <><p className="text-slate-500">Not tracked yet</p><p className="mt-1 text-[10px] text-slate-400">Starts on next app visit</p></>}</td>
+                    <td className="px-4 py-3 whitespace-nowrap text-slate-600">{dateTimeFormat(item.last_sign_in_at)}</td>
+                    <td className="px-4 py-3 whitespace-nowrap text-slate-600">{item.active_memberships} active {item.active_memberships === 1 ? 'membership' : 'memberships'}</td>
+                    <td className="px-4 py-3 whitespace-nowrap"><span className={`rounded-full px-2 py-1 text-[10px] font-semibold ${item.is_banned ? 'bg-rose-50 text-rose-700' : item.is_confirmed ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'}`}>{item.is_banned ? 'Suspended' : item.is_confirmed ? 'Verified' : 'Unverified'}</span></td>
+                  </tr>)}
+                  {!userDirectoryLoading && !userDirectory?.users.length && <tr><td colSpan={8} className="px-5 py-10 text-center text-slate-500">No matching accounts found.</td></tr>}
+                  {userDirectoryLoading && <tr><td colSpan={7} className="px-5 py-10 text-center text-slate-500">Loading registered users…</td></tr>}
+                </tbody>
+              </table>
+            </div>
+            <div className="flex flex-col gap-2 border-t border-slate-100 px-5 py-3 sm:flex-row sm:items-center sm:justify-between">
+              <p className="text-[11px] text-slate-500">{userDirectory?.total ? `Showing ${(userPage * 25) + 1}–${Math.min((userPage + 1) * 25, userDirectory.total)} of ${userDirectory.total} accounts` : 'No accounts to display'}</p>
+              <div className="flex items-center gap-2"><button type="button" onClick={() => setUserPage((page) => Math.max(0, page - 1))} disabled={userPage === 0 || userDirectoryLoading} className="rounded-lg border border-slate-300 px-3 py-2 text-[11px] font-semibold disabled:opacity-40">Previous</button><span className="text-[11px] text-slate-500">Page {userPage + 1} of {Math.max(1, Math.ceil((userDirectory?.total ?? 0) / 25))}</span><button type="button" onClick={() => setUserPage((page) => page + 1)} disabled={userDirectoryLoading || (userDirectory ? (userPage + 1) * 25 >= userDirectory.total : true)} className="rounded-lg border border-slate-300 px-3 py-2 text-[11px] font-semibold disabled:opacity-40">Next</button></div>
+            </div>
+            <p className="border-t border-slate-100 px-5 py-3 text-[10px] leading-5 text-slate-400">Days used counts distinct calendar days with visible app activity since tracking was enabled. Last active in app is updated from taps, clicks, typing or returning to the app. Last sign-in is a separate authentication timestamp. Existing accounts start accumulating app activity after their next visit; historical active days cannot be reconstructed.</p>
+          </section>
 
-            <article className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
-              <div className="border-b border-slate-100 px-5 py-4"><h2 className="text-sm font-semibold">Latest business workspaces</h2><p className="mt-1 text-xs text-slate-500">Workspace type and owning account</p></div>
-              <div className="divide-y divide-slate-100">
-                {overview.recent_workspaces.map((item) => <div key={item.id} className="flex items-center justify-between gap-3 px-5 py-3">
-                  <div className="min-w-0"><p className="truncate text-xs font-semibold text-slate-800">{item.name}</p><p className="mt-1 truncate text-[11px] text-slate-500">{item.owner_email || 'Owner unavailable'} · {item.country || 'Country not set'}</p></div>
-                  <span className="shrink-0 rounded-full bg-slate-100 px-2 py-1 text-[10px] font-medium capitalize text-slate-600">{item.business_type.replaceAll('_', ' ')}</span>
-                </div>)}
-                {!overview.recent_workspaces.length && <p className="px-5 py-8 text-center text-xs text-slate-500">No business workspaces yet.</p>}
-              </div>
-            </article>
+          <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
+            <div className="border-b border-slate-100 px-5 py-4"><h2 className="text-sm font-semibold">Latest business workspaces</h2><p className="mt-1 text-xs text-slate-500">Workspace type and owning account</p></div>
+            <div className="divide-y divide-slate-100">
+              {overview.recent_workspaces.map((item) => <div key={item.id} className="flex items-center justify-between gap-3 px-5 py-3">
+                <div className="min-w-0"><p className="truncate text-xs font-semibold text-slate-800">{item.name}</p><p className="mt-1 truncate text-[11px] text-slate-500">{item.owner_email || 'Owner unavailable'} · {item.country || 'Country not set'}</p></div>
+                <span className="shrink-0 rounded-full bg-slate-100 px-2 py-1 text-[10px] font-medium capitalize text-slate-600">{item.business_type.replaceAll('_', ' ')}</span>
+              </div>)}
+              {!overview.recent_workspaces.length && <p className="px-5 py-8 text-center text-xs text-slate-500">No business workspaces yet.</p>}
+            </div>
           </section>
 
           <section className="grid gap-4 lg:grid-cols-2">

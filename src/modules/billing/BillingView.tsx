@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { AlertCircle, CreditCard, ExternalLink, Loader2, RefreshCw, ShieldCheck } from 'lucide-react';
 import { useAuth } from '../../core/auth/AuthContext';
 import { getSupabaseClient } from '../../core/supabase/client';
+import { SUBSCRIPTION_TEST_MODE } from '../../core/config/featureFlags';
 
 type Plan = { id: string; code: string; name: string; billing_interval: string; currency: string; amount_minor_units: number; included_users: number | null; included_locations: number | null; included_workspaces: number | null; ai_invoice_scans: number; ai_assistant_requests: number; features: Record<string, boolean>; provider_plan_code: string | null };
 type Subscription = { organization_id: string; status: string; plan_id: string; trial_starts_at: string | null; trial_ends_at: string | null; current_period_ends_at: string | null; cancel_at_period_end: boolean; provider_subscription_code: string | null; updated_at?: string };
@@ -129,6 +130,7 @@ export function BillingView() {
   };
 
   if (!activeOrganisation) return null;
+  if (SUBSCRIPTION_TEST_MODE) return <section className="mx-auto max-w-3xl rounded-2xl border border-slate-200 bg-white p-6"><h1 className="text-lg font-semibold text-slate-900">Billing temporarily paused</h1><p className="mt-2 text-sm leading-6 text-slate-600">Veltro is currently in a feedback-testing period. No subscription or payment is required while testing is underway.</p></section>;
   if (!isOwner) return <section className="rounded-xl border border-slate-200 bg-white p-6"><h1 className="text-lg font-semibold text-slate-900">Subscription & Billing</h1><p className="mt-2 text-sm text-slate-600">Only the workspace Owner can manage plans and payment methods.</p></section>;
 
   const monthly = plans.filter((p) => p.billing_interval === 'monthly');

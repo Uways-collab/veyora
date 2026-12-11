@@ -25,6 +25,7 @@ import { SalesView } from './modules/sales/SalesView';
 import { SettingsView, type SettingsTab } from './modules/settings/SettingsView';
 import { PlannedModuleView } from './modules/shared/PlannedModuleView';
 import { getSupabaseClient } from './core/supabase/client';
+import { SUBSCRIPTION_TEST_MODE } from './core/config/featureFlags';
 import { SuppliersView } from './modules/suppliers/SuppliersView';
 import { PWAInstallPrompt } from './components/shared/PWAInstallPrompt';
 import { LockedIndustryWorkspaceView } from './modules/industry/LockedIndustryWorkspaceView';
@@ -59,6 +60,38 @@ function ProtectedWorkspaceRouter() {
   } = useAuth();
 
   const [activeModule, setActiveModule] = useState<ModuleId>(() => readModuleFromHash());
+  // Record genuine in-app activity for the secure Platform Admin user directory.
+  // Browser interaction is throttled client-side; the RPC also caps database writes
+  // to one update every five minutes per account.
+  useEffect(() => {
+    if (status !== 'authenticated' || !user?.id) return;
+    const db = getSupabaseClient() as any;
+    if (!db) return;
+    let lastAttemptAt = 0;
+    const recordActivity = () => {
+      if (document.visibilityState !== 'visible') return;
+      const now = Date.now();
+      if (now - lastAttemptAt < 60_000) return;
+      lastAttemptAt = now;
+      void db.rpc('record_platform_user_activity').then(({ error }: { error: unknown }) => {
+        if (error) console.warn('Veltro activity timestamp could not be updated.');
+      }).catch(() => {
+        // Activity analytics must never interrupt normal workspace usage.
+      });
+    };
+    recordActivity();
+    const events: Array<keyof WindowEventMap> = ['pointerdown', 'keydown', 'touchstart'];
+    events.forEach((eventName) => window.addEventListener(eventName, recordActivity, { passive: true }));
+    const onVisible = () => recordActivity();
+    document.addEventListener('visibilitychange', onVisible);
+    window.addEventListener('focus', recordActivity);
+    return () => {
+      events.forEach((eventName) => window.removeEventListener(eventName, recordActivity));
+      document.removeEventListener('visibilitychange', onVisible);
+      window.removeEventListener('focus', recordActivity);
+    };
+  }, [status, user?.id]);
+
   const [platformAdminAccess, setPlatformAdminAccess] = useState<'checking' | 'granted' | 'denied'>('checking');
   const [supportAgentAccess, setSupportAgentAccess] = useState<'checking' | 'granted' | 'denied'>('checking');
   const [platformAdminMode, setPlatformAdminMode] = useState(true);
@@ -140,6 +173,28 @@ function ProtectedWorkspaceRouter() {
         setSubscriptionLoading(false);
         return;
       }
+      if (SUBSCRIPTION_TEST_MODE) {
+        // Temporary feedback-testing mode: hide paywalls and expose workspace modules.
+        // This is a UI entitlement override only; Supabase RLS and server-side
+        // authorization remain unchanged.
+        setSubscriptionAccess({
+          allowed: true,
+          status: 'testing',
+          features: {
+            dashboard: true, inventory: true, sales: true, customers: true,
+            purchases: true, suppliers: true, expenses: true, finance: true,
+            reports: true, ai_assistant: true, invoice_scanner: true,
+            industry: true, advanced_reports: true, multi_location: true,
+            advanced_analytics: true, api_exports: true,
+          },
+          planName: 'Testing mode',
+          trialEndsAt: null,
+          periodEndsAt: null,
+        });
+        setSubscriptionLoading(false);
+        return;
+      }
+
       // Platform Admin is a trusted, database-verified role. It bypasses customer
       // subscription and plan-feature gates for platform testing, not membership/RLS.
       if (platformAdminAccess === 'granted') {
