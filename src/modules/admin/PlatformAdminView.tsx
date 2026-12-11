@@ -222,12 +222,13 @@ export function PlatformAdminView({ onOpenBusiness }: { onOpenBusiness: () => vo
                     <td className="px-5 py-3"><p className="font-semibold text-slate-800">{item.email || 'Email unavailable'}</p><p className="mt-1 font-mono text-[10px] text-slate-400">{item.id.slice(0, 8)}…</p></td>
                     <td className="px-4 py-3 whitespace-nowrap text-slate-600">{dateFormat(item.created_at)}</td>
                     <td className="px-4 py-3 whitespace-nowrap font-medium text-slate-800">{item.account_age_days} {item.account_age_days === 1 ? 'day' : 'days'}</td>
+                    <td className="px-4 py-3 whitespace-nowrap font-medium text-slate-800">{item.active_days} {item.active_days === 1 ? 'day' : 'days'}</td>
                     <td className="px-4 py-3 whitespace-nowrap">{item.last_app_active_at ? <><p className="font-medium text-slate-800">{dateTimeFormat(item.last_app_active_at)}</p><p className="mt-1 text-[10px] text-slate-500">{item.days_since_last_app_active === 0 ? 'Today' : `${item.days_since_last_app_active} days ago`}</p></> : <><p className="text-slate-500">Not tracked yet</p><p className="mt-1 text-[10px] text-slate-400">Starts on next app visit</p></>}</td>
                     <td className="px-4 py-3 whitespace-nowrap text-slate-600">{dateTimeFormat(item.last_sign_in_at)}</td>
                     <td className="px-4 py-3 whitespace-nowrap text-slate-600">{item.active_memberships} active {item.active_memberships === 1 ? 'membership' : 'memberships'}</td>
                     <td className="px-4 py-3 whitespace-nowrap"><span className={`rounded-full px-2 py-1 text-[10px] font-semibold ${item.is_banned ? 'bg-rose-50 text-rose-700' : item.is_confirmed ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'}`}>{item.is_banned ? 'Suspended' : item.is_confirmed ? 'Verified' : 'Unverified'}</span></td>
                   </tr>)}
-                  {!userDirectoryLoading && !userDirectory?.users.length && <tr><td colSpan={7} className="px-5 py-10 text-center text-slate-500">No matching accounts found.</td></tr>}
+                  {!userDirectoryLoading && !userDirectory?.users.length && <tr><td colSpan={8} className="px-5 py-10 text-center text-slate-500">No matching accounts found.</td></tr>}
                   {userDirectoryLoading && <tr><td colSpan={7} className="px-5 py-10 text-center text-slate-500">Loading registered users…</td></tr>}
                 </tbody>
               </table>
