@@ -73,7 +73,7 @@ begin
 
   select count(*)::integer into v_total
   from auth.users u
-  where v_search is null or u.email ilike '%' || v_search || '%';
+  where u.deleted_at is null and (v_search is null or u.email ilike '%' || v_search || '%');
 
   select coalesce(jsonb_agg(
     jsonb_build_object(
@@ -136,13 +136,13 @@ begin
 
   select jsonb_build_object(
     'generated_at', pg_catalog.now(),
-    'users_total', (select count(*) from auth.users),
-    'users_last_30_days', (select count(*) from auth.users where created_at >= pg_catalog.now() - interval '30 days'),
-    'users_last_7_days', (select count(*) from auth.users where created_at >= pg_catalog.now() - interval '7 days'),
+    'users_total', (select count(*) from auth.users where deleted_at is null),
+    'users_last_30_days', (select count(*) from auth.users where deleted_at is null and created_at >= pg_catalog.now() - interval '30 days'),
+    'users_last_7_days', (select count(*) from auth.users where deleted_at is null and created_at >= pg_catalog.now() - interval '7 days'),
     'users_with_active_membership', (select count(distinct user_id) from public.organization_memberships where is_active=true),
-    'users_signed_in_last_30_days', (select count(*) from auth.users where last_sign_in_at >= pg_catalog.now() - interval '30 days'),
+    'users_signed_in_last_30_days', (select count(*) from auth.users where deleted_at is null and last_sign_in_at >= pg_catalog.now() - interval '30 days'),
     'users_active_in_app_last_30_days', (select count(*) from public.platform_user_activity where last_active_at >= pg_catalog.now() - interval '30 days'),
-    'banned_users', (select count(*) from auth.users where banned_until is not null and banned_until > pg_catalog.now()),
+    'banned_users', (select count(*) from auth.users where deleted_at is null and banned_until is not null and banned_until > pg_catalog.now()),
     'workspaces_total', (select count(*) from public.organizations where deleted_at is null),
     'owner_accounts_total', (select count(distinct user_id) from public.organization_memberships where role = 'owner' and is_active=true),
     'memberships_total', (select count(*) from public.organization_memberships where is_active=true),
