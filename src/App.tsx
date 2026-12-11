@@ -25,6 +25,7 @@ import { SalesView } from './modules/sales/SalesView';
 import { SettingsView, type SettingsTab } from './modules/settings/SettingsView';
 import { PlannedModuleView } from './modules/shared/PlannedModuleView';
 import { getSupabaseClient } from './core/supabase/client';
+import { SUBSCRIPTION_TEST_MODE } from './core/config/featureFlags';
 import { SuppliersView } from './modules/suppliers/SuppliersView';
 import { PWAInstallPrompt } from './components/shared/PWAInstallPrompt';
 import { LockedIndustryWorkspaceView } from './modules/industry/LockedIndustryWorkspaceView';
@@ -172,6 +173,28 @@ function ProtectedWorkspaceRouter() {
         setSubscriptionLoading(false);
         return;
       }
+      if (SUBSCRIPTION_TEST_MODE) {
+        // Temporary feedback-testing mode: hide paywalls and expose workspace modules.
+        // This is a UI entitlement override only; Supabase RLS and server-side
+        // authorization remain unchanged.
+        setSubscriptionAccess({
+          allowed: true,
+          status: 'testing',
+          features: {
+            dashboard: true, inventory: true, sales: true, customers: true,
+            purchases: true, suppliers: true, expenses: true, finance: true,
+            reports: true, ai_assistant: true, invoice_scanner: true,
+            industry: true, advanced_reports: true, multi_location: true,
+            advanced_analytics: true, api_exports: true,
+          },
+          planName: 'Testing mode',
+          trialEndsAt: null,
+          periodEndsAt: null,
+        });
+        setSubscriptionLoading(false);
+        return;
+      }
+
       // Platform Admin is a trusted, database-verified role. It bypasses customer
       // subscription and plan-feature gates for platform testing, not membership/RLS.
       if (platformAdminAccess === 'granted') {
