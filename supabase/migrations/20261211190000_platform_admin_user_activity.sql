@@ -12,7 +12,7 @@ revoke all on table public.platform_user_activity from public, anon, authenticat
 
 create table if not exists public.platform_user_activity_days (
   user_id uuid not null references auth.users(id) on delete cascade,
-  activity_date date not null default pg_catalog.current_date,
+  activity_date date not null default ((pg_catalog.now() at time zone 'UTC')::date),
   created_at timestamptz not null default pg_catalog.now(),
   primary key (user_id,activity_date)
 );
@@ -33,7 +33,7 @@ begin
     raise exception 'Authentication is required to record activity.' using errcode = '42501';
   end if;
 
-  insert into public.platform_user_activity_days(user_id,activity_date)\n  values(v_user_id,pg_catalog.current_date)\n  on conflict (user_id,activity_date) do nothing;\n\n  insert into public.platform_user_activity(user_id,last_active_at,updated_at)
+  insert into public.platform_user_activity_days(user_id,activity_date)\n  values(v_user_id,((pg_catalog.now() at time zone 'UTC')::date))\n  on conflict (user_id,activity_date) do nothing;\n\n  insert into public.platform_user_activity(user_id,last_active_at,updated_at)
   values(v_user_id,pg_catalog.now(),pg_catalog.now())
   on conflict (user_id) do update
     set last_active_at = excluded.last_active_at,
