@@ -65,6 +65,7 @@ const industries = [
   { icon: Utensils, name: 'Restaurants', text: 'Support restaurant operations with product and stock control, sales workflows and POS capabilities.' },
   { icon: Hotel, name: 'Hotels', text: 'Use a dedicated hotel workspace for the operational needs of hospitality teams.' },
   { icon: Truck, name: 'Logistics & distribution', text: 'Coordinate inventory, sales, dispatch, delivery tracking, expenses and logistics reporting.' },
+  { icon: Building2, name: 'Construction & fabrication', text: 'Manage materials, stock, sales, suppliers, expenses and project-related business records for aluminium, glass and fabrication teams.' },
 ];
 
 export function LandingPage() {
@@ -96,45 +97,39 @@ export function LandingPage() {
       </header>
 
       <main>
-        <section id="platform" className="relative isolate overflow-hidden bg-[#f7f9fc]">
-          <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_12%_5%,rgba(191,219,254,0.48),transparent_38%),radial-gradient(ellipse_at_92%_38%,rgba(226,232,240,0.9),transparent_40%)]" />
-          <div className="mx-auto max-w-7xl px-5 pb-16 pt-16 sm:px-8 sm:pb-20 sm:pt-24 lg:pt-28">
-            <div className="mx-auto max-w-4xl text-center">
-              <div className="mb-7 inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white/80 px-4 py-2 text-xs font-semibold text-slate-700 shadow-sm">
-                <span className="h-2 w-2 rounded-full bg-blue-600" /> Business management, brought together
+        <section id="platform" className="relative isolate overflow-hidden bg-[#f5f8fc]">
+          <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_80%_20%,rgba(45,120,235,0.16),transparent_42%),radial-gradient(ellipse_at_5%_80%,rgba(37,190,180,0.10),transparent_35%)]" />
+          <div className="mx-auto grid max-w-7xl items-center gap-12 px-5 pb-16 pt-14 sm:px-8 sm:pb-20 sm:pt-20 lg:grid-cols-[0.88fr_1.12fr] lg:gap-8 lg:pt-24">
+            <div className="relative z-10">
+              <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-blue-100 bg-white/85 px-4 py-2 text-xs font-semibold text-[#17345b] shadow-sm">
+                <span className="h-2 w-2 rounded-full bg-teal-500" /> Business management, all in one place
               </div>
-              <h1 className="font-display text-4xl font-bold leading-[1.08] tracking-[-0.045em] text-[#10223c] sm:text-5xl lg:text-7xl">
-                Your whole business.<br className="hidden sm:block" /> <span className="text-blue-700">One clear view.</span>
+              <h1 className="max-w-2xl font-display text-[2.8rem] font-bold leading-[1.02] tracking-[-0.055em] text-[#0b1d38] sm:text-6xl lg:text-[4.35rem]">
+                Run your business.<br /><span className="bg-gradient-to-r from-blue-700 via-blue-600 to-teal-500 bg-clip-text text-transparent">Move forward with clarity.</span>
               </h1>
-              <p className="mx-auto mt-6 max-w-2xl text-base leading-8 text-slate-600 sm:text-lg">
-                Veltro connects the work behind your business—from inventory and sales to purchasing, customers, finance and reporting—in one organised workspace.
+              <p className="mt-6 max-w-xl text-base leading-8 text-slate-600 sm:text-lg">
+                Bring sales, inventory, customers, purchasing and finance into one connected workspace—so you can spend less time chasing records and more time growing your business.
               </p>
-              <div className="mt-9 flex flex-col justify-center gap-3 sm:flex-row">
-                <a href="/signup" className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#10223c] px-6 py-3.5 text-sm font-semibold text-white shadow-xl shadow-slate-950/15 transition hover:-translate-y-0.5 hover:bg-[#1b3557]">
-                  Create your workspace <ArrowRight className="h-4 w-4" />
-                </a>
-                <a href="#capabilities" className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-6 py-3.5 text-sm font-semibold text-slate-700 transition hover:border-slate-400 hover:bg-slate-50">
-                  Explore the platform <ChevronRight className="h-4 w-4" />
-                </a>
+              <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+                <a href="/signup" className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#0b1d38] px-6 py-3.5 text-sm font-bold text-white shadow-xl shadow-blue-950/15 transition hover:-translate-y-0.5 hover:bg-blue-900">Start your free trial <ArrowRight className="h-4 w-4" /></a>
+                <a href="#capabilities" className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-6 py-3.5 text-sm font-bold text-[#17345b] transition hover:border-blue-300 hover:bg-blue-50/50">Explore Veltro <ChevronRight className="h-4 w-4" /></a>
               </div>
-              <p className="mt-4 text-xs font-medium text-slate-500">Start with a 7-day free trial · No credit card required</p>
-              <div className="mt-7 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs font-medium text-slate-500">
-                <span className="inline-flex items-center gap-2"><ShieldCheck className="h-4 w-4 text-teal-700" /> Organisation-based access</span>
-                <span className="inline-flex items-center gap-2"><Check className="h-4 w-4 text-teal-700" /> Built for teams and growing businesses</span>
+              <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-medium text-slate-500">
+                <span className="inline-flex items-center gap-2"><Check className="h-4 w-4 text-teal-600" /> 7-day free trial</span>
+                <span className="inline-flex items-center gap-2"><Check className="h-4 w-4 text-teal-600" /> No credit card required</span>
+                <span className="inline-flex items-center gap-2"><ShieldCheck className="h-4 w-4 text-teal-600" /> Separate business workspaces</span>
               </div>
             </div>
-
-            <div className="relative mx-auto mt-14 max-w-6xl sm:mt-16">
-              <div className="absolute -inset-5 -z-10 rounded-[2.5rem] bg-blue-200/40 blur-3xl" />
-              <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white p-1.5 shadow-[0_30px_90px_-35px_rgba(15,35,65,0.35)] sm:rounded-3xl sm:p-2">
-                <img
-                  src="https://res.cloudinary.com/wvhlx8ym/image/upload/v1796730602/mockup.png"
-                  alt="Veltro Biz dashboard mockup combining the desktop and mobile business management experiences"
-                  className="block h-auto w-full rounded-xl object-contain sm:rounded-2xl"
-                  fetchPriority="high"
-                />
+            <div className="relative mx-auto w-full max-w-3xl lg:mr-[-2.5rem]">
+              <div className="absolute -inset-8 -z-10 rounded-full bg-gradient-to-br from-blue-300/40 via-sky-200/30 to-teal-200/40 blur-3xl" />
+              <div className="absolute -right-4 top-8 -z-10 h-36 w-36 rounded-full bg-teal-300/25 blur-2xl sm:h-52 sm:w-52" />
+              <div className="overflow-hidden rounded-[1.6rem] border border-white/80 bg-white/80 p-2 shadow-[0_35px_100px_-38px_rgba(15,35,65,0.45)] ring-1 ring-slate-200/70 sm:rounded-[2rem] sm:p-3">
+                <img src="https://res.cloudinary.com/wvhlx8ym/image/upload/v1796730602/mockup.png" alt="Veltro Biz business dashboard on desktop and mobile" className="block h-auto w-full rounded-[1.2rem] object-contain sm:rounded-[1.5rem]" fetchPriority="high" />
               </div>
-              <p className="mt-5 text-center text-[11px] font-medium tracking-wide text-slate-400">A look inside Veltro Biz · Desktop and mobile</p>
+              <div className="absolute -bottom-5 left-3 hidden items-center gap-3 rounded-2xl border border-slate-100 bg-white px-4 py-3 shadow-xl shadow-slate-900/10 sm:flex">
+                <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-teal-50 text-teal-700"><ShieldCheck className="h-5 w-5" /></span>
+                <span><strong className="block text-xs text-[#10223c]">Your business, connected</strong><small className="text-[11px] text-slate-500">A clearer view of daily operations</small></span>
+              </div>
             </div>
           </div>
         </section>
@@ -294,7 +289,7 @@ export function LandingPage() {
               </details>
               <details className="group py-5">
                 <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-bold text-[#10223c]">Which types of businesses can use Veltro? <ChevronRight className="h-4 w-4 shrink-0 transition group-open:rotate-90" /></summary>
-                <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-600">Veltro offers workspaces for retail and general businesses, car dealerships, restaurants, hotels, and logistics and distribution teams.</p>
+                <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-600">Veltro offers workspaces for retail and general businesses, car dealerships, restaurants, hotels, logistics and distribution teams, and construction and fabrication businesses.</p>
               </details>
               <details className="group py-5">
                 <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-bold text-[#10223c]">Do I need a card to start? <ChevronRight className="h-4 w-4 shrink-0 transition group-open:rotate-90" /></summary>
@@ -319,7 +314,7 @@ export function LandingPage() {
             <div><Brand /><p className="mt-3 max-w-xs text-xs leading-5 text-slate-500">Connected business operations for teams that want a clearer view of their work.</p></div>
             <div className="flex flex-wrap gap-x-6 gap-y-3 text-xs font-medium text-slate-500"><a href="#platform" className="hover:text-slate-900">Platform</a><a href="#capabilities" className="hover:text-slate-900">Capabilities</a><a href="#industries" className="hover:text-slate-900">Industries</a><a href="#pricing" className="hover:text-slate-900">Pricing</a><a href="/login" className="hover:text-slate-900">Log in</a></div>
           </div>
-          <div className="mt-7 flex flex-col gap-3 border-t border-slate-100 pt-5 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between"><span>© {new Date().getFullYear()} Veltro. All rights reserved.</span><div className="flex flex-wrap gap-x-5 gap-y-2"><a href="tel:+234812959134" className="hover:text-slate-900">+234 812 959 134</a><a href="mailto:hubproductpro@gmail.com" className="hover:text-slate-900">hubproductpro@gmail.com</a></div></div>
+          <div className="mt-7 flex flex-col gap-3 border-t border-slate-100 pt-5 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between"><span>© {new Date().getFullYear()} Veltro Biz. All rights reserved.</span><span className="font-medium text-slate-500">Powered by Product Pro Hub</span></div>
         </div>
       </footer>
     </div>
