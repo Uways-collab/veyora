@@ -94,7 +94,7 @@ export function LandingPage() {
             </button>
 
             <a href="/signup" className="inline-flex items-center gap-2 rounded-xl bg-[#10223c] px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-slate-950/10 transition hover:-translate-y-0.5 hover:bg-[#1b3557]">
-              Get started <ArrowRight className="h-4 w-4" />
+              Start free trial <ArrowRight className="h-4 w-4" />
             </a>
           </div>
         </nav>
@@ -106,16 +106,16 @@ export function LandingPage() {
           <div className="mx-auto grid max-w-7xl items-center gap-12 px-5 pb-16 pt-14 sm:px-8 sm:pb-20 sm:pt-20 lg:grid-cols-[0.88fr_1.12fr] lg:gap-8 lg:pt-24">
             <div className="relative z-10">
               <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-blue-100 bg-white/85 px-4 py-2 text-xs font-semibold text-[#17345b] shadow-sm">
-                <span className="h-2 w-2 rounded-full bg-teal-500" /> Business management, all in one place
+                <span className="h-2 w-2 rounded-full bg-teal-500" /> THE BUSINESS WORKSPACE
               </div>
               <h1 className="max-w-2xl font-display text-[2.8rem] font-bold leading-[1.02] tracking-[-0.055em] text-[#0b1d38] sm:text-6xl lg:text-[4.35rem]">
-                Run your business.<br /><span className="bg-gradient-to-r from-blue-700 via-blue-600 to-teal-500 bg-clip-text text-transparent">Move forward with clarity.</span>
+                One workspace.<br /><span className="bg-gradient-to-r from-blue-700 via-blue-600 to-teal-500 bg-clip-text text-transparent">A clearer way to grow.</span>
               </h1>
               <p className="mt-6 max-w-xl text-base leading-8 text-slate-600 sm:text-lg">
-                Bring sales, inventory, customers, purchasing and finance into one connected workspace—so you can spend less time chasing records and more time growing your business.
+                Manage inventory, sales, purchasing, customers and finances from one connected workspace. Give your team the visibility to make better day-to-day decisions.
               </p>
               <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-                <a href="/signup" className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#0b1d38] px-6 py-3.5 text-sm font-bold text-white shadow-xl shadow-blue-950/15 transition hover:-translate-y-0.5 hover:bg-blue-900">Start your free trial <ArrowRight className="h-4 w-4" /></a>
+                <a href="/signup" className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#0b1d38] px-6 py-3.5 text-sm font-bold text-white shadow-xl shadow-blue-950/15 transition hover:-translate-y-0.5 hover:bg-blue-900">Start free for 7 days <ArrowRight className="h-4 w-4" /></a>
                 <a href="#capabilities" className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-6 py-3.5 text-sm font-bold text-[#17345b] transition hover:border-blue-300 hover:bg-blue-50/50">Explore Veltro <ChevronRight className="h-4 w-4" /></a>
               </div>
               <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-medium text-slate-500">
@@ -138,20 +138,17 @@ export function LandingPage() {
           </div>
         </section>
 
-        <section className="border-y border-slate-200 bg-white py-12">
-          <div className="mx-auto grid max-w-7xl grid-cols-2 gap-7 px-5 sm:px-8 md:grid-cols-4 md:gap-10">
+        <section aria-label="Veltro platform highlights" className="relative z-10 border-y border-slate-200 bg-white py-7 sm:py-9">
+          <div className="mx-auto grid max-w-7xl grid-cols-2 gap-5 px-5 sm:px-8 md:grid-cols-4 md:gap-8">
             {[
-              ['01', 'Know your stock', 'Follow products and stock movements.'],
-              ['02', 'Stay on top of sales', 'Keep orders, payments and customers connected.'],
-              ['03', 'Understand performance', 'Use reports to see what is happening.'],
-              ['04', 'Coordinate your team', 'Give people access for their role.'],
-            ].map(([number, title, text]) => (
-              <div key={number}>
-                <span className="text-xs font-bold tracking-[0.16em] text-blue-700">{number}</span>
-                <h2 className="mt-2 text-sm font-bold text-[#10223c] sm:text-base">{title}</h2>
-                <p className="mt-1.5 text-xs leading-5 text-slate-500 sm:text-sm">{text}</p>
-              </div>
-            ))}
+              [Boxes, 'Inventory', 'Stock and barcode workflows'],
+              [ShoppingBag, 'Sales & purchasing', 'Connected orders and suppliers'],
+              [Wallet, 'Finance', 'Expenses and profit visibility'],
+              [ShieldCheck, 'Team access', 'Owner, manager and staff roles'],
+            ].map(([Icon, title, text]) => {
+              const HighlightIcon = Icon as typeof Boxes;
+              return <div key={title as string} className="flex items-center gap-3 border-slate-200 md:border-r md:last:border-0 md:pr-5"><span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-700"><HighlightIcon className="h-5 w-5" /></span><span><strong className="block text-sm font-bold text-[#10223c]">{title as string}</strong><small className="mt-1 block text-[11px] leading-4 text-slate-500 sm:text-xs">{text as string}</small></span></div>;
+            })}
           </div>
         </section>
 
@@ -160,7 +157,7 @@ export function LandingPage() {
             <div className="grid gap-8 lg:grid-cols-[0.8fr_1.2fr] lg:items-end">
               <div>
                 <p className="text-xs font-bold uppercase tracking-[0.2em] text-blue-700">The platform</p>
-                <h2 className="mt-4 max-w-xl font-display text-3xl font-bold leading-tight tracking-tight text-[#10223c] sm:text-5xl">Less scattered work. More connected operations.</h2>
+                <h2 className="mt-4 max-w-xl font-display text-3xl font-bold leading-tight tracking-tight text-[#10223c] sm:text-5xl">Everything important, finally in one view.</h2>
               </div>
               <p className="max-w-2xl text-sm leading-7 text-slate-600 sm:text-base">Running a business means keeping many moving parts in sync. Veltro brings essential daily workflows together, so information recorded in one part of the business can support decisions in another.</p>
             </div>
@@ -182,7 +179,7 @@ export function LandingPage() {
           <div className="pointer-events-none absolute -right-24 top-10 h-72 w-72 rounded-full bg-blue-200/40 blur-3xl" />
           <div className="mx-auto max-w-7xl px-5 sm:px-8">
             <div className="grid gap-8 lg:grid-cols-[0.85fr_1.15fr] lg:items-end">
-              <div><p className="text-xs font-bold uppercase tracking-[0.2em] text-blue-700">One connected workflow</p><h2 className="mt-4 max-w-xl font-display text-3xl font-bold leading-tight tracking-tight text-[#10223c] sm:text-5xl">See the whole business, not just separate tasks.</h2></div>
+              <div><p className="text-xs font-bold uppercase tracking-[0.2em] text-blue-700">One connected workflow</p><h2 className="mt-4 max-w-xl font-display text-3xl font-bold leading-tight tracking-tight text-[#10223c] sm:text-5xl">Your daily operations. Connected.</h2></div>
               <p className="max-w-2xl text-sm leading-7 text-slate-600 sm:text-base">When everyday activity is organised in one workspace, your team can follow the movement from incoming stock to completed sales and clearer business reporting.</p>
             </div>
             <div className="relative mt-12 grid gap-4 md:grid-cols-4">
@@ -226,7 +223,7 @@ export function LandingPage() {
           <div className="mx-auto max-w-7xl px-5 sm:px-8">
             <div className="mx-auto max-w-2xl text-center">
               <p className="text-xs font-bold uppercase tracking-[0.2em] text-blue-700">Made for the way you operate</p>
-              <h2 className="mt-4 font-display text-3xl font-bold tracking-tight text-[#10223c] sm:text-5xl">One platform. Workspaces for different industries.</h2>
+              <h2 className="mt-4 font-display text-3xl font-bold tracking-tight text-[#10223c] sm:text-5xl">Built around the way your industry works.</h2>
               <p className="mt-5 text-sm leading-7 text-slate-600 sm:text-base">Choose the business workspace that fits your operation, with tools and navigation shaped around the work your team does.</p>
             </div>
             <div className="mt-12 overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-[0_24px_80px_-48px_rgba(15,35,65,0.3)]">
@@ -272,7 +269,7 @@ export function LandingPage() {
           <div className="mx-auto max-w-7xl px-5 sm:px-8">
             <div className="mx-auto max-w-2xl text-center">
               <p className="text-xs font-bold uppercase tracking-[0.2em] text-blue-700">Straightforward plans</p>
-              <h2 className="mt-4 font-display text-3xl font-bold tracking-tight text-[#10223c] sm:text-5xl">Choose the room you need to grow.</h2>
+              <h2 className="mt-4 font-display text-3xl font-bold tracking-tight text-[#10223c] sm:text-5xl">Plans that grow with your business.</h2>
               <p className="mt-5 text-sm leading-7 text-slate-600 sm:text-base">Select a plan based on your team size and the level of operational visibility you need.</p>
               <p className="mt-2 text-xs font-semibold text-teal-700">Every plan starts with a 7-day free trial. No credit card required.</p>
               <div className="mt-7 inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-white p-1 shadow-sm">
@@ -282,8 +279,8 @@ export function LandingPage() {
             </div>
             <div className="mt-12 grid items-stretch gap-5 lg:grid-cols-3">
               {plans.map((plan) => (
-                <article key={plan.name} className={`relative flex flex-col rounded-2xl border bg-white p-6 shadow-sm sm:p-7 ${plan.popular ? 'border-blue-400 shadow-xl shadow-blue-900/10 ring-1 ring-blue-200' : 'border-slate-200'}`}>
-                  {plan.popular && <div className="absolute -top-3 left-6 rounded-full bg-blue-700 px-3 py-1 text-[10px] font-bold uppercase tracking-wide text-white">Most popular</div>}
+                <article key={plan.name} className={`relative flex flex-col rounded-3xl border bg-white p-6 shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-xl sm:p-7 ${plan.popular ? 'z-10 border-blue-500 shadow-2xl shadow-blue-900/15 ring-2 ring-blue-100 lg:scale-[1.035]' : 'border-slate-200'}`}>
+                  {plan.popular && <div className="absolute -top-3 left-6 rounded-full bg-gradient-to-r from-blue-700 to-teal-600 px-3 py-1.5 text-[10px] font-bold uppercase tracking-wide text-white">Most popular</div>}
                   <h3 className="font-display text-xl font-bold text-[#10223c]">{plan.name}</h3>
                   <p className="mt-2 min-h-10 text-sm leading-6 text-slate-600">{plan.description}</p>
                   <div className="mt-6"><span className="font-display text-4xl font-bold tracking-tight text-[#10223c]">{formatNaira(annual ? plan.annual : plan.monthly)}</span><span className="ml-1 text-xs text-slate-500">/{annual ? 'year' : 'month'}</span></div>
@@ -333,7 +330,7 @@ export function LandingPage() {
         <section className="bg-white py-20 sm:py-24">
           <div className="mx-auto max-w-5xl rounded-3xl bg-[#10223c] px-6 py-12 text-center text-white shadow-xl shadow-slate-900/10 sm:px-12 sm:py-16">
             <p className="text-xs font-bold uppercase tracking-[0.2em] text-blue-300">Make the next move</p>
-            <h2 className="mx-auto mt-4 max-w-2xl font-display text-3xl font-bold tracking-tight sm:text-5xl">Give your business one place to move forward.</h2>
+            <h2 className="mx-auto mt-4 max-w-2xl font-display text-3xl font-bold tracking-tight sm:text-5xl">Bring your business into focus.</h2>
             <p className="mx-auto mt-5 max-w-xl text-sm leading-7 text-slate-300 sm:text-base">Bring your team and everyday operations into a workspace built to make business management clearer.</p>
             <a href="/signup" className="mt-8 inline-flex items-center gap-2 rounded-xl bg-white px-6 py-3.5 text-sm font-bold text-[#10223c] transition hover:-translate-y-0.5 hover:bg-blue-50">Get started with Veltro <ArrowRight className="h-4 w-4" /></a>
           </div>
