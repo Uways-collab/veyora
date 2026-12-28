@@ -231,7 +231,7 @@ export function LandingPage() {
             </div>
             <div className="mt-12 overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-[0_24px_80px_-48px_rgba(15,35,65,0.3)]">
               <div className="flex gap-2 overflow-x-auto border-b border-slate-200 bg-slate-50/80 p-3 sm:p-4" role="tablist" aria-label="Choose your industry">
-                {industries.filter(({name}) => name !== 'Construction & fabrication').map(({name}) => (
+                {industries.map(({name}) => (
                   <button key={name} type="button" role="tab" aria-selected={activeIndustry === name} onClick={() => setActiveIndustry(name)} className={`shrink-0 rounded-xl px-4 py-2.5 text-xs font-bold transition sm:text-sm ${activeIndustry === name ? 'bg-[#10223c] text-white shadow-md' : 'bg-white text-slate-600 ring-1 ring-slate-200 hover:bg-blue-50'}`}>{name}</button>
                 ))}
               </div>
