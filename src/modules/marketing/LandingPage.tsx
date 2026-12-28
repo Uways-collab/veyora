@@ -73,7 +73,7 @@ export function LandingPage() {
   const { isDark, toggleTheme } = useTheme();
 
   return (
-    <div className="min-h-screen overflow-hidden bg-white text-slate-900">
+    <div className="veltrolanding min-h-screen overflow-hidden bg-white text-slate-900">
       <header className="sticky top-0 z-40 border-b border-slate-200/70 bg-white/90 backdrop-blur-xl">
         <nav className="mx-auto flex max-w-7xl items-center justify-between px-5 py-3.5 sm:px-8">
           <Brand />
@@ -168,6 +168,28 @@ export function LandingPage() {
                   <p className="mt-2 text-sm leading-6 text-slate-600">{text}</p>
                 </article>
               ))}
+            </div>
+          </div>
+        </section>
+
+        <section className="relative overflow-hidden bg-[#f4f7fb] py-20 sm:py-28">
+          <div className="pointer-events-none absolute -right-24 top-10 h-72 w-72 rounded-full bg-blue-200/40 blur-3xl" />
+          <div className="mx-auto max-w-7xl px-5 sm:px-8">
+            <div className="grid gap-8 lg:grid-cols-[0.85fr_1.15fr] lg:items-end">
+              <div><p className="text-xs font-bold uppercase tracking-[0.2em] text-blue-700">One connected workflow</p><h2 className="mt-4 max-w-xl font-display text-3xl font-bold leading-tight tracking-tight text-[#10223c] sm:text-5xl">See the whole business, not just separate tasks.</h2></div>
+              <p className="max-w-2xl text-sm leading-7 text-slate-600 sm:text-base">When everyday activity is organised in one workspace, your team can follow the movement from incoming stock to completed sales and clearer business reporting.</p>
+            </div>
+            <div className="relative mt-12 grid gap-4 md:grid-cols-4">
+              <div className="pointer-events-none absolute left-[12%] right-[12%] top-9 hidden h-px bg-gradient-to-r from-blue-200 via-teal-300 to-blue-200 md:block" />
+              {[
+                [PackageCheck, '01', 'Receive', 'Record purchases, suppliers and goods received.'],
+                [Boxes, '02', 'Organise', 'Keep product details and stock movements in view.'],
+                [ShoppingBag, '03', 'Sell', 'Connect customers, sales and payment records.'],
+                [BarChart3, '04', 'Understand', 'Review reports and make informed next moves.'],
+              ].map(([Icon, number, title, description]) => {
+                const StepIcon = Icon as typeof PackageCheck;
+                return <article key={title as string} className="relative rounded-2xl border border-slate-200/80 bg-white/90 p-6 shadow-[0_18px_55px_-38px_rgba(15,35,65,0.35)] backdrop-blur transition duration-500 hover:-translate-y-1 hover:shadow-xl"><div className="relative z-10 flex h-12 w-12 items-center justify-center rounded-2xl border border-blue-100 bg-white text-blue-700 shadow-sm"><StepIcon className="h-5 w-5" /></div><p className="mt-6 text-[10px] font-bold tracking-[0.2em] text-teal-600">STEP {number as string}</p><h3 className="mt-2 font-display text-lg font-bold text-[#10223c]">{title as string}</h3><p className="mt-2 text-sm leading-6 text-slate-600">{description as string}</p></article>;
+              })}
             </div>
           </div>
         </section>
