@@ -225,3 +225,31 @@ html.dark button:not([class*="text-white"]):hover {
   }
 }
 
+
+
+/* Premium Veltro marketing motion: restrained, purposeful and accessible. */
+@keyframes veltro-rise-in {
+  from { opacity: 0; transform: translate3d(0, 18px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+@keyframes veltro-soft-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .veltrolanding #platform h1,
+  .veltrolanding #platform p,
+  .veltrolanding #platform .inline-flex {
+    animation: veltro-rise-in 700ms cubic-bezier(.2,.7,.2,1) both;
+  }
+  .veltrolanding #platform h1 { animation-delay: 80ms; }
+  .veltrolanding #platform p { animation-delay: 170ms; }
+  .veltrolanding #platform .inline-flex { animation-delay: 240ms; }
+  .veltrolanding #platform img {
+    animation: veltro-rise-in 850ms cubic-bezier(.2,.7,.2,1) 120ms both;
+  }
+  .veltrolanding #capabilities article,
+  .veltrolanding #industries article {
+    transition: transform 280ms ease, box-shadow 280ms ease, border-color 280ms ease;
+  }
+}

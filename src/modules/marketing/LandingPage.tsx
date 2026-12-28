@@ -12,6 +12,7 @@ const plans = [
     description: 'The essentials to bring your daily operations together.',
     monthly: 9900,
     annual: 99000,
+    businesses: '1 business',
     users: '2 users',
     locations: '1 location',
     features: ['Inventory and stock tracking', 'Sales and purchase management', 'Supplier and customer records', 'Basic financial records', 'Standard business reports', 'Business intelligence and actionable alerts'],
@@ -21,6 +22,7 @@ const plans = [
     description: 'More control and insight as your business grows.',
     monthly: 24900,
     annual: 249000,
+    businesses: '3 businesses',
     users: '5 users',
     locations: '3 locations',
     popular: true,
@@ -31,6 +33,7 @@ const plans = [
     description: 'Advanced visibility for established, growing teams.',
     monthly: 49900,
     annual: 499000,
+    businesses: '10 businesses',
     users: '15 users',
     locations: '10 locations',
     features: ['Everything in Standard', 'Advanced analytics and dashboards', 'Cash-flow visibility', 'Custom reports', 'Advanced business intelligence', 'Priority support and onboarding'],
@@ -65,14 +68,16 @@ const industries = [
   { icon: Utensils, name: 'Restaurants', text: 'Support restaurant operations with product and stock control, sales workflows and POS capabilities.' },
   { icon: Hotel, name: 'Hotels', text: 'Use a dedicated hotel workspace for the operational needs of hospitality teams.' },
   { icon: Truck, name: 'Logistics & distribution', text: 'Coordinate inventory, sales, dispatch, delivery tracking, expenses and logistics reporting.' },
+  { icon: Building2, name: 'Construction & fabrication', text: 'Manage materials, stock, sales, suppliers, expenses and project-related business records for aluminium, glass and fabrication teams.' },
 ];
 
 export function LandingPage() {
   const [annual, setAnnual] = useState(false);
+  const [activeIndustry, setActiveIndustry] = useState('Retail & general business');
   const { isDark, toggleTheme } = useTheme();
 
   return (
-    <div className="min-h-screen overflow-hidden bg-white text-slate-900">
+    <div className="veltrolanding min-h-screen overflow-hidden bg-white text-slate-900">
       <header className="sticky top-0 z-40 border-b border-slate-200/70 bg-white/90 backdrop-blur-xl">
         <nav className="mx-auto flex max-w-7xl items-center justify-between px-5 py-3.5 sm:px-8">
           <Brand />
@@ -96,45 +101,39 @@ export function LandingPage() {
       </header>
 
       <main>
-        <section id="platform" className="relative isolate overflow-hidden bg-[#f7f9fc]">
-          <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_12%_5%,rgba(191,219,254,0.48),transparent_38%),radial-gradient(ellipse_at_92%_38%,rgba(226,232,240,0.9),transparent_40%)]" />
-          <div className="mx-auto max-w-7xl px-5 pb-16 pt-16 sm:px-8 sm:pb-20 sm:pt-24 lg:pt-28">
-            <div className="mx-auto max-w-4xl text-center">
-              <div className="mb-7 inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white/80 px-4 py-2 text-xs font-semibold text-slate-700 shadow-sm">
-                <span className="h-2 w-2 rounded-full bg-blue-600" /> Business management, brought together
+        <section id="platform" className="relative isolate overflow-hidden bg-[#f5f8fc]">
+          <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_80%_20%,rgba(45,120,235,0.16),transparent_42%),radial-gradient(ellipse_at_5%_80%,rgba(37,190,180,0.10),transparent_35%)]" />
+          <div className="mx-auto grid max-w-7xl items-center gap-12 px-5 pb-16 pt-14 sm:px-8 sm:pb-20 sm:pt-20 lg:grid-cols-[0.88fr_1.12fr] lg:gap-8 lg:pt-24">
+            <div className="relative z-10">
+              <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-blue-100 bg-white/85 px-4 py-2 text-xs font-semibold text-[#17345b] shadow-sm">
+                <span className="h-2 w-2 rounded-full bg-teal-500" /> Business management, all in one place
               </div>
-              <h1 className="font-display text-4xl font-bold leading-[1.08] tracking-[-0.045em] text-[#10223c] sm:text-5xl lg:text-7xl">
-                Your whole business.<br className="hidden sm:block" /> <span className="text-blue-700">One clear view.</span>
+              <h1 className="max-w-2xl font-display text-[2.8rem] font-bold leading-[1.02] tracking-[-0.055em] text-[#0b1d38] sm:text-6xl lg:text-[4.35rem]">
+                Run your business.<br /><span className="bg-gradient-to-r from-blue-700 via-blue-600 to-teal-500 bg-clip-text text-transparent">Move forward with clarity.</span>
               </h1>
-              <p className="mx-auto mt-6 max-w-2xl text-base leading-8 text-slate-600 sm:text-lg">
-                Veltro connects the work behind your business—from inventory and sales to purchasing, customers, finance and reporting—in one organised workspace.
+              <p className="mt-6 max-w-xl text-base leading-8 text-slate-600 sm:text-lg">
+                Bring sales, inventory, customers, purchasing and finance into one connected workspace—so you can spend less time chasing records and more time growing your business.
               </p>
-              <div className="mt-9 flex flex-col justify-center gap-3 sm:flex-row">
-                <a href="/signup" className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#10223c] px-6 py-3.5 text-sm font-semibold text-white shadow-xl shadow-slate-950/15 transition hover:-translate-y-0.5 hover:bg-[#1b3557]">
-                  Create your workspace <ArrowRight className="h-4 w-4" />
-                </a>
-                <a href="#capabilities" className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-6 py-3.5 text-sm font-semibold text-slate-700 transition hover:border-slate-400 hover:bg-slate-50">
-                  Explore the platform <ChevronRight className="h-4 w-4" />
-                </a>
+              <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+                <a href="/signup" className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#0b1d38] px-6 py-3.5 text-sm font-bold text-white shadow-xl shadow-blue-950/15 transition hover:-translate-y-0.5 hover:bg-blue-900">Start your free trial <ArrowRight className="h-4 w-4" /></a>
+                <a href="#capabilities" className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-6 py-3.5 text-sm font-bold text-[#17345b] transition hover:border-blue-300 hover:bg-blue-50/50">Explore Veltro <ChevronRight className="h-4 w-4" /></a>
               </div>
-              <p className="mt-4 text-xs font-medium text-slate-500">Start with a 7-day free trial · No credit card required</p>
-              <div className="mt-7 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs font-medium text-slate-500">
-                <span className="inline-flex items-center gap-2"><ShieldCheck className="h-4 w-4 text-teal-700" /> Organisation-based access</span>
-                <span className="inline-flex items-center gap-2"><Check className="h-4 w-4 text-teal-700" /> Built for teams and growing businesses</span>
+              <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-medium text-slate-500">
+                <span className="inline-flex items-center gap-2"><Check className="h-4 w-4 text-teal-600" /> 7-day free trial</span>
+                <span className="inline-flex items-center gap-2"><Check className="h-4 w-4 text-teal-600" /> No credit card required</span>
+                <span className="inline-flex items-center gap-2"><ShieldCheck className="h-4 w-4 text-teal-600" /> Separate business workspaces</span>
               </div>
             </div>
-
-            <div className="relative mx-auto mt-14 max-w-6xl sm:mt-16">
-              <div className="absolute -inset-5 -z-10 rounded-[2.5rem] bg-blue-200/40 blur-3xl" />
-              <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white p-1.5 shadow-[0_30px_90px_-35px_rgba(15,35,65,0.35)] sm:rounded-3xl sm:p-2">
-                <img
-                  src="https://res.cloudinary.com/wvhlx8ym/image/upload/v1796730602/mockup.png"
-                  alt="Veltro Biz dashboard mockup combining the desktop and mobile business management experiences"
-                  className="block h-auto w-full rounded-xl object-contain sm:rounded-2xl"
-                  fetchPriority="high"
-                />
+            <div className="relative mx-auto w-full max-w-3xl lg:mr-[-2.5rem]">
+              <div className="absolute -inset-8 -z-10 rounded-full bg-gradient-to-br from-blue-300/40 via-sky-200/30 to-teal-200/40 blur-3xl" />
+              <div className="absolute -right-4 top-8 -z-10 h-36 w-36 rounded-full bg-teal-300/25 blur-2xl sm:h-52 sm:w-52" />
+              <div className="overflow-hidden rounded-[1.6rem] border border-white/80 bg-white/80 p-2 shadow-[0_35px_100px_-38px_rgba(15,35,65,0.45)] ring-1 ring-slate-200/70 sm:rounded-[2rem] sm:p-3">
+                <img src="https://res.cloudinary.com/wvhlx8ym/image/upload/v1796730602/mockup.png" alt="Veltro Biz business dashboard on desktop and mobile" className="block h-auto w-full rounded-[1.2rem] object-contain sm:rounded-[1.5rem]" fetchPriority="high" />
               </div>
-              <p className="mt-5 text-center text-[11px] font-medium tracking-wide text-slate-400">A look inside Veltro Biz · Desktop and mobile</p>
+              <div className="absolute -bottom-5 left-3 hidden items-center gap-3 rounded-2xl border border-slate-100 bg-white px-4 py-3 shadow-xl shadow-slate-900/10 sm:flex">
+                <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-teal-50 text-teal-700"><ShieldCheck className="h-5 w-5" /></span>
+                <span><strong className="block text-xs text-[#10223c]">Your business, connected</strong><small className="text-[11px] text-slate-500">A clearer view of daily operations</small></span>
+              </div>
             </div>
           </div>
         </section>
@@ -165,14 +164,38 @@ export function LandingPage() {
               </div>
               <p className="max-w-2xl text-sm leading-7 text-slate-600 sm:text-base">Running a business means keeping many moving parts in sync. Veltro brings essential daily workflows together, so information recorded in one part of the business can support decisions in another.</p>
             </div>
-            <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              {capabilities.map(({ icon: Icon, title, text }) => (
-                <article key={title} className="group rounded-2xl border border-slate-200 bg-white p-6 transition duration-300 hover:-translate-y-1 hover:border-blue-200 hover:shadow-xl hover:shadow-slate-900/[0.06]">
-                  <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-slate-50 text-blue-700 ring-1 ring-slate-200 transition group-hover:bg-blue-50"><Icon className="h-5 w-5" /></div>
-                  <h3 className="mt-5 font-display text-base font-bold text-[#10223c]">{title}</h3>
-                  <p className="mt-2 text-sm leading-6 text-slate-600">{text}</p>
+            <div className="mt-12 grid gap-4 md:grid-cols-6">
+              {capabilities.map(({ icon: Icon, title, text }, index) => (
+                <article key={title} className={`group relative overflow-hidden rounded-3xl border border-slate-200 bg-white p-6 transition duration-300 hover:-translate-y-1 hover:border-blue-200 hover:shadow-xl hover:shadow-slate-900/[0.06] ${index === 0 || index === 7 ? 'md:col-span-3 md:min-h-64' : index === 1 || index === 2 ? 'md:col-span-3' : 'md:col-span-2'}`}>
+                  <div className="pointer-events-none absolute -right-10 -top-10 h-36 w-36 rounded-full bg-blue-50 transition group-hover:bg-blue-100/80" />
+                  <div className="relative flex h-11 w-11 items-center justify-center rounded-xl bg-blue-50 text-blue-700 ring-1 ring-blue-100"><Icon className="h-5 w-5" /></div>
+                  <h3 className="relative mt-5 font-display text-lg font-bold text-[#10223c]">{title}</h3>
+                  <p className="relative mt-2 max-w-lg text-sm leading-6 text-slate-600">{text}</p>
+                  <span className="relative mt-5 inline-flex items-center gap-1 text-xs font-bold text-blue-700">Explore capability <ChevronRight className="h-3.5 w-3.5" /></span>
                 </article>
               ))}
+            </div>
+          </div>
+        </section>
+
+        <section className="relative overflow-hidden bg-[#f4f7fb] py-20 sm:py-28">
+          <div className="pointer-events-none absolute -right-24 top-10 h-72 w-72 rounded-full bg-blue-200/40 blur-3xl" />
+          <div className="mx-auto max-w-7xl px-5 sm:px-8">
+            <div className="grid gap-8 lg:grid-cols-[0.85fr_1.15fr] lg:items-end">
+              <div><p className="text-xs font-bold uppercase tracking-[0.2em] text-blue-700">One connected workflow</p><h2 className="mt-4 max-w-xl font-display text-3xl font-bold leading-tight tracking-tight text-[#10223c] sm:text-5xl">See the whole business, not just separate tasks.</h2></div>
+              <p className="max-w-2xl text-sm leading-7 text-slate-600 sm:text-base">When everyday activity is organised in one workspace, your team can follow the movement from incoming stock to completed sales and clearer business reporting.</p>
+            </div>
+            <div className="relative mt-12 grid gap-4 md:grid-cols-4">
+              <div className="pointer-events-none absolute left-[12%] right-[12%] top-9 hidden h-px bg-gradient-to-r from-blue-200 via-teal-300 to-blue-200 md:block" />
+              {[
+                [PackageCheck, '01', 'Receive', 'Record purchases, suppliers and goods received.'],
+                [Boxes, '02', 'Organise', 'Keep product details and stock movements in view.'],
+                [ShoppingBag, '03', 'Sell', 'Connect customers, sales and payment records.'],
+                [BarChart3, '04', 'Understand', 'Review reports and make informed next moves.'],
+              ].map(([Icon, number, title, description]) => {
+                const StepIcon = Icon as typeof PackageCheck;
+                return <article key={title as string} className="relative rounded-2xl border border-slate-200/80 bg-white/90 p-6 shadow-[0_18px_55px_-38px_rgba(15,35,65,0.35)] backdrop-blur transition duration-500 hover:-translate-y-1 hover:shadow-xl"><div className="relative z-10 flex h-12 w-12 items-center justify-center rounded-2xl border border-blue-100 bg-white text-blue-700 shadow-sm"><StepIcon className="h-5 w-5" /></div><p className="mt-6 text-[10px] font-bold tracking-[0.2em] text-teal-600">STEP {number as string}</p><h3 className="mt-2 font-display text-lg font-bold text-[#10223c]">{title as string}</h3><p className="mt-2 text-sm leading-6 text-slate-600">{description as string}</p></article>;
+              })}
             </div>
           </div>
         </section>
@@ -206,13 +229,17 @@ export function LandingPage() {
               <h2 className="mt-4 font-display text-3xl font-bold tracking-tight text-[#10223c] sm:text-5xl">One platform. Workspaces for different industries.</h2>
               <p className="mt-5 text-sm leading-7 text-slate-600 sm:text-base">Choose the business workspace that fits your operation, with tools and navigation shaped around the work your team does.</p>
             </div>
-            <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {industries.map(({ icon: Icon, name, text }) => (
-                <article key={name} className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:shadow-lg hover:shadow-slate-900/[0.05]">
-                  <Icon className="h-6 w-6 text-blue-700" />
-                  <h3 className="mt-5 font-display text-lg font-bold text-[#10223c]">{name}</h3>
-                  <p className="mt-2 text-sm leading-6 text-slate-600">{text}</p>
-                </article>
+            <div className="mt-12 overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-[0_24px_80px_-48px_rgba(15,35,65,0.3)]">
+              <div className="flex gap-2 overflow-x-auto border-b border-slate-200 bg-slate-50/80 p-3 sm:p-4" role="tablist" aria-label="Choose your industry">
+                {industries.map(({name}) => (
+                  <button key={name} type="button" role="tab" aria-selected={activeIndustry === name} onClick={() => setActiveIndustry(name)} className={`shrink-0 rounded-xl px-4 py-2.5 text-xs font-bold transition sm:text-sm ${activeIndustry === name ? 'bg-[#10223c] text-white shadow-md' : 'bg-white text-slate-600 ring-1 ring-slate-200 hover:bg-blue-50'}`}>{name}</button>
+                ))}
+              </div>
+              {industries.filter(({name}) => name === activeIndustry).map(({icon: Icon, name, text}) => (
+                <div key={name} role="tabpanel" className="grid gap-8 p-6 sm:p-9 lg:grid-cols-[1fr_0.9fr] lg:items-center">
+                  <div><div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-blue-50 text-blue-700"><Icon className="h-6 w-6" /></div><p className="mt-6 text-xs font-bold uppercase tracking-[0.18em] text-blue-700">A workspace shaped around your work</p><h3 className="mt-3 font-display text-2xl font-bold text-[#10223c] sm:text-3xl">{name}</h3><p className="mt-3 max-w-xl text-sm leading-7 text-slate-600">{text}</p><a href="/signup" className="mt-6 inline-flex items-center gap-2 rounded-xl bg-[#10223c] px-5 py-3 text-sm font-bold text-white transition hover:bg-blue-900">Choose this workspace <ArrowRight className="h-4 w-4" /></a></div>
+                  <div className="rounded-2xl border border-slate-200 bg-[#f7f9fc] p-5 sm:p-6"><div className="flex items-center justify-between"><span className="text-xs font-bold text-slate-500">WORKSPACE PREVIEW</span><span className="rounded-full bg-emerald-50 px-2.5 py-1 text-[10px] font-bold text-emerald-700">Connected</span></div><div className="mt-5 grid grid-cols-2 gap-3"><div className="rounded-xl border border-slate-200 bg-white p-4"><span className="text-[11px] text-slate-500">Daily operations</span><strong className="mt-2 block text-sm text-[#10223c]">Organised</strong></div><div className="rounded-xl border border-slate-200 bg-white p-4"><span className="text-[11px] text-slate-500">Business records</span><strong className="mt-2 block text-sm text-[#10223c]">In one place</strong></div><div className="col-span-2 rounded-xl border border-blue-100 bg-white p-4"><div className="flex items-center gap-2 text-xs font-bold text-[#10223c]"><Sparkles className="h-4 w-4 text-blue-700" /> Veltro Business Assistant</div><p className="mt-2 text-xs leading-5 text-slate-600">Get help understanding your {name.toLowerCase()} activity and keeping important work in view.</p></div></div></div>
+                </div>
               ))}
             </div>
           </div>
@@ -260,7 +287,7 @@ export function LandingPage() {
                   <h3 className="font-display text-xl font-bold text-[#10223c]">{plan.name}</h3>
                   <p className="mt-2 min-h-10 text-sm leading-6 text-slate-600">{plan.description}</p>
                   <div className="mt-6"><span className="font-display text-4xl font-bold tracking-tight text-[#10223c]">{formatNaira(annual ? plan.annual : plan.monthly)}</span><span className="ml-1 text-xs text-slate-500">/{annual ? 'year' : 'month'}</span></div>
-                  <div className="mt-4 flex gap-2 text-xs font-semibold text-slate-600"><span className="rounded-lg bg-slate-100 px-2.5 py-1.5"><Users className="mr-1 inline h-3.5 w-3.5" />{plan.users}</span><span className="rounded-lg bg-slate-100 px-2.5 py-1.5">{plan.locations}</span></div>
+                  <div className="mt-4 flex gap-2 text-xs font-semibold text-slate-600"><span className="rounded-lg bg-slate-100 px-2.5 py-1.5">{plan.businesses}</span><span className="rounded-lg bg-slate-100 px-2.5 py-1.5"><Users className="mr-1 inline h-3.5 w-3.5" />{plan.users}</span><span className="rounded-lg bg-slate-100 px-2.5 py-1.5">{plan.locations}</span></div>
                   <a href={`/signup?plan=${plan.name.toLowerCase()}`} className={`mt-6 inline-flex h-11 items-center justify-center gap-2 rounded-xl px-4 text-sm font-semibold transition ${plan.popular ? 'bg-blue-700 text-white hover:bg-blue-800' : 'bg-[#10223c] text-white hover:bg-[#1b3557]'}`}>Choose {plan.name} <ArrowRight className="h-4 w-4" /></a>
                   <div className="my-6 border-t border-slate-200" />
                   <p className="text-xs font-bold uppercase tracking-wider text-slate-500">Included features</p>
@@ -294,7 +321,7 @@ export function LandingPage() {
               </details>
               <details className="group py-5">
                 <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-bold text-[#10223c]">Which types of businesses can use Veltro? <ChevronRight className="h-4 w-4 shrink-0 transition group-open:rotate-90" /></summary>
-                <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-600">Veltro offers workspaces for retail and general businesses, car dealerships, restaurants, hotels, and logistics and distribution teams.</p>
+                <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-600">Veltro offers workspaces for retail and general businesses, car dealerships, restaurants, hotels, logistics and distribution teams, and construction and fabrication businesses.</p>
               </details>
               <details className="group py-5">
                 <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-bold text-[#10223c]">Do I need a card to start? <ChevronRight className="h-4 w-4 shrink-0 transition group-open:rotate-90" /></summary>
@@ -319,7 +346,7 @@ export function LandingPage() {
             <div><Brand /><p className="mt-3 max-w-xs text-xs leading-5 text-slate-500">Connected business operations for teams that want a clearer view of their work.</p></div>
             <div className="flex flex-wrap gap-x-6 gap-y-3 text-xs font-medium text-slate-500"><a href="#platform" className="hover:text-slate-900">Platform</a><a href="#capabilities" className="hover:text-slate-900">Capabilities</a><a href="#industries" className="hover:text-slate-900">Industries</a><a href="#pricing" className="hover:text-slate-900">Pricing</a><a href="/login" className="hover:text-slate-900">Log in</a></div>
           </div>
-          <div className="mt-7 flex flex-col gap-3 border-t border-slate-100 pt-5 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between"><span>© {new Date().getFullYear()} Veltro. All rights reserved.</span><div className="flex flex-wrap gap-x-5 gap-y-2"><a href="tel:+234812959134" className="hover:text-slate-900">+234 812 959 134</a><a href="mailto:hubproductpro@gmail.com" className="hover:text-slate-900">hubproductpro@gmail.com</a></div></div>
+          <div className="mt-7 flex flex-col gap-3 border-t border-slate-100 pt-5 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between"><span>© {new Date().getFullYear()} Veltro Biz. All rights reserved.</span><span className="font-medium text-slate-500">Powered by Product Pro Hub</span></div>
         </div>
       </footer>
     </div>
