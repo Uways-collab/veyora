@@ -12,6 +12,7 @@ const plans = [
     description: 'The essentials to bring your daily operations together.',
     monthly: 9900,
     annual: 99000,
+    businesses: '1 business',
     users: '2 users',
     locations: '1 location',
     features: ['Inventory and stock tracking', 'Sales and purchase management', 'Supplier and customer records', 'Basic financial records', 'Standard business reports', 'Business intelligence and actionable alerts'],
@@ -21,6 +22,7 @@ const plans = [
     description: 'More control and insight as your business grows.',
     monthly: 24900,
     annual: 249000,
+    businesses: '3 businesses',
     users: '5 users',
     locations: '3 locations',
     popular: true,
@@ -31,6 +33,7 @@ const plans = [
     description: 'Advanced visibility for established, growing teams.',
     monthly: 49900,
     annual: 499000,
+    businesses: '10 businesses',
     users: '15 users',
     locations: '10 locations',
     features: ['Everything in Standard', 'Advanced analytics and dashboards', 'Cash-flow visibility', 'Custom reports', 'Advanced business intelligence', 'Priority support and onboarding'],
@@ -70,6 +73,7 @@ const industries = [
 
 export function LandingPage() {
   const [annual, setAnnual] = useState(false);
+  const [activeIndustry, setActiveIndustry] = useState('Retail & general business');
   const { isDark, toggleTheme } = useTheme();
 
   return (
@@ -160,12 +164,14 @@ export function LandingPage() {
               </div>
               <p className="max-w-2xl text-sm leading-7 text-slate-600 sm:text-base">Running a business means keeping many moving parts in sync. Veltro brings essential daily workflows together, so information recorded in one part of the business can support decisions in another.</p>
             </div>
-            <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              {capabilities.map(({ icon: Icon, title, text }) => (
-                <article key={title} className="group rounded-2xl border border-slate-200 bg-white p-6 transition duration-300 hover:-translate-y-1 hover:border-blue-200 hover:shadow-xl hover:shadow-slate-900/[0.06]">
-                  <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-slate-50 text-blue-700 ring-1 ring-slate-200 transition group-hover:bg-blue-50"><Icon className="h-5 w-5" /></div>
-                  <h3 className="mt-5 font-display text-base font-bold text-[#10223c]">{title}</h3>
-                  <p className="mt-2 text-sm leading-6 text-slate-600">{text}</p>
+            <div className="mt-12 grid gap-4 md:grid-cols-6">
+              {capabilities.map(({ icon: Icon, title, text }, index) => (
+                <article key={title} className={`group relative overflow-hidden rounded-3xl border border-slate-200 bg-white p-6 transition duration-300 hover:-translate-y-1 hover:border-blue-200 hover:shadow-xl hover:shadow-slate-900/[0.06] ${index === 0 || index === 7 ? 'md:col-span-3 md:min-h-64' : index === 1 || index === 2 ? 'md:col-span-3' : 'md:col-span-2'}`}>
+                  <div className="pointer-events-none absolute -right-10 -top-10 h-36 w-36 rounded-full bg-blue-50 transition group-hover:bg-blue-100/80" />
+                  <div className="relative flex h-11 w-11 items-center justify-center rounded-xl bg-blue-50 text-blue-700 ring-1 ring-blue-100"><Icon className="h-5 w-5" /></div>
+                  <h3 className="relative mt-5 font-display text-lg font-bold text-[#10223c]">{title}</h3>
+                  <p className="relative mt-2 max-w-lg text-sm leading-6 text-slate-600">{text}</p>
+                  <span className="relative mt-5 inline-flex items-center gap-1 text-xs font-bold text-blue-700">Explore capability <ChevronRight className="h-3.5 w-3.5" /></span>
                 </article>
               ))}
             </div>
@@ -223,13 +229,17 @@ export function LandingPage() {
               <h2 className="mt-4 font-display text-3xl font-bold tracking-tight text-[#10223c] sm:text-5xl">One platform. Workspaces for different industries.</h2>
               <p className="mt-5 text-sm leading-7 text-slate-600 sm:text-base">Choose the business workspace that fits your operation, with tools and navigation shaped around the work your team does.</p>
             </div>
-            <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {industries.map(({ icon: Icon, name, text }) => (
-                <article key={name} className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:shadow-lg hover:shadow-slate-900/[0.05]">
-                  <Icon className="h-6 w-6 text-blue-700" />
-                  <h3 className="mt-5 font-display text-lg font-bold text-[#10223c]">{name}</h3>
-                  <p className="mt-2 text-sm leading-6 text-slate-600">{text}</p>
-                </article>
+            <div className="mt-12 overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-[0_24px_80px_-48px_rgba(15,35,65,0.3)]">
+              <div className="flex gap-2 overflow-x-auto border-b border-slate-200 bg-slate-50/80 p-3 sm:p-4" role="tablist" aria-label="Choose your industry">
+                {industries.filter(({name}) => name !== 'Construction & fabrication').map(({name}) => (
+                  <button key={name} type="button" role="tab" aria-selected={activeIndustry === name} onClick={() => setActiveIndustry(name)} className={`shrink-0 rounded-xl px-4 py-2.5 text-xs font-bold transition sm:text-sm ${activeIndustry === name ? 'bg-[#10223c] text-white shadow-md' : 'bg-white text-slate-600 ring-1 ring-slate-200 hover:bg-blue-50'}`}>{name}</button>
+                ))}
+              </div>
+              {industries.filter(({name}) => name === activeIndustry).map(({icon: Icon, name, text}) => (
+                <div key={name} role="tabpanel" className="grid gap-8 p-6 sm:p-9 lg:grid-cols-[1fr_0.9fr] lg:items-center">
+                  <div><div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-blue-50 text-blue-700"><Icon className="h-6 w-6" /></div><p className="mt-6 text-xs font-bold uppercase tracking-[0.18em] text-blue-700">A workspace shaped around your work</p><h3 className="mt-3 font-display text-2xl font-bold text-[#10223c] sm:text-3xl">{name}</h3><p className="mt-3 max-w-xl text-sm leading-7 text-slate-600">{text}</p><a href="/signup" className="mt-6 inline-flex items-center gap-2 rounded-xl bg-[#10223c] px-5 py-3 text-sm font-bold text-white transition hover:bg-blue-900">Choose this workspace <ArrowRight className="h-4 w-4" /></a></div>
+                  <div className="rounded-2xl border border-slate-200 bg-[#f7f9fc] p-5 sm:p-6"><div className="flex items-center justify-between"><span className="text-xs font-bold text-slate-500">WORKSPACE PREVIEW</span><span className="rounded-full bg-emerald-50 px-2.5 py-1 text-[10px] font-bold text-emerald-700">Connected</span></div><div className="mt-5 grid grid-cols-2 gap-3"><div className="rounded-xl border border-slate-200 bg-white p-4"><span className="text-[11px] text-slate-500">Daily operations</span><strong className="mt-2 block text-sm text-[#10223c]">Organised</strong></div><div className="rounded-xl border border-slate-200 bg-white p-4"><span className="text-[11px] text-slate-500">Business records</span><strong className="mt-2 block text-sm text-[#10223c]">In one place</strong></div><div className="col-span-2 rounded-xl border border-blue-100 bg-white p-4"><div className="flex items-center gap-2 text-xs font-bold text-[#10223c]"><Sparkles className="h-4 w-4 text-blue-700" /> Veltro Business Assistant</div><p className="mt-2 text-xs leading-5 text-slate-600">Get help understanding your {name.toLowerCase()} activity and keeping important work in view.</p></div></div></div>
+                </div>
               ))}
             </div>
           </div>
@@ -277,7 +287,7 @@ export function LandingPage() {
                   <h3 className="font-display text-xl font-bold text-[#10223c]">{plan.name}</h3>
                   <p className="mt-2 min-h-10 text-sm leading-6 text-slate-600">{plan.description}</p>
                   <div className="mt-6"><span className="font-display text-4xl font-bold tracking-tight text-[#10223c]">{formatNaira(annual ? plan.annual : plan.monthly)}</span><span className="ml-1 text-xs text-slate-500">/{annual ? 'year' : 'month'}</span></div>
-                  <div className="mt-4 flex gap-2 text-xs font-semibold text-slate-600"><span className="rounded-lg bg-slate-100 px-2.5 py-1.5"><Users className="mr-1 inline h-3.5 w-3.5" />{plan.users}</span><span className="rounded-lg bg-slate-100 px-2.5 py-1.5">{plan.locations}</span></div>
+                  <div className="mt-4 flex gap-2 text-xs font-semibold text-slate-600"><span className="rounded-lg bg-slate-100 px-2.5 py-1.5">{plan.businesses}</span><span className="rounded-lg bg-slate-100 px-2.5 py-1.5"><Users className="mr-1 inline h-3.5 w-3.5" />{plan.users}</span><span className="rounded-lg bg-slate-100 px-2.5 py-1.5">{plan.locations}</span></div>
                   <a href={`/signup?plan=${plan.name.toLowerCase()}`} className={`mt-6 inline-flex h-11 items-center justify-center gap-2 rounded-xl px-4 text-sm font-semibold transition ${plan.popular ? 'bg-blue-700 text-white hover:bg-blue-800' : 'bg-[#10223c] text-white hover:bg-[#1b3557]'}`}>Choose {plan.name} <ArrowRight className="h-4 w-4" /></a>
                   <div className="my-6 border-t border-slate-200" />
                   <p className="text-xs font-bold uppercase tracking-wider text-slate-500">Included features</p>
